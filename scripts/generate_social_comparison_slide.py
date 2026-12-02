@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-Generate a presentation-ready side-by-side comparison slide (PNG, 300 DPI)
-and Markdown comparison summary from live manual social-media CLI results.
+Generate a high-readability presentation comparison slide (PNG & JPG, 300 DPI)
+summarizing ONLY the essential findings from the blind two-photo live demo.
 """
 
 from __future__ import annotations
 import json
-import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -20,15 +19,12 @@ LIVE_DIR = REPO_ROOT / "presentation_assets" / "social_demo_live"
 RESULTS_JSON = LIVE_DIR / "social_demo_results.json"
 
 
-def wrap_bullets(items, width=54, max_items=4):
-    lines = []
-    for it in (items or [])[:max_items]:
-        wrapped = textwrap.wrap(str(it), width=width)
-        if wrapped:
-            lines.append("• " + wrapped[0])
-            for cont in wrapped[1:]:
-                lines.append("  " + cont)
-    return "\n".join(lines) if lines else "• None"
+def add_summary_row(ax, y_top: float, label: str, text_lines: list[str], label_color="#0f172a") -> float:
+    """Render a clean labeled summary row and return next y position."""
+    ax.text(3.5, y_top, label, ha="left", va="top", fontsize=12.0, fontweight="bold", color=label_color)
+    body = "\n".join(text_lines)
+    ax.text(3.5, y_top - 7.5, body, ha="left", va="top", fontsize=10.8, color="#1e293b", linespacing=1.42)
+    return y_top - (10.5 + 7.2 * len(text_lines))
 
 
 def main():
@@ -40,16 +36,19 @@ def main():
     if len(results) < 2:
         raise ValueError(f"Expected 2 results, found {len(results)}")
 
-    fig = plt.figure(figsize=(16, 10.5), dpi=300)
+    fig = plt.figure(figsize=(16, 9.5), dpi=300)
     fig.patch.set_facecolor("#f8fafc")
 
-    fig.suptitle(
-        "MMI-Gram Qualitative Social Media Demonstration: Blind Side-by-Side Comparison\n"
-        "Model: Gemini 3.8 Flash (HIGH Thinking) via Google AI Studio | 10 Local USGS MMI Definitions | Zero Metadata Hints",
-        fontsize=13.5,
-        fontweight="bold",
-        color="#0f172a",
-        y=0.975,
+    # Slide Title
+    fig.text(
+        0.5, 0.96,
+        "Manual Social Media Demo: Blind Authenticity & Intensity Screening",
+        ha="center", va="top", fontsize=18, fontweight="bold", color="#0f172a",
+    )
+    fig.text(
+        0.5, 0.922,
+        "Gemini 3.8 Flash (HIGH Thinking) via Google AI Studio  |  Identical Neutral Prompt (Zero Hints)  |  10 Local USGS MMI Definitions",
+        ha="center", va="top", fontsize=11.5, color="#475569",
     )
 
     for idx, rec in enumerate(results[:2]):
@@ -57,86 +56,115 @@ def main():
         auth = rec["authenticity_assessment"]
         scr = rec["screening_provenance"]
         mmi_r = rec["mmi_result"]
-        loc = rec["location_provenance"]
         tok = rec["token_usage"]
 
-        # Image panel (top row)
-        ax_img = fig.add_axes([0.04 + idx * 0.485, 0.54, 0.435, 0.35])
+        is_est = mmi_r["status"] == "ESTIMATED"
+        accent = "#15803d" if is_est else "#b91c1c"
+        pill_bg = "#dcfce7" if is_est else "#fee2e2"
+        pill_ec = "#16a34a" if is_est else "#dc2626"
+
+        x_left = 0.04 + idx * 0.485
+        col_w = 0.435
+
+        # Top Photo Panel
+        ax_img = fig.add_axes([x_left, 0.50, col_w, 0.35])
         im = Image.open(photo["file_path"])
         ax_img.imshow(im)
         ax_img.axis("off")
 
-        mmi_str = f"MMI {mmi_r['mmi_estimation']}" if mmi_r["mmi_estimation"] is not None else "ABSTAINED (Null MMI)"
-        conf_str = f"{mmi_r['raw_uncalibrated_confidence']:.2f} (Uncalibrated)" if mmi_r["raw_uncalibrated_confidence"] is not None else "N/A"
-        badge_color = "#166534" if mmi_r["status"] == "ESTIMATED" else "#9a3412"
-
+        badge_text = (
+            f"{rec['case_id']}:  AUTHENTIC  |  MMI {mmi_r['mmi_estimation']}  (Raw Conf: {mmi_r['raw_uncalibrated_confidence']:.2f})"
+            if is_est
+            else f"{rec['case_id']}:  SUSPICIOUS SYNTHETIC  |  ABSTAINED (Null MMI)"
+        )
         ax_img.set_title(
-            f"{rec['case_id']} — {mmi_str} | Raw Conf: {conf_str}",
-            fontsize=11.5,
+            badge_text,
+            fontsize=12.5,
             fontweight="bold",
-            color=badge_color,
+            color=accent,
             pad=8,
+            bbox=dict(boxstyle="round,pad=0.35", facecolor=pill_bg, edgecolor=pill_ec, linewidth=1.6),
         )
 
-        # Structured card (bottom row)
-        ax_txt = fig.add_axes([0.04 + idx * 0.485, 0.04, 0.435, 0.48])
-        ax_txt.set_xlim(0, 100)
-        ax_txt.set_ylim(0, 100)
-        ax_txt.axis("off")
+        # Clean Summary Card
+        ax_card = fig.add_axes([x_left, 0.11, col_w, 0.37])
+        ax_card.set_xlim(0, 100)
+        ax_card.set_ylim(0, 100)
+        ax_card.axis("off")
 
         box = patches.FancyBboxPatch(
             (0.5, 0.5), 99, 99,
-            boxstyle="round,pad=0.5,rounding_size=2.0",
+            boxstyle="round,pad=0.6,rounding_size=2.2",
             facecolor="white",
-            edgecolor="#cbd5e1",
-            linewidth=1.5,
+            edgecolor=pill_ec if not is_est else "#cbd5e1",
+            linewidth=1.8,
         )
-        ax_txt.add_patch(box)
+        ax_card.add_patch(box)
 
-        dmg_wrapped = "\n".join(textwrap.wrap(rec["ai_damage_description"], width=74)[:4])
-        auth_det = auth.get("deterministic_metadata_status")
-        auth_vis = auth.get("gemini_visual_status")
-        auth_ind = auth.get("gemini_visual_indicators", [])
-        auth_txt = wrap_bullets(auth_ind, width=70, max_items=3)
+        det_auth = auth.get("deterministic_metadata_status")
+        vis_auth = auth.get("gemini_visual_status")
         rel_dec = scr.get("gemini_visual_assessment", {}).get("relevance_decision")
-        ev_or_abs = (
-            wrap_bullets(rec["supporting_evidence"], width=70, max_items=3)
-            if rec["supporting_evidence"]
-            else wrap_bullets([mmi_r.get("abstention_reason") or "Abstained"], width=70, max_items=2)
-        )
-        ev_hdr = "Supporting Evidence" if rec["supporting_evidence"] else "Abstention Reason"
-        lim_txt = wrap_bullets(rec["scientific_limitations"], width=70, max_items=2)
 
-        c = loc.get("active_coordinates")
-        coord_s = f"({c['latitude']:.4f}, {c['longitude']:.4f})" if c else "UNKNOWN (Not Invented)"
+        if is_est:
+            rows = [
+                ("1. Screening (Deterministic vs. Gemini)", [
+                    f"• EXIF Gate: {det_auth} (stripped EXIF)",
+                    f"• Visual Gate: {vis_auth} → {rel_dec}",
+                ], "#0f172a"),
+                ("2. Key Visual Observations & Vulnerability", [
+                    "• Glass bottles fallen from retail shelves; spilled dark liquid",
+                    "• Legible Chinese & Korean signage/labels; racks stay plumb",
+                    "• Vulnerability: unrestrained shelves without retaining bars",
+                ], "#0f172a"),
+                ("3. Output, Provenance & Cost", [
+                    f"• MMI {mmi_r['mmi_estimation']} (MMI V contents effects) | Raw Conf: {mmi_r['raw_uncalibrated_confidence']:.2f}",
+                    f"• Coords/Time: UNKNOWN (not invented) | {tok.get('total_tokens', 0):,} tok (USD {tok.get('estimated_cost_usd', 0.0):.4f})",
+                ], "#166534"),
+            ]
+        else:
+            rows = [
+                ("1. Screening (Deterministic vs. Gemini)", [
+                    f"• EXIF Gate: {det_auth} (stripped EXIF missed AI!)",
+                    f"• Visual Gate: {vis_auth} → {rel_dec}",
+                ], "#0f172a"),
+                ("2. Key AI Artifacts Flagged by Gemini", [
+                    "• Dry smoke/dust rising from street chasm during heavy rain",
+                    "• Gale-bent trees vs. static pedestrian hair & clothing",
+                    "• Garbled emergency lightbars/plates & neat bricks on road",
+                ], "#0f172a"),
+                ("3. Output, Provenance & Cost", [
+                    "• Explicit ABSTAINED (Null MMI) — synthetic media excluded",
+                    f"• Coords/Time: UNKNOWN (not invented) | {tok.get('total_tokens', 0):,} tok (USD {tok.get('estimated_cost_usd', 0.0):.4f})",
+                ], "#991b1b"),
+            ]
 
-        card_text = (
-            f"PROVENANCE & SCREENING\n"
-            f"• Deterministic Rules: Metadata Auth={auth_det}, Dup={photo['duplicate_status']}, Time=UNREPORTED\n"
-            f"• Gemini Visual Gates: Authenticity={auth_vis} | Relevance={rel_dec}\n"
-            f"• Visual Authenticity Indicators:\n{auth_txt}\n\n"
-            f"DAMAGE INTERPRETATION & EVIDENCE\n"
-            f"• Damage: {dmg_wrapped}\n"
-            f"• {ev_hdr}:\n{ev_or_abs}\n\n"
-            f"GEOLOCATION, COST & LIMITATIONS\n"
-            f"• Coordinates: {coord_s} | Status: {loc['provenance_status']}\n"
-            f"• Usage: {tok.get('calls', 0)} call(s), {tok.get('total_tokens', 0):,} tokens, USD {tok.get('estimated_cost_usd', 0.0):.5f}\n"
-            f"• Limitations:\n{lim_txt}"
-        )
+        y_cur = 93.0
+        for lbl, tlines, col in rows:
+            y_cur = add_summary_row(ax_card, y_cur, lbl, tlines, label_color=col)
 
-        ax_txt.text(
-            2.5, 97.0, card_text,
-            ha="left", va="top",
-            fontsize=7.9,
-            color="#1e293b",
-            linespacing=1.24,
-            family="DejaVu Sans",
-        )
+    # Bottom Takeaway Banner
+    ax_foot = fig.add_axes([0.04, 0.015, 0.92, 0.075])
+    ax_foot.set_xlim(0, 100)
+    ax_foot.set_ylim(0, 10)
+    ax_foot.axis("off")
+    foot_box = patches.FancyBboxPatch(
+        (0.2, 0.5), 99.6, 9.0,
+        boxstyle="round,pad=0.3,rounding_size=1.2",
+        facecolor="#1e293b", edgecolor="none",
+    )
+    ax_foot.add_patch(foot_box)
+    ax_foot.text(
+        50, 5.0,
+        "Takeaway: Stripped EXIF bypassed metadata rules on both photos; blind Gemini visual screening separated\nreal indoor shaking (MMI 5.2) from synthetic AI media (ABSTAINED) for USD 0.021 total.",
+        ha="center", va="center", fontsize=11.0, fontweight="bold", color="white", linespacing=1.32,
+    )
 
     out_png = LIVE_DIR / "social_demo_comparison_slide.png"
+    out_jpg = LIVE_DIR / "social_demo_comparison_slide.jpg"
     fig.savefig(out_png, dpi=300)
+    fig.savefig(out_jpg, dpi=300, pil_kwargs={"quality": 95})
     plt.close(fig)
-    print(f"Saved comparison slide: {out_png}")
+    print(f"Saved readable comparison slides:\n  - {out_png}\n  - {out_jpg}")
 
 
 if __name__ == "__main__":
