@@ -45,19 +45,42 @@ class RecycledMediaGate:
     """
     Tracks and checks exact and near-duplicate files using cryptographic
     and perceptual image hashing.
+
+    Excludes shared organizational template assets (e.g., StEER header logos)
+    from perceptual hashing so distinct field pages are not falsely linked.
     """
 
-    def __init__(self, hamming_threshold: int = 4):
+    # Known organizational template XObject stream SHA-256 prefixes (16-char) and dHashes
+    DEFAULT_TEMPLATE_STREAM_SHAS = frozenset({
+        "57a1121c84a29d83",  # StEER header logo Im0 (300x229)
+        "3ab7e1ed45c1ffeb",  # StEER / VAST template badge Im1 (237x237)
+    })
+    DEFAULT_TEMPLATE_DHASHES = frozenset({
+        "8196476545676780",  # StEER header logo dHash
+        "8e1737231f49238e",  # StEER / VAST template badge dHash
+    })
+
+    def __init__(
+        self,
+        hamming_threshold: int = 4,
+        excluded_template_shas: Optional[set] = None,
+        excluded_template_dhashes: Optional[set] = None,
+    ):
         self.hamming_threshold = hamming_threshold
+        self.excluded_template_shas = set(excluded_template_shas) if excluded_template_shas is not None else set(self.DEFAULT_TEMPLATE_STREAM_SHAS)
+        self.excluded_template_dhashes = set(excluded_template_dhashes) if excluded_template_dhashes is not None else set(self.DEFAULT_TEMPLATE_DHASHES)
         # Exact sha256 -> original filename
         self.seen_exact_hashes: Dict[str, str] = {}
-        # List of (dhash_hex, filename)
+        # List of (dhash_hex, filename) across all non-template content images
         self.seen_perceptual_hashes: List[Tuple[str, str]] = []
+        # In-memory cache of raw stream/file sha256 prefix -> computed dHash
+        self._dhash_cache: Dict[str, str] = {}
 
     def reset(self):
         """Resets the duplicate registry for a new run."""
         self.seen_exact_hashes.clear()
         self.seen_perceptual_hashes.clear()
+        self._dhash_cache.clear()
 
     def check(self, file_path: Union[str, Path]) -> DuplicateCheckResult:
         """
@@ -90,23 +113,23 @@ class RecycledMediaGate:
         # Register exact hash
         self.seen_exact_hashes[sha256_val] = file_name
 
-        # 2. Perceptual Image Hash (dHash)
-        phash_val: Optional[str] = None
+        # 2. Perceptual Image Hash (dHash) over non-template content images
+        content_hashes = self._extract_content_dhashes(p)
+        primary_phash: Optional[str] = content_hashes[0][0] if content_hashes else None
         near_match_file: Optional[str] = None
         min_distance: Optional[int] = None
 
-        img = self._extract_primary_image(p)
-        if img:
-            phash_val = self._compute_dhash(img)
-            # Compare against previously registered perceptual hashes
+        for phash_val, _area in content_hashes:
             for prev_hash, prev_file in self.seen_perceptual_hashes:
+                if prev_file == file_name:
+                    continue
                 dist = self._hamming_distance(phash_val, prev_hash)
                 if dist <= self.hamming_threshold:
                     if min_distance is None or dist < min_distance:
                         min_distance = dist
                         near_match_file = prev_file
 
-            # Register perceptual hash
+        for phash_val, _area in content_hashes:
             self.seen_perceptual_hashes.append((phash_val, file_name))
 
         if near_match_file is not None and min_distance is not None:
@@ -115,23 +138,92 @@ class RecycledMediaGate:
                 is_unique=False,
                 duplicate_of=near_match_file,
                 sha256_hash=sha256_val,
-                perceptual_hash=phash_val,
+                perceptual_hash=primary_phash,
                 hamming_distance=min_distance,
                 reason=(
-                    f"Visually near-duplicate photograph detected (dHash distance {min_distance} "
+                    f"Visually near-duplicate content photograph detected (dHash distance {min_distance} "
                     f"<= {self.hamming_threshold} compared to '{near_match_file}')."
                 ),
+            )
+
+        if not content_hashes and p.suffix.lower() == ".pdf":
+            return DuplicateCheckResult(
+                status="UNIQUE",
+                is_unique=True,
+                sha256_hash=sha256_val,
+                perceptual_hash=None,
+                reason="No non-template content photographs detected on PDF page.",
             )
 
         return DuplicateCheckResult(
             status="UNIQUE",
             is_unique=True,
             sha256_hash=sha256_val,
-            perceptual_hash=phash_val,
+            perceptual_hash=primary_phash,
             reason="Observation media is unique.",
         )
 
+    def _extract_content_dhashes(self, path: Path) -> List[Tuple[str, int]]:
+        """Extract (dhash, pixel_area) tuples for non-template content images, largest first."""
+        ext = path.suffix.lower()
+        out: List[Tuple[str, int]] = []
+        if ext in (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff"):
+            try:
+                img = Image.open(path).copy()
+                dh = self._compute_dhash(img)
+                if dh not in self.excluded_template_dhashes:
+                    out.append((dh, img.size[0] * img.size[1]))
+            except Exception:
+                pass
+            return out
+        elif ext == ".pdf":
+            try:
+                import pypdf
+                import io
+                reader = pypdf.PdfReader(str(path))
+                for page in reader.pages:
+                    xobj = page.get("/Resources", {}).get("/XObject", {})
+                    if hasattr(xobj, "get_object"):
+                        xobj = xobj.get_object()
+                    candidate_names = set()
+                    for name, ref in xobj.items():
+                        try:
+                            obj = ref.get_object()
+                            if obj.get("/Subtype") != "/Image":
+                                continue
+                            raw_sha16 = hashlib.sha256(obj._data).hexdigest()[:16]
+                            if raw_sha16 in self.excluded_template_shas:
+                                continue
+                            candidate_names.add(name.lstrip("/"))
+                        except Exception:
+                            pass
+                    if not candidate_names:
+                        continue
+                    for im in page.images:
+                        base_name = im.name.split(".")[0]
+                        if base_name not in candidate_names:
+                            continue
+                        try:
+                            img_sha16 = hashlib.sha256(im.data).hexdigest()[:16]
+                            if img_sha16 in self._dhash_cache:
+                                dh = self._dhash_cache[img_sha16]
+                                area = 1
+                            else:
+                                pil_im = Image.open(io.BytesIO(im.data)).copy()
+                                dh = self._compute_dhash(pil_im)
+                                area = pil_im.size[0] * pil_im.size[1]
+                                self._dhash_cache[img_sha16] = dh
+                            if dh not in self.excluded_template_dhashes:
+                                out.append((dh, area))
+                        except Exception:
+                            pass
+            except Exception:
+                pass
+        out.sort(key=lambda item: item[1], reverse=True)
+        return out
+
     def _extract_primary_image(self, path: Path) -> Optional[Image.Image]:
+        """Legacy helper returning primary content image for backward compatibility."""
         ext = path.suffix.lower()
         if ext in (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tiff"):
             try:
@@ -144,10 +236,10 @@ class RecycledMediaGate:
                 import io
                 reader = pypdf.PdfReader(str(path))
                 for page in reader.pages:
-                    if len(page.images) > 0:
-                        first_img = page.images[0]
-                        img_bytes = first_img.data
-                        return Image.open(io.BytesIO(img_bytes)).copy()
+                    for im in page.images:
+                        pil_im = Image.open(io.BytesIO(im.data)).copy()
+                        if self._compute_dhash(pil_im) not in self.excluded_template_dhashes:
+                            return pil_im
             except Exception:
                 pass
         return None

@@ -44,6 +44,13 @@ from mmigram.adapters.gemini_provider import (
     validate_provider_configuration,
 )
 from mmigram.comparison.comparator import BenchmarkComparator
+from mmigram.workflow.social_demo import (
+    ManualSocialPhotoInput,
+    ManualSocialMediaWorkflow,
+    format_console_card,
+    render_markdown_report,
+    render_html_report,
+)
 
 # Standard verified Vertex AI / Gemini models
 VERIFIED_MODELS = [
@@ -463,6 +470,98 @@ def cmd_test(args: argparse.Namespace) -> int:
 
 
 # ──────────────────────────────────────────────────────────────────────────────
+# Subcommands: analyze-photo & analyze-photo-batch (Manual Social Media Demo)
+# ──────────────────────────────────────────────────────────────────────────────
+def cmd_analyze_photo(args: argparse.Namespace) -> int:
+    """Analyze a single manually selected earthquake photograph (offline dry-run default)."""
+    is_live = bool(args.live)
+    if is_live and not args.confirm_live_api:
+        print("\n❌ Live Execution Blocked: '--live' requires explicit authorization via '--confirm-live-api'.")
+        print("Run without '--live' (or with '--dry-run') for zero-cost offline preview.")
+        return 1
+
+    model = validate_model_identifier(args.model)
+    thinking = getattr(args, "thinking_level", DEFAULT_THINKING_LEVEL)
+    provider = getattr(args, "provider", DEFAULT_PROVIDER)
+
+    wf = ManualSocialMediaWorkflow(
+        dry_run=not is_live,
+        allow_live_api=(is_live and args.confirm_live_api),
+        model_name=model,
+        thinking_level=thinking,
+        provider=provider,
+    )
+    item = ManualSocialPhotoInput(
+        image_path=args.image,
+        case_id=args.case_id,
+        category=args.category,
+        source_url=args.source_url,
+        caption=args.caption,
+        reported_timestamp=args.timestamp,
+        event_id=args.event_id,
+        latitude=args.lat,
+        longitude=args.lon,
+        source_attribution=args.source_attribution,
+    )
+    rec = wf.analyze_photo(item)
+    print(format_console_card(rec))
+
+    if args.output_dir:
+        out_d = Path(args.output_dir).resolve()
+        out_d.mkdir(parents=True, exist_ok=True)
+        summary = {
+            "execution_mode": rec["execution_mode"],
+            "total_photographs": 1,
+            "estimated_count": 1 if rec["mmi_result"]["status"] == "ESTIMATED" else 0,
+            "abstained_count": 1 if rec["mmi_result"]["status"] == "ABSTAINED" else 0,
+            "total_estimated_cost_usd": rec["token_usage"].get("estimated_cost_usd", 0.0),
+            "results": [rec],
+        }
+        (out_d / "social_demo_results.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        (out_d / "social_demo_report.md").write_text(render_markdown_report(summary, out_d), encoding="utf-8")
+        (out_d / "social_demo_report.html").write_text(render_html_report(summary, out_d), encoding="utf-8")
+        print(f"💾 Saved JSON/MD/HTML reports to: {out_d}")
+    return 0
+
+
+def cmd_analyze_photo_batch(args: argparse.Namespace) -> int:
+    """Analyze a manifest JSON of manually selected social media photographs."""
+    is_live = bool(args.live)
+    if is_live and not args.confirm_live_api:
+        print("\n❌ Live Execution Blocked: '--live' requires explicit authorization via '--confirm-live-api'.")
+        print("Run with '--dry-run' for zero-cost offline demonstration.")
+        return 1
+
+    model = validate_model_identifier(args.model)
+    thinking = getattr(args, "thinking_level", DEFAULT_THINKING_LEVEL)
+    provider = getattr(args, "provider", DEFAULT_PROVIDER)
+
+    wf = ManualSocialMediaWorkflow(
+        dry_run=not is_live,
+        allow_live_api=(is_live and args.confirm_live_api),
+        model_name=model,
+        thinking_level=thinking,
+        provider=provider,
+    )
+    out_dir = Path(args.output_dir).resolve() if args.output_dir else None
+    summary = wf.analyze_manifest(args.manifest, output_dir=out_dir)
+
+    for rec in summary["results"]:
+        print(format_console_card(rec))
+
+    print(
+        f"\nSummary: mode={summary['execution_mode'].upper()} | "
+        f"total={summary['total_photographs']} | "
+        f"estimated={summary['estimated_count']} | "
+        f"abstained={summary['abstained_count']} | "
+        f"cost=${summary['total_estimated_cost_usd']:.6f} USD"
+    )
+    if out_dir:
+        print(f"💾 Reports saved to: {out_dir}")
+    return 0
+
+
+# ──────────────────────────────────────────────────────────────────────────────
 # Main Argument Parser
 # ──────────────────────────────────────────────────────────────────────────────
 def build_parser() -> argparse.ArgumentParser:
@@ -517,6 +616,41 @@ def build_parser() -> argparse.ArgumentParser:
     # test
     p_test = subparsers.add_parser("test", help="Execute the complete offline test suite")
     p_test.set_defaults(func=cmd_test)
+
+    # analyze-photo
+    p_photo = subparsers.add_parser("analyze-photo", help="Analyze a manually selected earthquake photograph (dry-run default)")
+    p_photo.add_argument("--image", "-i", required=True, type=str, help="Path to local photograph (.jpg/.png/.webp)")
+    p_photo.add_argument("--case-id", type=str, default=None, help="Optional scenario/case identifier")
+    p_photo.add_argument("--category", type=str, default=None, help="Scenario category (e.g. severe_structural_damage, negative_control)")
+    p_photo.add_argument("--source-url", type=str, default=None, help="Original social media post URL")
+    p_photo.add_argument("--caption", type=str, default=None, help="Original post caption text")
+    p_photo.add_argument("--timestamp", type=str, default=None, help="Reported timestamp ISO-8601 (never invented if omitted)")
+    p_photo.add_argument("--event-id", type=str, default=None, help="USGS event ID (e.g. us7000pn9s)")
+    p_photo.add_argument("--lat", type=float, default=None, help="Known latitude if available")
+    p_photo.add_argument("--lon", type=float, default=None, help="Known longitude if available")
+    p_photo.add_argument("--source-attribution", type=str, default=None, help="Source attribution (e.g. X @handle, Facebook)")
+    p_photo.add_argument("--output-dir", "-o", type=str, default=None, help="Directory to export JSON, MD, and HTML reports")
+    p_mode_ph = p_photo.add_mutually_exclusive_group()
+    p_mode_ph.add_argument("--dry-run", action="store_true", default=True, help="Zero-cost offline preview (default)")
+    p_mode_ph.add_argument("--live", action="store_true", default=False, help="Run live Gemini AI Studio inference")
+    p_photo.add_argument("--confirm-live-api", action="store_true", default=False, help="Explicit user authorization for paid live calls")
+    p_photo.add_argument("--provider", type=str, default=DEFAULT_PROVIDER, choices=list(SUPPORTED_PROVIDERS))
+    p_photo.add_argument("--model", type=str, default=DEFAULT_MODEL)
+    p_photo.add_argument("--thinking-level", type=str, default=DEFAULT_THINKING_LEVEL, choices=SUPPORTED_THINKING_LEVELS)
+    p_photo.set_defaults(func=cmd_analyze_photo)
+
+    # analyze-photo-batch
+    p_pbatch = subparsers.add_parser("analyze-photo-batch", help="Analyze a manifest JSON of manually selected social media photographs")
+    p_pbatch.add_argument("--manifest", "-m", required=True, type=str, help="Path to manifest JSON file")
+    p_pbatch.add_argument("--output-dir", "-o", type=str, default=None, help="Directory to export JSON, MD, and HTML reports")
+    p_mode_pb = p_pbatch.add_mutually_exclusive_group()
+    p_mode_pb.add_argument("--dry-run", action="store_true", default=True, help="Zero-cost offline preview (default)")
+    p_mode_pb.add_argument("--live", action="store_true", default=False, help="Run live Gemini AI Studio inference")
+    p_pbatch.add_argument("--confirm-live-api", action="store_true", default=False, help="Explicit user authorization for paid live calls")
+    p_pbatch.add_argument("--provider", type=str, default=DEFAULT_PROVIDER, choices=list(SUPPORTED_PROVIDERS))
+    p_pbatch.add_argument("--model", type=str, default=DEFAULT_MODEL)
+    p_pbatch.add_argument("--thinking-level", type=str, default=DEFAULT_THINKING_LEVEL, choices=SUPPORTED_THINKING_LEVELS)
+    p_pbatch.set_defaults(func=cmd_analyze_photo_batch)
 
     return parser
 

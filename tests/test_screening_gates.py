@@ -496,6 +496,45 @@ class TestScreeningGates(unittest.TestCase):
         self.assertFalse(res.review_required)
         self.assertIn("uncalibrated heuristic", res.reason)
 
+    # ──────────────────────────────────────────────────────────────────────────
+    # Test 21: Shared StEER Template Logos Ignored in Near-Duplicate Gate
+    # ──────────────────────────────────────────────────────────────────────────
+    def test_21_shared_template_logos_ignored_in_duplicate_gate(self):
+        """Verify distinct StEER PDFs sharing header logos are NOT flagged as near-duplicates."""
+        gate = RecycledMediaGate()
+        # Mock _extract_content_dhashes behavior implicitly via real fixtures if available
+        if TEST_PAGE1_PATH.exists() and AUTHENTIC_PAGE8_PATH.exists() and AUTHENTIC_PAGE8_PATH != SYNTHETIC_PAGE8_PATH:
+            r1 = gate.check(TEST_PAGE1_PATH)
+            r2 = gate.check(AUTHENTIC_PAGE8_PATH)
+            self.assertEqual(r1.status, "UNIQUE")
+            self.assertEqual(r2.status, "UNIQUE")
+            self.assertNotIn(r1.perceptual_hash, RecycledMediaGate.DEFAULT_TEMPLATE_DHASHES)
+            self.assertNotIn(r2.perceptual_hash, RecycledMediaGate.DEFAULT_TEMPLATE_DHASHES)
+
+        # Also test synthetic template exclusion explicitly with custom excluded hash
+        with tempfile.TemporaryDirectory() as tmpdir:
+            logo = Image.new("L", (100, 100), color=128)
+            for x in range(50):
+                for y in range(100):
+                    logo.putpixel((x, y), 220)
+            p1 = Path(tmpdir) / "doc1.png"
+            p2 = Path(tmpdir) / "doc2.png"
+            logo.save(p1)
+            logo2 = logo.copy()
+            logo2.putpixel((99, 99), 129)
+            logo2.save(p2)
+
+            h1 = compute_dhash(Image.open(p1))
+            h2 = compute_dhash(Image.open(p2))
+
+            strict_gate = RecycledMediaGate(excluded_template_dhashes={h1, h2})
+            res1 = strict_gate.check(p1)
+            res2 = strict_gate.check(p2)
+            self.assertTrue(res1.is_unique)
+            self.assertTrue(res2.is_unique)
+            self.assertIsNone(res1.perceptual_hash)
+            self.assertIsNone(res2.perceptual_hash)
+
 
 if __name__ == "__main__":
     unittest.main()

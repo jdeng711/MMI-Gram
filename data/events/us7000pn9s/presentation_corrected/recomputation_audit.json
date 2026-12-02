@@ -1,0 +1,71 @@
+{
+  "audit_remediation_date": "2026-12-02",
+  "preserved_commit": "aefb6a0",
+  "restoration_summary": {
+    "total_written": 222,
+    "restored_five_pilot_files": [
+      {
+        "file_name": "page-76.pdf",
+        "restored_path": "data/events/us7000pn9s/presentation_corrected/individual_results/page-76_result.json",
+        "pipeline_status": "ESTIMABLE",
+        "baseline_type": "LIVE_CRAG_EXECUTION",
+        "model_identifier": "gemini-3.8-flash",
+        "mmi_estimation": 9.0,
+        "dry_run": false
+      },
+      {
+        "file_name": "page-22.pdf",
+        "restored_path": "data/events/us7000pn9s/presentation_corrected/individual_results/page-22_result.json",
+        "pipeline_status": "REVIEW_REQUIRED",
+        "baseline_type": "DEFERRED_PENDING_REVIEW",
+        "model_identifier": "none_pending_review",
+        "mmi_estimation": null,
+        "dry_run": false
+      },
+      {
+        "file_name": "page-47.pdf",
+        "restored_path": "data/events/us7000pn9s/presentation_corrected/individual_results/page-47_result.json",
+        "pipeline_status": "ESTIMABLE",
+        "baseline_type": "LIVE_CRAG_EXECUTION",
+        "model_identifier": "gemini-3.8-flash",
+        "mmi_estimation": 8.5,
+        "dry_run": false
+      },
+      {
+        "file_name": "page-26.pdf",
+        "restored_path": "data/events/us7000pn9s/presentation_corrected/individual_results/page-26_result.json",
+        "pipeline_status": "ESTIMABLE",
+        "baseline_type": "LIVE_CRAG_EXECUTION",
+        "model_identifier": "gemini-3.8-flash",
+        "mmi_estimation": 9.5,
+        "dry_run": false
+      },
+      {
+        "file_name": "page-8.pdf",
+        "restored_path": "data/events/us7000pn9s/presentation_corrected/individual_results/page-8_result.json",
+        "pipeline_status": "NOT_ESTIMABLE",
+        "baseline_type": "SCREENED_NOT_ESTIMABLE",
+        "model_identifier": "none_screened_out",
+        "mmi_estimation": null,
+        "dry_run": false
+      }
+    ]
+  },
+  "dataset_counts": {
+    "total_source_pdfs": 222,
+    "estimable": 117,
+    "review_required_total": 101,
+    "review_required_keyword_deferred": 85,
+    "review_required_ground_failure_only": 16,
+    "not_estimable": 4,
+    "original_near_duplicates": 219,
+    "recomputed_content_near_duplicates": 6,
+    "preliminary_mmi_and_site_coords_candidates": 85,
+    "actual_shakemap_exported_count": 0,
+    "rrup_within_5km_of_numeric_mmi": "44 / 87",
+    "rrup_within_5km_of_all_geolocated": "44 / 87",
+    "reference_definitions_used": "10 local USGS MMI definitions (usgs_10level_v1, full_scale)",
+    "clara_page_number_overlaps": 183,
+    "clara_co_evaluated": 117
+  }
+}

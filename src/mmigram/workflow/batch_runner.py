@@ -230,7 +230,15 @@ class BatchRunner:
                 cached_res = self.completed_pages[file_name]
                 if isinstance(cached_res, dict):
                     out_page_path = self.config.output_dir / f"{path.stem}_result.json"
-                    if not out_page_path.exists():
+                    should_write = not out_page_path.exists()
+                    if not should_write and not self.dry_run and not cached_res.get("dry_run", False):
+                        try:
+                            existing = json.loads(out_page_path.read_text(encoding="utf-8"))
+                            if existing.get("dry_run", False) or existing.get("status") == "SIMULATED_SUCCESS":
+                                should_write = True
+                        except Exception:
+                            should_write = True
+                    if should_write:
                         try:
                             with open(out_page_path, "w", encoding="utf-8") as f:
                                 json.dump(cached_res, f, indent=2)
