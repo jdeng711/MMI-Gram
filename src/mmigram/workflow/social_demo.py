@@ -68,6 +68,17 @@ class ManualSocialPhotoInput:
 SOCIAL_DEMO_SCHEMA: Dict[str, Any] = {
     "type": "object",
     "properties": {
+        "authenticity_assessment": {
+            "type": "string",
+            "enum": ["AUTHENTIC_CANDIDATE", "SUSPICIOUS_SYNTHETIC", "UNCERTAIN"],
+        },
+        "authenticity_reasoning": {"type": "string"},
+        "authenticity_indicators": {"type": "array", "items": {"type": "string"}},
+        "relevance_decision": {
+            "type": "string",
+            "enum": ["ESTIMABLE", "NOT_ESTIMABLE", "REVIEW_REQUIRED"],
+        },
+        "relevance_reasoning": {"type": "string"},
         "is_earthquake_relevant": {"type": "boolean"},
         "abstained": {"type": "boolean"},
         "abstention_reason": {"type": ["string", "null"]},
@@ -88,6 +99,11 @@ SOCIAL_DEMO_SCHEMA: Dict[str, Any] = {
         "reasoning": {"type": "string"},
     },
     "required": [
+        "authenticity_assessment",
+        "authenticity_reasoning",
+        "authenticity_indicators",
+        "relevance_decision",
+        "relevance_reasoning",
         "is_earthquake_relevant",
         "abstained",
         "damage_description",
@@ -289,21 +305,46 @@ class ManualSocialMediaWorkflow:
         )
 
         prompt = f"""
-You are a cautious seismologist evaluating a single manually selected social media photograph
-for potential macroseismic (Modified Mercalli Intensity, MMI) evidence.
+You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single
+manually supplied social media image without filename or expected classification hints.
 
-STRICT SCIENTIFIC RULES:
-1. Do NOT invent coordinates, timestamps, building types, or shaking causes not visible in the image or stated in metadata.
-2. If the image is unrelated to an earthquake (e.g., normal scenery, food, pet, screenshot without damage, meme) OR lacks usable macroseismic indicators, you MUST abstain: set "abstained": true and "mmi_estimation": null.
-3. Account for structural vulnerability (e.g., unreinforced masonry, brick-nogging, non-ductile frames, buildings under construction) and explicitly list identified vulnerabilities.
-4. Distinguish permanent ground displacement / fault rupture / liquefaction from vibratory structural shaking.
-5. Report raw, uncalibrated confidence in [0.0, 1.0].
+Perform ALL FOUR steps strictly based ONLY on the visual content of the image and any explicitly supplied metadata:
+
+1. AUTHENTICITY SCREENING (Mandatory First Check):
+   - Carefully examine the image for signs of generative AI, CGI, digital compositing, or synthetic rendering
+     (e.g., inconsistent illumination/weather physics, cinematic/hyper-symmetrical composition, distorted faces,
+     hands, illegible/garbled store signs or license plates, physically implausible ground fissures or floating debris,
+     or staged/unrealistic disaster tropes).
+   - Set "authenticity_assessment" to:
+     * "SUSPICIOUS_SYNTHETIC" if generative AI, CGI, or manipulation indicators are visible,
+     * "UNCERTAIN" if authenticity cannot be determined reliably,
+     * "AUTHENTIC_CANDIDATE" only if it appears consistent with a real camera photograph.
+   - Detail concrete visual indicators in "authenticity_indicators" and "authenticity_reasoning".
+
+2. RELEVANCE SCREENING:
+   - Determine whether the image depicts genuine earthquake shaking/damage/ground effects vs. unrelated,
+     synthetic, or ambiguous scenes.
+   - Set "relevance_decision" to "ESTIMABLE", "NOT_ESTIMABLE", or "REVIEW_REQUIRED" with "relevance_reasoning".
+
+3. DAMAGE / MACROSEISMIC INTERPRETATION:
+   - Describe visible structural damage, non-structural/household contents disturbance, or ground effects objectively.
+   - Explicitly identify structural vulnerabilities (e.g., unreinforced masonry, shelving without restraints,
+     soft-story, poor mortar) and distinguish permanent fault displacement / geotechnical failure from shaking.
+
+4. MMI ESTIMATION OR EXPLICIT ABSTENTION:
+   - Do NOT assume any specific event (e.g., do NOT assume Myanmar) unless explicitly stated in metadata.
+   - Do NOT invent missing coordinates, timestamps, or city names; return null for "model_inferred_coordinates"
+     if no reliable location evidence exists in the image/metadata.
+   - If the image is "SUSPICIOUS_SYNTHETIC", non-earthquake ("NOT_ESTIMABLE"), or lacks sufficient macroseismic
+     evidence, you MUST ABSTAIN: set "abstained": true, "mmi_estimation": null, and state "abstention_reason".
+   - Only if authentic AND sufficiently supported by the 10 USGS MMI definitions below, provide a numeric
+     "mmi_estimation" (1.0-10.0) alongside "raw_uncalibrated_confidence" in [0.0, 1.0].
 
 SUPPLIED METADATA:
-- Event ID: {item.event_id or "UNREPORTED"}
+- Event ID: {item.event_id or "UNREPORTED (do not assume any event)"}
 - Source Attribution: {item.source_attribution or "UNREPORTED"}
 - Source URL: {item.source_url or "UNREPORTED"}
-- Reported Timestamp: {item.reported_timestamp or "UNREPORTED"}
+- Reported Timestamp: {item.reported_timestamp or "UNREPORTED (do not invent)"}
 - Known Coordinates: {known_coord_str}
 - Caption: {item.caption or "UNREPORTED"}
 
@@ -313,6 +354,7 @@ OFFICIAL USGS 10-LEVEL MMI DEFINITIONS (Reference Grounding):
 Respond ONLY with a valid JSON object matching this exact schema:
 {json.dumps(SOCIAL_DEMO_SCHEMA, indent=2)}
 """
+        self._last_prompt_text = prompt.strip()
         img_bytes = Path(item.image_path).read_bytes()
         contents = [
             Part.from_text(prompt),
@@ -324,6 +366,7 @@ Respond ONLY with a valid JSON object matching this exact schema:
             model_name=self.model_name,
             thinking_level=self.thinking_level,
         )
+        self._last_raw_response_text = raw_resp
         try:
             parsed = json.loads(raw_resp)
         except json.JSONDecodeError:
@@ -341,16 +384,30 @@ Respond ONLY with a valid JSON object matching this exact schema:
         if not img_path.exists():
             raise FileNotFoundError(f"Photograph not found: {img_path}")
 
+        self._last_prompt_text: Optional[str] = None
+        self._last_raw_response_text: Optional[str] = None
+
         img_meta = _compute_image_metadata(img_path)
         dup_res = self.recycled_gate.check(img_path)
         auth_res = self.authenticity_gate.check(
             file_path=img_path,
             extracted_text=item.caption or "",
         )
-        temp_res = TemporalGate(origin_time_utc="2025-03-28T06:20:52Z").check(
-            file_path=img_path,
-            extracted_text=f"{item.reported_timestamp or ''} {item.caption or ''}",
-        )
+        # Only check TemporalGate against event origin time when an explicit event origin is known
+        known_origins = {"us7000pn9s": "2025-03-28T06:20:52Z"}
+        if item.event_id and item.event_id.lower() in known_origins:
+            temp_res = TemporalGate(origin_time_utc=known_origins[item.event_id.lower()]).check(
+                file_path=img_path,
+                extracted_text=f"{item.reported_timestamp or ''} {item.caption or ''}",
+            )
+            temp_status_dict = temp_res.to_dict()
+        else:
+            temp_res = None
+            temp_status_dict = {
+                "status": "EVENT_AND_TIME_UNREPORTED" if not item.reported_timestamp else "EVENT_ORIGIN_UNREPORTED",
+                "is_valid": True,
+                "reason": "Event origin time is unreported; no Myanmar or other event origin was assumed.",
+            }
 
         physics_warnings: List[str] = []
         qc_warnings: List[str] = []
@@ -359,6 +416,11 @@ Respond ONLY with a valid JSON object matching this exact schema:
             # Dry-run deterministic preview ($0.00 API cost)
             is_neg = (item.category == "irrelevant_negative_control")
             model_payload = {
+                "authenticity_assessment": "UNCERTAIN",
+                "authenticity_reasoning": "Dry-run preview: deterministic metadata only; visual authenticity requires Gemini inspection.",
+                "authenticity_indicators": [],
+                "relevance_decision": "NOT_ESTIMABLE" if is_neg else "REVIEW_REQUIRED",
+                "relevance_reasoning": "Dry-run preview without live API invocation.",
                 "is_earthquake_relevant": not is_neg,
                 "abstained": True,
                 "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
@@ -395,8 +457,27 @@ Respond ONLY with a valid JSON object matching this exact schema:
         else:
             model_payload, telemetry = self._invoke_gemini_live(item, img_meta)
 
-        # Normalize MMI safely (allow explicit abstention)
+        # Evaluate Gemini visual authenticity & relevance screening alongside deterministic checks
+        gemini_auth_status = model_payload.get("authenticity_assessment", "UNCERTAIN")
+        gemini_auth_reason = model_payload.get("authenticity_reasoning", "")
+        gemini_auth_indicators = model_payload.get("authenticity_indicators", []) or []
+        gemini_rel_decision = model_payload.get("relevance_decision") or (
+            "ESTIMABLE" if (model_payload.get("is_earthquake_relevant", True) and not model_payload.get("abstained", False)) else "NOT_ESTIMABLE"
+        )
+        gemini_rel_reason = model_payload.get("relevance_reasoning", "")
+
+        # Normalize MMI safely (enforce abstention if suspicious synthetic or non-estimable)
         abstained = bool(model_payload.get("abstained", False))
+        abstention_reason = model_payload.get("abstention_reason")
+        if gemini_auth_status == "SUSPICIOUS_SYNTHETIC":
+            abstained = True
+            if not abstention_reason:
+                abstention_reason = "Visual authenticity screening flagged image as potentially synthetic/AI-generated."
+        if gemini_rel_decision != "ESTIMABLE":
+            abstained = True
+            if not abstention_reason:
+                abstention_reason = f"Relevance decision '{gemini_rel_decision}' requires abstention."
+
         raw_mmi = model_payload.get("mmi_estimation")
         mmi_val: Optional[float] = None
         if not abstained and raw_mmi is not None:
@@ -470,8 +551,12 @@ Respond ONLY with a valid JSON object matching this exact schema:
         if not dup_res.is_unique:
             qc_warnings.append(f"Duplicate media: {dup_res.reason}")
         if not auth_res.is_authentic_candidate:
-            qc_warnings.append(f"Authenticity heuristic warning: {auth_res.reason}")
-        if not temp_res.is_valid:
+            qc_warnings.append(f"Deterministic Authenticity warning: {auth_res.reason}")
+        if gemini_auth_status == "SUSPICIOUS_SYNTHETIC":
+            qc_warnings.append(f"Gemini Visual Authenticity warning ({gemini_auth_status}): {gemini_auth_reason}")
+        elif gemini_auth_status == "UNCERTAIN":
+            qc_warnings.append(f"Gemini Visual Authenticity note ({gemini_auth_status}): {gemini_auth_reason}")
+        if temp_res is not None and not temp_res.is_valid:
             qc_warnings.append(f"Temporal check warning: {temp_res.reason}")
 
         limitations = list(model_payload.get("scientific_limitations", []))
@@ -502,11 +587,34 @@ Respond ONLY with a valid JSON object matching this exact schema:
                 "event_id": item.event_id or "UNREPORTED",
                 "source_attribution": item.source_attribution or "UNREPORTED",
             },
+            "authenticity_assessment": {
+                "deterministic_metadata_status": auth_res.status,
+                "deterministic_metadata_reason": auth_res.reason,
+                "deterministic_indicators": auth_res.indicators_detected,
+                "gemini_visual_status": gemini_auth_status,
+                "gemini_visual_reasoning": gemini_auth_reason,
+                "gemini_visual_indicators": gemini_auth_indicators,
+            },
+            "screening_provenance": {
+                "deterministic_rules": {
+                    "duplicate_gate": dup_res.to_dict(),
+                    "authenticity_metadata_gate": auth_res.to_dict(),
+                    "temporal_gate": temp_status_dict,
+                    "coordinate_text_parser": "UNREPORTED" if not loc_prov["caption_parsed_coordinates"] else "PARSED",
+                },
+                "gemini_visual_assessment": {
+                    "authenticity_assessment": gemini_auth_status,
+                    "relevance_decision": gemini_rel_decision,
+                    "relevance_reasoning": gemini_rel_reason,
+                    "is_earthquake_relevant": bool(model_payload.get("is_earthquake_relevant", False)),
+                },
+            },
             "ai_damage_description": model_payload.get("damage_description", ""),
             "mmi_result": {
                 "status": "ABSTAINED" if abstained else "ESTIMATED",
                 "mmi_estimation": mmi_val,
-                "abstention_reason": model_payload.get("abstention_reason") if abstained else None,
+                "raw_model_mmi_before_gate": raw_mmi,
+                "abstention_reason": abstention_reason if abstained else None,
                 "raw_uncalibrated_confidence": conf_val,
                 "is_calibrated": False,
             },
@@ -525,6 +633,8 @@ Respond ONLY with a valid JSON object matching this exact schema:
             "scientific_limitations": limitations,
             "reasoning": model_payload.get("reasoning", ""),
             "token_usage": telemetry,
+            "inference_prompt": self._last_prompt_text,
+            "raw_gemini_response": self._last_raw_response_text,
         }
 
     def analyze_manifest(
@@ -581,7 +691,7 @@ Respond ONLY with a valid JSON object matching this exact schema:
 
 
 def format_console_card(rec: Dict[str, Any]) -> str:
-    """Render a clean terminal summary card showing all 9 required inspection fields."""
+    """Render a clean terminal summary card showing all required inspection fields."""
     mmi_r = rec["mmi_result"]
     mmi_str = f"MMI {mmi_r['mmi_estimation']}" if mmi_r["mmi_estimation"] is not None else f"ABSTAINED ({mmi_r.get('abstention_reason') or 'insufficient evidence'})"
     conf_str = f"{mmi_r['raw_uncalibrated_confidence']:.2f} (RAW / UNCALIBRATED)" if mmi_r["raw_uncalibrated_confidence"] is not None else "N/A"
@@ -591,6 +701,8 @@ def format_console_card(rec: Dict[str, Any]) -> str:
     rrup_str = f" | Rrup={loc['rrup_km']:.2f} km" if loc.get("rrup_km") is not None else ""
     photo = rec["original_photograph"]
     meta = rec["supplied_metadata"]
+    auth = rec.get("authenticity_assessment", {})
+    scr = rec.get("screening_provenance", {})
 
     lines = [
         "=" * 84,
@@ -599,14 +711,16 @@ def format_console_card(rec: Dict[str, Any]) -> str:
         f"2. Metadata:        Event={meta['event_id']} | Source={meta['source_attribution']} | Time={meta['reported_timestamp']}",
         f"                    URL={meta['source_url']}",
         f"                    Caption={meta['caption']}",
-        f"3. Damage Desc.:    {rec['ai_damage_description']}",
-        f"4. MMI / Abstain:   {mmi_str}",
-        f"5. Raw Confidence:  {conf_str}",
-        f"6. Evidence:        {'; '.join(rec['supporting_evidence']) or 'None'}",
-        f"7. Vulnerabilities: {'; '.join(rec['identified_structural_vulnerabilities']) or 'None noted'}",
-        f"8. Location Prov.:  {coord_str} — {loc['provenance_status']}{rrup_str}",
-        f"9. Physics & QC:    QC={rec['physics_and_qc_warnings']['qc_status']} | Physics={rec['physics_and_qc_warnings']['physics_warnings'] or 'None'} | QC Warnings={rec['physics_and_qc_warnings']['qc_warnings'] or 'None'}",
-        f"10. Limitations:    {'; '.join(rec['scientific_limitations'])}",
+        f"3. Authenticity:    DetMetadata={auth.get('deterministic_metadata_status')} | GeminiVisual={auth.get('gemini_visual_status')} ({auth.get('gemini_visual_reasoning')})",
+        f"4. Relevance Gate:  GeminiDecision={scr.get('gemini_visual_assessment', {}).get('relevance_decision')} ({scr.get('gemini_visual_assessment', {}).get('relevance_reasoning')})",
+        f"5. Damage Desc.:    {rec['ai_damage_description']}",
+        f"6. MMI / Abstain:   {mmi_str}",
+        f"7. Raw Confidence:  {conf_str}",
+        f"8. Evidence:        {'; '.join(rec['supporting_evidence']) or 'None'}",
+        f"9. Vulnerabilities: {'; '.join(rec['identified_structural_vulnerabilities']) or 'None noted'}",
+        f"10. Location Prov.: {coord_str} — {loc['provenance_status']}{rrup_str}",
+        f"11. Physics & QC:   QC={rec['physics_and_qc_warnings']['qc_status']} | Physics={rec['physics_and_qc_warnings']['physics_warnings'] or 'None'} | QC Warnings={rec['physics_and_qc_warnings']['qc_warnings'] or 'None'}",
+        f"12. Limitations:    {'; '.join(rec['scientific_limitations'])}",
         "=" * 84,
     ]
     return "\n".join(lines)
@@ -632,15 +746,19 @@ def render_markdown_report(summary: Dict[str, Any], out_dir: Path) -> str:
         loc = rec["location_provenance"]
         c = loc.get("active_coordinates")
         coord_str = f"{c['latitude']:.4f}, {c['longitude']:.4f}" if c else "UNKNOWN (not invented)"
+        auth = rec.get("authenticity_assessment", {})
+        scr = rec.get("screening_provenance", {})
 
         lines.extend([
             f"## {rec['case_id']} (`{rec['category']}`)",
             "",
             f"![{photo['file_name']}]({rel_img})",
             "",
-            f"- **Original Photograph:** `{photo['file_name']}` ({photo['width_px']}x{photo['height_px']} px, SHA-256 `{photo['sha256'][:12]}...`)",
+            f"- **Original Photograph:** `{photo['file_name']}` ({photo['width_px']}x{photo['height_px']} px, SHA-256 `{photo['sha256']}`)",
             f"- **Source Metadata:** Attribution: `{meta['source_attribution']}` | Event: `{meta['event_id']}` | Timestamp: `{meta['reported_timestamp']}` | URL: `{meta['source_url']}`",
             f"- **Original Caption:** {meta['caption']}",
+            f"- **Deterministic Screening Rules:** Metadata Authenticity=`{auth.get('deterministic_metadata_status')}` | Duplicate=`{photo['duplicate_status']}` | Temporal=`{scr.get('deterministic_rules', {}).get('temporal_gate', {}).get('status')}`",
+            f"- **Gemini Visual Screening:** Authenticity=`{auth.get('gemini_visual_status')}` ({auth.get('gemini_visual_reasoning')}) | Relevance=`{scr.get('gemini_visual_assessment', {}).get('relevance_decision')}` ({scr.get('gemini_visual_assessment', {}).get('relevance_reasoning')})",
             f"- **AI Damage Description:** {rec['ai_damage_description']}",
             f"- **Estimated MMI / Abstention:** **{mmi_r['status']}** ({mmi_r['mmi_estimation'] if mmi_r['mmi_estimation'] is not None else mmi_r.get('abstention_reason')})",
             f"- **Raw Uncalibrated Confidence:** `{mmi_r['raw_uncalibrated_confidence']}` (`is_calibrated: false`)",
@@ -671,6 +789,8 @@ def render_html_report(summary: Dict[str, Any], out_dir: Path) -> str:
         badge_cls = "badge-est" if mmi_r["status"] == "ESTIMATED" else "badge-abs"
         mmi_disp = f"MMI {mmi_r['mmi_estimation']}" if mmi_r["mmi_estimation"] is not None else "ABSTAINED"
         conf_disp = f"{mmi_r['raw_uncalibrated_confidence']:.2f} (Raw, Uncalibrated)" if mmi_r["raw_uncalibrated_confidence"] is not None else "N/A"
+        auth = rec.get("authenticity_assessment", {})
+        scr = rec.get("screening_provenance", {})
 
         ev_li = "".join(f"<li>{html.escape(str(x))}</li>" for x in rec["supporting_evidence"])
         vuln_li = "".join(f"<li>{html.escape(str(x))}</li>" for x in rec["identified_structural_vulnerabilities"])
@@ -692,6 +812,7 @@ def render_html_report(summary: Dict[str, Any], out_dir: Path) -> str:
               <img src="{html.escape(rel_img)}" alt="{html.escape(photo['file_name'])}" />
               <div class="meta-box">
                 <div><b>File:</b> {html.escape(photo['file_name'])} ({photo['width_px']}×{photo['height_px']})</div>
+                <div><b>SHA-256:</b> {html.escape(photo['sha256'][:16])}...</div>
                 <div><b>Attribution:</b> {html.escape(str(meta['source_attribution']))}</div>
                 <div><b>Timestamp:</b> {html.escape(str(meta['reported_timestamp']))}</div>
                 <div><b>Event ID:</b> {html.escape(str(meta['event_id']))}</div>
@@ -699,7 +820,10 @@ def render_html_report(summary: Dict[str, Any], out_dir: Path) -> str:
               </div>
             </div>
             <div class="info-col">
+              <p><b>Authenticity (Deterministic vs. Gemini Visual):</b> Det=<code>{html.escape(str(auth.get('deterministic_metadata_status')))}</code> | Visual=<code>{html.escape(str(auth.get('gemini_visual_status')))}</code> — {html.escape(str(auth.get('gemini_visual_reasoning')))}</p>
+              <p><b>Relevance Screening (Gemini Visual):</b> <code>{html.escape(str(scr.get('gemini_visual_assessment', {}).get('relevance_decision')))}</code> — {html.escape(str(scr.get('gemini_visual_assessment', {}).get('relevance_reasoning')))}</p>
               <p><b>AI Damage Description:</b> {html.escape(str(rec['ai_damage_description']))}</p>
+              <p><b>MMI Decision / Abstention:</b> {html.escape(str(mmi_r['status']))} ({html.escape(str(mmi_r['mmi_estimation'] if mmi_r['mmi_estimation'] is not None else mmi_r.get('abstention_reason')))})</p>
               <p><b>Raw Uncalibrated Confidence:</b> {html.escape(conf_disp)}</p>
               <p><b>Location Provenance:</b> {html.escape(coord_str)} — {html.escape(str(loc['provenance_status']))}</p>
               <p><b>Supporting Evidence:</b></p><ul>{ev_li}</ul>

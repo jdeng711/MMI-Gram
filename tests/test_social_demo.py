@@ -110,6 +110,36 @@ class TestManualSocialMediaWorkflow(unittest.TestCase):
         rc = args.func(args)
         self.assertEqual(rc, 1)
 
+    def test_synthetic_authenticity_flag_forces_abstention(self):
+        wf = ManualSocialMediaWorkflow(dry_run=False, allow_live_api=True)
+        # Even if model mistakenly included an mmi_estimation number, SUSPICIOUS_SYNTHETIC must abstain
+        mock_payload = {
+            "authenticity_assessment": "SUSPICIOUS_SYNTHETIC",
+            "authenticity_reasoning": "AI artifacts visible.",
+            "authenticity_indicators": ["Garbled text", "Implausible fissure"],
+            "relevance_decision": "NOT_ESTIMABLE",
+            "relevance_reasoning": "Synthetic scene.",
+            "is_earthquake_relevant": False,
+            "abstained": False,
+            "damage_description": "Synthetic damage.",
+            "mmi_estimation": 8.0,
+            "raw_uncalibrated_confidence": 0.6,
+            "supporting_evidence": [],
+            "structural_vulnerabilities": [],
+            "fault_displacement_or_ground_failure": False,
+            "scientific_limitations": ["Synthetic"],
+            "reasoning": "Test enforcement",
+        }
+        mock_tel = {"calls": 1, "prompt_tokens": 100, "candidates_tokens": 50, "thoughts_tokens": 50, "total_tokens": 200, "estimated_cost_usd": 0.00045}
+        with patch.object(wf, "_invoke_gemini_live", return_value=(mock_payload, mock_tel)):
+            item = ManualSocialPhotoInput(image_path=str(self.img_path), case_id="TEST-SYNTH")
+            res = wf.analyze_photo(item)
+
+        self.assertEqual(res["mmi_result"]["status"], "ABSTAINED")
+        self.assertIsNone(res["mmi_result"]["mmi_estimation"])
+        self.assertEqual(res["authenticity_assessment"]["gemini_visual_status"], "SUSPICIOUS_SYNTHETIC")
+        self.assertEqual(res["screening_provenance"]["deterministic_rules"]["temporal_gate"]["status"], "EVENT_AND_TIME_UNREPORTED")
+
 
 if __name__ == "__main__":
     unittest.main()
