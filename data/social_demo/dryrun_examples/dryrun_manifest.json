@@ -1,0 +1,84 @@
+{
+  "manifest_type": "DRY_RUN_DEMONSTRATION_PACK",
+  "note": "Synthetic placeholder fixtures for offline workflow verification ($0.00 cost). Replace with real photographs in manual_examples_manifest.json before live authorization.",
+  "examples": [
+    {
+      "case_id": "DEMO-01-Severe-Structural",
+      "category": "severe_structural_damage",
+      "source_url": "https://example.org/social/demo-01",
+      "caption": "Collapsed multi-story shopfront near Sagaing market after shaking.",
+      "reported_timestamp": "2025-03-28T06:45:00Z",
+      "event_id": "us7000pn9s",
+      "latitude": 21.8805,
+      "longitude": 95.981,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 01)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_01_severe_structural.png"
+    },
+    {
+      "case_id": "DEMO-02-Moderate-Damage",
+      "category": "moderate_damage",
+      "source_url": "https://example.org/social/demo-02",
+      "caption": "Cracked brick walls and fallen exterior plaster in Mandalay.",
+      "reported_timestamp": "2025-03-28T07:10:00Z",
+      "event_id": "us7000pn9s",
+      "latitude": 21.975,
+      "longitude": 96.083,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 02)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_02_moderate_damage.png"
+    },
+    {
+      "case_id": "DEMO-03-Household-Effects",
+      "category": "household_effects",
+      "source_url": "https://example.org/social/demo-03",
+      "caption": "Dishes and bookshelves overturned inside apartment during earthquake.",
+      "reported_timestamp": "2025-03-28T06:25:00Z",
+      "event_id": "us7000pn9s",
+      "latitude": 19.763,
+      "longitude": 96.078,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 03)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_03_household_effects.png"
+    },
+    {
+      "case_id": "DEMO-04-Fault-Displacement",
+      "category": "permanent_fault_displacement",
+      "source_url": "https://example.org/social/demo-04",
+      "caption": "Surface fault rupture offsetting asphalt road by ~1.5 meters.",
+      "reported_timestamp": "2025-03-28T09:00:00Z",
+      "event_id": "us7000pn9s",
+      "latitude": 20.8821,
+      "longitude": 96.0353,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 04)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_04_fault_displacement.png"
+    },
+    {
+      "case_id": "DEMO-05-Missing-Geolocation",
+      "category": "missing_geolocation",
+      "source_url": "https://example.org/social/demo-05",
+      "caption": "Heavy wall cracking reported online; exact town and time unspecified.",
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 05)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_05_missing_geolocation.png"
+    },
+    {
+      "case_id": "DEMO-06-Negative-Control",
+      "category": "irrelevant_negative_control",
+      "source_url": "https://example.org/social/demo-06",
+      "caption": "Sunset traffic photo posted with trending earthquake hashtag.",
+      "reported_timestamp": "2025-03-28T11:30:00Z",
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": "Manual Selection Placeholder (Social Media Demo 06)",
+      "is_synthetic_dryrun_fixture": true,
+      "image_path": "data/social_demo/dryrun_examples/demo_06_negative_control.png"
+    }
+  ]
+}

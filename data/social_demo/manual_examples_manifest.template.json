@@ -1,0 +1,78 @@
+{
+  "manifest_type": "MANUAL_SOCIAL_MEDIA_USER_TEMPLATE",
+  "instructions": "Fill in local image_path and optional metadata for your ~6 selected earthquake photos. Leave unknown fields as null; MMI-Gram will never invent them.",
+  "examples": [
+    {
+      "case_id": "SOC-01",
+      "category": "severe_structural_damage",
+      "image_path": "data/social_demo/user_photos/severe_structural_damage.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "SOC-02",
+      "category": "moderate_damage",
+      "image_path": "data/social_demo/user_photos/moderate_damage.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "SOC-03",
+      "category": "household_effects",
+      "image_path": "data/social_demo/user_photos/household_effects.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "SOC-04",
+      "category": "permanent_fault_displacement",
+      "image_path": "data/social_demo/user_photos/permanent_fault_displacement.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "SOC-05",
+      "category": "missing_geolocation",
+      "image_path": "data/social_demo/user_photos/missing_geolocation.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "SOC-06",
+      "category": "irrelevant_negative_control",
+      "image_path": "data/social_demo/user_photos/irrelevant_negative_control.jpg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": "us7000pn9s",
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    }
+  ]
+}
