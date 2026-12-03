@@ -122,9 +122,11 @@ class ModelAssessment:
     reasoning: str = ""
 
     # Immutable provenance
+    provider: str = "ai_studio"
     model_identifier: str = "unknown"
     thinking_level: Optional[str] = None
     scale_id: str = "usgs_10level_v1"
+    prompt_version: str = "canonical_v1"
     execution_mode: str = "offline"  # live | offline_replay | dry_run
     token_usage: Dict[str, Any] = field(default_factory=dict)
     raw_prompt: Optional[str] = None

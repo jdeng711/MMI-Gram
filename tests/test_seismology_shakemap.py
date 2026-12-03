@@ -903,6 +903,8 @@ def test_17_expert_approval_enforcement_for_scientific_datasets(tmp_path):
 
     sample_approved_obs = {
         "file_name": "page-076.pdf",
+        "event_id": "us7000pn9s",
+        "provenance": {"execution_mode": "live"},
         "seismic_intensity": {"mmi_estimation": 9.0, "confidence": 0.90},
         "geographic_resolution": {
             "coordinates": {"latitude": 20.589678, "longitude": 96.052420},

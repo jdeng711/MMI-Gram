@@ -21,6 +21,7 @@ from typing import Any, Callable, Dict, Optional
 from ..core.models import EventConfig, ModelAssessment, PreparedObservation
 from ..seismology.mmi_reference import LocalMMIReference
 from .gemini_provider import (
+    DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_PROVIDER,
     DEFAULT_THINKING_LEVEL,
@@ -29,6 +30,8 @@ from .gemini_provider import (
     set_active_provider,
     validate_provider_configuration,
 )
+
+PROMPT_VERSION = "canonical_v1"
 
 CANONICAL_ASSESSMENT_SCHEMA: Dict[str, Any] = {
     "type": "object",
@@ -112,6 +115,8 @@ class CanonicalMMIEstimator:
         thinking_level: str = DEFAULT_THINKING_LEVEL,
         provider: str = DEFAULT_PROVIDER,
         scale_id: str = "usgs_10level_v1",
+        prompt_version: str = PROMPT_VERSION,
+        max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
         allow_live_api: bool = False,
         offline_replay: Optional[Dict[str, Dict[str, Any]]] = None,
         custom_invoker: Optional[Callable[[str, PreparedObservation], tuple[str, Dict[str, Any]]]] = None,
@@ -121,6 +126,8 @@ class CanonicalMMIEstimator:
         self.thinking_level = thinking_level
         self.provider = provider
         self.scale_id = scale_id
+        self.prompt_version = prompt_version
+        self.max_output_tokens = int(max_output_tokens)
         self.allow_live_api = allow_live_api
         self.offline_replay = offline_replay or {}
         self.custom_invoker = custom_invoker
@@ -248,9 +255,11 @@ class CanonicalMMIEstimator:
             model_inferred_coordinates=payload.get("model_inferred_coordinates"),
             scientific_limitations=list(payload.get("scientific_limitations") or []),
             reasoning=str(payload.get("reasoning") or ""),
+            provider=self.provider,
             model_identifier=self.model_name if execution_mode == "live" else f"{self.model_name}:{execution_mode}",
             thinking_level=self.thinking_level if execution_mode == "live" else None,
             scale_id=self.scale_id,
+            prompt_version=self.prompt_version,
             execution_mode=execution_mode,
             token_usage=token_usage,
             raw_prompt=prompt,
@@ -309,8 +318,10 @@ class CanonicalMMIEstimator:
                 raw_uncalibrated_confidence=None,
                 scientific_limitations=["Live Gemini inference was disabled; no intensity estimated."],
                 reasoning="Abstained cleanly in offline mode without fabricating an estimate.",
+                provider=self.provider,
                 model_identifier="offline-no-fixture",
                 scale_id=self.scale_id,
+                prompt_version=self.prompt_version,
                 execution_mode="offline",
                 token_usage={"calls": 0, "prompt_tokens": 0, "candidates_tokens": 0, "thoughts_tokens": 0, "total_tokens": 0, "estimated_cost_usd": 0.0},
                 raw_prompt=prompt,
@@ -330,6 +341,7 @@ class CanonicalMMIEstimator:
             contents,
             model_name=self.model_name,
             thinking_level=self.thinking_level,
+            max_output_tokens=self.max_output_tokens,
             json_mode=True,
         )
         payload = parse_json_payload(raw_text)

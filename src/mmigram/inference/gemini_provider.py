@@ -1,17 +1,17 @@
 """
 Self-contained Gemini Provider & Telemetry Client for MMI-Gram.
 
-Migrates all runtime model configuration, safety settings, thinking-level controls,
-pricing/usage accounting, and rate-limit retries cleanly inside the ``mmigram`` package
-with ZERO imports from the retired legacy ``server/`` directory.
-
-Lazy-imports ``google.genai`` so offline package usage and tests work even when live
-cloud SDK extras are not installed.
+Retry ownership invariant:
+  - ``generate_content_with_telemetry`` executes a SINGLE bounded API request and records
+    every attempt (both successes and failures) in ``_session_telemetry["invocations"]``.
+  - Retry loops and per-attempt budget reservations are owned exclusively by ``BatchRunner``,
+    eliminating hidden inner retry loops that obscure real attempt counts and spend.
 
 Scientific integrity guarantees:
   - Never silently switches providers or models on error or rate limit.
   - Defaults to Google AI Studio (local bytes, zero GCS upload) with optional Vertex AI.
-  - Tracks exact prompt, candidate, thinking, and cached tokens per call.
+  - Enforces bounded request configuration (HTTP timeout and ``max_output_tokens``).
+  - Lazy-imports ``google.genai`` so offline usage requires zero cloud SDKs.
 """
 
 from __future__ import annotations
@@ -34,6 +34,8 @@ SUPPORTED_PROVIDERS = ("ai_studio", "vertex_ai")
 DEFAULT_PROVIDER = "ai_studio"
 DEFAULT_MODEL = "gemini-3.8-flash"
 DEFAULT_THINKING_LEVEL = "HIGH"
+DEFAULT_MAX_OUTPUT_TOKENS = 8192
+DEFAULT_TIMEOUT_SECONDS = 120.0
 SUPPORTED_THINKING_LEVELS_38 = frozenset({"HIGH", "MEDIUM", "LOW"})
 
 _cached_client: Any = None
@@ -41,6 +43,7 @@ _cached_provider: Optional[str] = None
 _last_telemetry: Optional[Dict[str, Any]] = None
 _session_telemetry: Dict[str, Any] = {
     "calls": 0,
+    "failed_calls": 0,
     "prompt_tokens": 0,
     "candidates_tokens": 0,
     "thoughts_tokens": 0,
@@ -121,7 +124,10 @@ def validate_provider_configuration(provider: Optional[str] = None) -> Tuple[boo
     return (len(missing) == 0, missing)
 
 
-def create_genai_client(provider: Optional[str] = None, timeout_seconds: float = 120.0) -> Any:
+def create_genai_client(
+    provider: Optional[str] = None,
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+) -> Any:
     genai, _ = _import_genai()
     target = (provider or get_active_provider()).strip().lower()
     is_valid, issues = validate_provider_configuration(target)
@@ -129,6 +135,8 @@ def create_genai_client(provider: Optional[str] = None, timeout_seconds: float =
         raise ValueError(
             f"Cannot initialize Gemini provider '{target}':\n  - " + "\n  - ".join(issues)
         )
+    if timeout_seconds <= 0:
+        raise ValueError(f"timeout_seconds must be > 0, got {timeout_seconds}")
 
     if target == "ai_studio":
         return genai.Client(
@@ -214,12 +222,15 @@ def build_generation_config(
     model_name: str = DEFAULT_MODEL,
     json_mode: bool = True,
     thinking_level: Optional[str] = None,
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
 ) -> Any:
     """
-    Build GenerateContentConfig tailored to the requested model.
-    For Gemini 3.x models: enforces thinking_level in {HIGH, MEDIUM, LOW} with
-    include_thoughts=True and omits legacy temperature/top_p/top_k parameters.
+    Build a bounded GenerateContentConfig tailored to the requested model.
+    Enforces ``max_output_tokens > 0`` and validates Gemini 3.x thinking levels.
     """
+    if max_output_tokens <= 0:
+        raise ValueError(f"max_output_tokens must be > 0, got {max_output_tokens}")
+
     _, types = _import_genai()
     sf_settings = get_safety_settings()
     is_gemini_3 = "3.8" in model_name.lower() or "gemini-3" in model_name.lower()
@@ -239,6 +250,7 @@ def build_generation_config(
         return types.GenerateContentConfig(
             thinking_config=thinking_cfg,
             safety_settings=sf_settings,
+            max_output_tokens=int(max_output_tokens),
             response_mime_type="application/json" if json_mode else None,
         )
 
@@ -247,6 +259,7 @@ def build_generation_config(
         top_p=0.95,
         top_k=20,
         candidate_count=1,
+        max_output_tokens=int(max_output_tokens),
         safety_settings=sf_settings,
         response_mime_type="application/json" if json_mode else None,
     )
@@ -268,6 +281,7 @@ def reset_session_telemetry() -> None:
     _last_telemetry = None
     _session_telemetry = {
         "calls": 0,
+        "failed_calls": 0,
         "prompt_tokens": 0,
         "candidates_tokens": 0,
         "thoughts_tokens": 0,
@@ -278,98 +292,135 @@ def reset_session_telemetry() -> None:
     }
 
 
+def _extract_usage_counts(obj: Any) -> Tuple[int, int, int, int, int]:
+    usage = getattr(obj, "usage_metadata", None)
+    if usage is None and hasattr(obj, "response"):
+        usage = getattr(obj.response, "usage_metadata", None)
+
+    def _to_int(v: Any) -> int:
+        return int(v) if isinstance(v, (int, float)) else 0
+
+    prompt = _to_int(getattr(usage, "prompt_token_count", 0))
+    candidates = _to_int(getattr(usage, "candidates_token_count", 0))
+    thoughts = _to_int(getattr(usage, "thoughts_token_count", 0))
+    cached = _to_int(getattr(usage, "cached_content_token_count", 0))
+    total = _to_int(getattr(usage, "total_token_count", 0)) or (prompt + candidates + thoughts)
+    return prompt, candidates, thoughts, cached, total
+
+
 def generate_content_with_telemetry(
     contents: List[Any],
     *,
     model_name: Optional[str] = None,
     thinking_level: Optional[str] = None,
     json_mode: bool = True,
-    max_retries: int = 3,
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
     pricing: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, Dict[str, Any]]:
     """
-    Execute a single multimodal Gemini request with exact token/cost telemetry and
-    bounded rate-limit retries. NEVER silently switches models.
+    Execute a SINGLE bounded multimodal Gemini API request with exact per-attempt
+    telemetry recording (both successes and failures are logged in ``_session_telemetry``).
+
+    Retry orchestration and budget enforcement are owned exclusively by ``BatchRunner``.
     """
     global _last_telemetry
     current_model = model_name or os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
     current_thinking = thinking_level or os.environ.get("GEMINI_THINKING_LEVEL", DEFAULT_THINKING_LEVEL)
     active_pricing = pricing or GEMINI_38_FLASH_PRICING
+    is_gemini_3 = "3.8" in current_model.lower() or "gemini-3" in current_model.lower()
 
     config = build_generation_config(
         model_name=current_model,
         json_mode=json_mode,
         thinking_level=current_thinking,
+        max_output_tokens=max_output_tokens,
     )
     client = get_genai_client()
-    backoff = 4.0
 
-    for attempt in range(max_retries + 1):
-        try:
-            t0 = time.time()
-            response = client.models.generate_content(
-                model=current_model,
-                contents=contents,
-                config=config,
-            )
-            duration = time.time() - t0
+    t0 = time.time()
+    try:
+        response = client.models.generate_content(
+            model=current_model,
+            contents=contents,
+            config=config,
+        )
+        duration = time.time() - t0
+        prompt_tokens, candidates_tokens, thoughts_tokens, cached_tokens, total_tokens = _extract_usage_counts(response)
+        call_cost = calculate_cost_usd(
+            prompt_tokens=prompt_tokens,
+            candidates_tokens=candidates_tokens,
+            thoughts_tokens=thoughts_tokens,
+            cached_tokens=cached_tokens,
+            pricing=active_pricing,
+        )
 
-            usage = getattr(response, "usage_metadata", None)
+        telemetry = {
+            "calls": 1,
+            "status": "success",
+            "provider": get_active_provider(),
+            "model_identifier": current_model,
+            "thinking_level": current_thinking if is_gemini_3 else None,
+            "max_output_tokens": int(max_output_tokens),
+            "prompt_tokens": prompt_tokens,
+            "candidates_tokens": candidates_tokens,
+            "thoughts_tokens": thoughts_tokens,
+            "cached_tokens": cached_tokens,
+            "total_tokens": total_tokens,
+            "estimated_cost_usd": call_cost,
+            "duration_s": round(duration, 3),
+        }
+        _last_telemetry = telemetry
 
-            def _to_int(v: Any) -> int:
-                return int(v) if isinstance(v, (int, float)) else 0
+        _session_telemetry["calls"] += 1
+        _session_telemetry["prompt_tokens"] += prompt_tokens
+        _session_telemetry["candidates_tokens"] += candidates_tokens
+        _session_telemetry["thoughts_tokens"] += thoughts_tokens
+        _session_telemetry["cached_tokens"] += cached_tokens
+        _session_telemetry["total_tokens"] += total_tokens
+        _session_telemetry["estimated_cost_usd"] = round(
+            _session_telemetry["estimated_cost_usd"] + call_cost, 6
+        )
+        _session_telemetry["invocations"].append(telemetry)
 
-            prompt_tokens = _to_int(getattr(usage, "prompt_token_count", 0))
-            candidates_tokens = _to_int(getattr(usage, "candidates_token_count", 0))
-            thoughts_tokens = _to_int(getattr(usage, "thoughts_token_count", 0))
-            cached_tokens = _to_int(getattr(usage, "cached_content_token_count", 0))
-            total_tokens = _to_int(getattr(usage, "total_token_count", 0)) or (
-                prompt_tokens + candidates_tokens + thoughts_tokens
-            )
+        return (getattr(response, "text", None) or ""), telemetry
 
-            call_cost = calculate_cost_usd(
-                prompt_tokens=prompt_tokens,
-                candidates_tokens=candidates_tokens,
-                thoughts_tokens=thoughts_tokens,
-                cached_tokens=cached_tokens,
-                pricing=active_pricing,
-            )
+    except Exception as exc:
+        duration = time.time() - t0
+        prompt_tokens, candidates_tokens, thoughts_tokens, cached_tokens, total_tokens = _extract_usage_counts(exc)
+        call_cost = calculate_cost_usd(
+            prompt_tokens=prompt_tokens,
+            candidates_tokens=candidates_tokens,
+            thoughts_tokens=thoughts_tokens,
+            cached_tokens=cached_tokens,
+            pricing=active_pricing,
+        )
+        failed_telemetry = {
+            "calls": 1,
+            "status": "failed",
+            "provider": get_active_provider(),
+            "model_identifier": current_model,
+            "thinking_level": current_thinking if is_gemini_3 else None,
+            "max_output_tokens": int(max_output_tokens),
+            "prompt_tokens": prompt_tokens,
+            "candidates_tokens": candidates_tokens,
+            "thoughts_tokens": thoughts_tokens,
+            "cached_tokens": cached_tokens,
+            "total_tokens": total_tokens,
+            "estimated_cost_usd": call_cost,
+            "duration_s": round(duration, 3),
+            "error_type": type(exc).__name__,
+        }
+        _last_telemetry = failed_telemetry
 
-            telemetry = {
-                "calls": 1,
-                "model_identifier": current_model,
-                "thinking_level": current_thinking if ("3.8" in current_model or "gemini-3" in current_model) else None,
-                "prompt_tokens": prompt_tokens,
-                "candidates_tokens": candidates_tokens,
-                "thoughts_tokens": thoughts_tokens,
-                "cached_tokens": cached_tokens,
-                "total_tokens": total_tokens,
-                "estimated_cost_usd": call_cost,
-                "duration_s": round(duration, 3),
-            }
-            _last_telemetry = telemetry
-
-            _session_telemetry["calls"] += 1
-            _session_telemetry["prompt_tokens"] += prompt_tokens
-            _session_telemetry["candidates_tokens"] += candidates_tokens
-            _session_telemetry["thoughts_tokens"] += thoughts_tokens
-            _session_telemetry["cached_tokens"] += cached_tokens
-            _session_telemetry["total_tokens"] += total_tokens
-            _session_telemetry["estimated_cost_usd"] = round(
-                _session_telemetry["estimated_cost_usd"] + call_cost, 6
-            )
-            _session_telemetry["invocations"].append(telemetry)
-
-            return (getattr(response, "text", None) or ""), telemetry
-
-        except Exception as exc:
-            _session_telemetry["calls"] += 1
-            err_str = str(exc).lower()
-            is_rate_limit = any(
-                tok in err_str for tok in ("resource_exhausted", "429", "resource exhausted", "quota")
-            )
-            if is_rate_limit and attempt < max_retries:
-                time.sleep(backoff)
-                backoff *= 2.0
-                continue
-            raise
+        _session_telemetry["calls"] += 1
+        _session_telemetry["failed_calls"] += 1
+        _session_telemetry["prompt_tokens"] += prompt_tokens
+        _session_telemetry["candidates_tokens"] += candidates_tokens
+        _session_telemetry["thoughts_tokens"] += thoughts_tokens
+        _session_telemetry["cached_tokens"] += cached_tokens
+        _session_telemetry["total_tokens"] += total_tokens
+        _session_telemetry["estimated_cost_usd"] = round(
+            _session_telemetry["estimated_cost_usd"] + call_cost, 6
+        )
+        _session_telemetry["invocations"].append(failed_telemetry)
+        raise

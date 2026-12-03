@@ -123,7 +123,10 @@ def cmd_batch(args: argparse.Namespace) -> int:
     event = _build_event_config(args)
     cfg = BatchRunnerConfig(
         run_mode=args.run_mode,
+        event_id=event.event_id,
+        provider=args.provider,
         model_id=args.model,
+        thinking_level=args.thinking_level,
         budget_limit_usd=args.budget_limit,
         checkpoint_path=Path(args.checkpoint) if args.checkpoint else None,
         output_dir=Path(args.output_dir),
@@ -207,6 +210,13 @@ def cmd_export_shakemap(args: argparse.Namespace) -> int:
         return 1
 
     queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
+    rrup_calc = None
+    if getattr(args, "rupture", None):
+        from mmigram.seismology.rrup_calculator import RrupCalculator
+
+        rup_data = json.loads(Path(args.rupture).read_text(encoding="utf-8"))
+        rrup_calc = RrupCalculator(rupture_geojson=rup_data)
+
     exporter = ShakeMapExporter(
         event_id=args.event_id,
         default_stddev=args.stddev,
@@ -218,6 +228,8 @@ def cmd_export_shakemap(args: argparse.Namespace) -> int:
         filename=args.filename,
         require_expert_approval=args.require_expert_approval,
         review_queue=queue,
+        rrup_calculator=rrup_calc,
+        allow_non_live_exploratory=bool(getattr(args, "allow_non_live_exploratory", False)),
     )
     print(json.dumps(stats, indent=2))
     return 0
@@ -281,7 +293,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ba.add_argument("--thinking-level", default=DEFAULT_THINKING_LEVEL, choices=["HIGH", "MEDIUM", "LOW"])
     p_ba.add_argument("--run-mode", default="pilot")
     p_ba.add_argument("--budget-limit", type=float, default=3.00)
-    p_ba.add_argument("--output-dir", default="data/batch_results")
+    p_ba.add_argument("--output-dir", default="data/runs/batch")
     p_ba.add_argument("--checkpoint", default=None)
     p_ba.add_argument("--event-id", default="unknown")
     p_ba.add_argument("--origin-time", default=None)
@@ -329,7 +341,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_ex.add_argument("--event-id", default="unknown")
     p_ex.add_argument("--stddev", type=float, default=0.50)
     p_ex.add_argument("--review-queue", default=None, help="Apply expert approvals/overrides from this queue JSON.")
+    p_ex.add_argument("--rupture", default=None, help="Optional rupture.json to recompute distances after coordinate overrides.")
     p_ex.add_argument("--require-expert-approval", action="store_true")
+    p_ex.add_argument(
+        "--allow-non-live-exploratory",
+        action="store_true",
+        help="Explicitly allow non-live/offline-replay records in exploratory (non-scientific) exports.",
+    )
     p_ex.set_defaults(func=cmd_export_shakemap)
 
     # check-config

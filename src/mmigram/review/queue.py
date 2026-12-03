@@ -3,18 +3,22 @@ Human-in-the-Loop Review Queue for Seismic Observations.
 
 Allows expert seismologists to audit, approve, reject, or override AI estimates.
 Design invariants:
-  - Re-enqueuing a previously reviewed item NEVER resets expert decisions or metadata.
-  - Corrupt JSON files fail loudly (ReviewQueueCorruptionError) instead of silently resetting.
-  - Persistence uses atomic write + fsync and propagates I/O errors loudly.
-  - MMI overrides are strictly validated in [1.0, 10.0] (or None for explicit abstention).
-  - Coordinate overrides reject Null Island (0, 0), NaN/Inf, and out-of-range coordinates.
-  - Approved and overridden decisions can be deterministically applied before ShakeMap export.
+  - Re-enqueuing an identical observation preserves active expert decisions.
+  - Changing scientifically relevant evidence or inference provenance (event_id, sha256,
+    mmi_estimation, model_identifier, prompt_version, coordinates) archives the prior
+    decision into ``decision_history`` and invalidates active approval -> UNREVIEWED.
+  - Coordinate overrides recompute dependent distances when a RrupCalculator is supplied,
+    or explicitly invalidate stale distances when recomputation is unavailable.
+  - Corrupt JSON fails loudly (ReviewQueueCorruptionError); persistence uses atomic fsync.
+  - MMI overrides are strictly validated in [1.0, 10.0] or None; coordinate overrides
+    reject Null Island (0, 0), NaN/Inf, and out-of-range coordinates.
 """
 
 from __future__ import annotations
 
 import copy
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -36,6 +40,38 @@ class ReviewQueueCorruptionError(ValueError):
     """Raised when the persisted human review queue JSON is corrupt or structurally invalid."""
 
 
+def extract_review_provenance(state: Dict[str, Any]) -> Dict[str, Any]:
+    """Extract scientifically relevant provenance fields used to detect material changes."""
+    if not isinstance(state, dict):
+        return {}
+    prov = state.get("provenance") if isinstance(state.get("provenance"), dict) else {}
+    seis = state.get("seismic_intensity") if isinstance(state.get("seismic_intensity"), dict) else {}
+    est = state.get("estimation") if isinstance(state.get("estimation"), dict) else {}
+    geo = state.get("geographic_resolution") if isinstance(state.get("geographic_resolution"), dict) else {}
+    coords = geo.get("coordinates") if isinstance(geo.get("coordinates"), dict) else None
+    coord_tuple = (
+        [round(float(coords["latitude"]), 6), round(float(coords["longitude"]), 6)]
+        if coords and coords.get("latitude") is not None and coords.get("longitude") is not None
+        else None
+    )
+    mmi = seis.get("mmi_estimation") if "mmi_estimation" in seis else est.get("mmi_value")
+    return {
+        "event_id": state.get("event_id") or prov.get("event_id"),
+        "sha256": state.get("sha256") or prov.get("sha256") or (state.get("document_extraction") or {}).get("sha256_hash"),
+        "model_identifier": state.get("model_identifier") or prov.get("model_identifier"),
+        "prompt_version": prov.get("prompt_version") or state.get("prompt_version"),
+        "mmi_estimation": mmi,
+        "coordinates": coord_tuple,
+    }
+
+
+def compute_provenance_fingerprint(state: Dict[str, Any]) -> str:
+    """Compute a deterministic hash over scientifically relevant observation provenance."""
+    summary = extract_review_provenance(state)
+    canonical = json.dumps(summary, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
+
 class ReviewItem:
     """A single observation queued for human expert review."""
 
@@ -51,6 +87,9 @@ class ReviewItem:
         overridden_mmi: Optional[float] = None,
         overridden_coordinates: Optional[Dict[str, Any]] = None,
         mmi_override_applied: bool = False,
+        provenance_fingerprint: Optional[str] = None,
+        provenance_summary: Optional[Dict[str, Any]] = None,
+        decision_history: Optional[List[Dict[str, Any]]] = None,
     ):
         self.item_id = item_id
         self.data = sanitize_payload(data)
@@ -62,6 +101,13 @@ class ReviewItem:
         self.overridden_mmi = overridden_mmi
         self.overridden_coordinates = overridden_coordinates
         self.mmi_override_applied = mmi_override_applied or (overridden_mmi is not None)
+        self.provenance_summary = (
+            dict(provenance_summary) if provenance_summary is not None else extract_review_provenance(data)
+        )
+        self.provenance_fingerprint = (
+            provenance_fingerprint if provenance_fingerprint is not None else compute_provenance_fingerprint(data)
+        )
+        self.decision_history: List[Dict[str, Any]] = list(decision_history or [])
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -75,6 +121,9 @@ class ReviewItem:
             "overridden_mmi": self.overridden_mmi,
             "mmi_override_applied": self.mmi_override_applied,
             "overridden_coordinates": self.overridden_coordinates,
+            "provenance_fingerprint": self.provenance_fingerprint,
+            "provenance_summary": self.provenance_summary,
+            "decision_history": self.decision_history,
         }
 
     @classmethod
@@ -92,6 +141,9 @@ class ReviewItem:
             overridden_mmi=d.get("overridden_mmi"),
             overridden_coordinates=d.get("overridden_coordinates"),
             mmi_override_applied=bool(d.get("mmi_override_applied", d.get("overridden_mmi") is not None)),
+            provenance_fingerprint=d.get("provenance_fingerprint"),
+            provenance_summary=d.get("provenance_summary"),
+            decision_history=d.get("decision_history", []),
         )
 
 
@@ -114,6 +166,25 @@ class HumanReviewQueue:
                 )
             self.load()
 
+    def _archive_active_decision(self, item: ReviewItem, reason: str) -> None:
+        """Archive the active expert decision into decision_history before invalidating."""
+        if item.status in REVIEWED_STATUSES:
+            item.decision_history.append(
+                {
+                    "status": item.status,
+                    "reviewer_id": item.reviewer_id,
+                    "reviewer_notes": item.reviewer_notes,
+                    "reviewed_at_utc": item.reviewed_at_utc,
+                    "overridden_mmi": item.overridden_mmi,
+                    "mmi_override_applied": item.mmi_override_applied,
+                    "overridden_coordinates": copy.deepcopy(item.overridden_coordinates),
+                    "provenance_fingerprint": item.provenance_fingerprint,
+                    "provenance_summary": copy.deepcopy(item.provenance_summary),
+                    "superseded_at_utc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                    "superseded_reason": reason,
+                }
+            )
+
     def check_and_enqueue(
         self,
         item_id: str,
@@ -122,13 +193,17 @@ class HumanReviewQueue:
         force_reset: bool = False,
     ) -> Optional[ReviewItem]:
         """
-        Evaluate observation against review trigger criteria and enqueue if necessary.
-        Existing expert decisions (APPROVED, OVERRIDDEN, REJECTED) are strictly preserved
-        unless ``force_reset=True`` is explicitly passed.
+        Evaluate observation against review triggers and enqueue if necessary.
+
+        - If the item was already reviewed and its scientific provenance is UNCHANGED,
+          preserve the active expert decision.
+        - If scientifically relevant provenance changed (e.g., event_id, sha256,
+          mmi_estimation, model_identifier, prompt_version, coordinates), archive the
+          historical decision into ``decision_history`` and invalidate active approval
+          back to ``UNREVIEWED``.
         """
         triggers: List[str] = []
 
-        # Collect flags from both canonical validation and legacy QC structures
         flags: List[str] = []
         if isinstance(state.get("validation"), dict):
             flags.extend(state["validation"].get("flags", []))
@@ -153,7 +228,6 @@ class HumanReviewQueue:
         if "PHYSICS_RRUP_ANOMALY" in flag_set:
             triggers.append("Estimated intensity is high relative to finite-fault distance Rrup.")
 
-        # Inspect direct estimation values if present
         est = state.get("estimation") or state.get("seismic_intensity") or {}
         mmi = est.get("mmi_value") if "mmi_value" in est else est.get("mmi_estimation")
         conf = est.get("confidence") if "confidence" in est else est.get("raw_uncalibrated_confidence")
@@ -168,15 +242,50 @@ class HumanReviewQueue:
         if conf is not None and conf < 0.75 and not any("0.75" in t for t in triggers):
             triggers.append(f"Low confidence ({conf:.2f} < 0.75).")
 
+        new_summary = extract_review_provenance(state)
+        new_fp = compute_provenance_fingerprint(state)
         existing = self.items.get(item_id)
+
         if existing is not None and existing.status in REVIEWED_STATUSES and not force_reset:
-            # Preserve expert decision, reviewer identity, notes, timestamp, and overrides!
+            if new_fp == existing.provenance_fingerprint:
+                # Same evidence & inference provenance: strictly preserve expert decision
+                existing.data = sanitize_payload(state)
+                self._save()
+                return existing
+
+            # Scientifically relevant provenance changed (e.g., event_id, model, MMI, coords):
+            # Preserve historical decision in decision_history, but invalidate active approval!
+            changed_fields = [
+                k for k in new_summary if new_summary.get(k) != existing.provenance_summary.get(k)
+            ]
+            reason = f"Scientific provenance changed ({', '.join(changed_fields) or 'provenance_fingerprint'})"
+            self._archive_active_decision(existing, reason=reason)
+            existing.status = "UNREVIEWED"
+            existing.reviewer_id = None
+            existing.reviewer_notes = None
+            existing.reviewed_at_utc = None
+            existing.overridden_mmi = None
+            existing.mmi_override_applied = False
+            existing.overridden_coordinates = None
             existing.data = sanitize_payload(state)
+            existing.provenance_summary = new_summary
+            existing.provenance_fingerprint = new_fp
+            existing.triggers = list(
+                dict.fromkeys(triggers + [f"Prior expert decision invalidated: {reason}."])
+            )
             self._save()
             return existing
 
         if triggers or force:
-            item = ReviewItem(item_id=item_id, data=state, triggers=triggers)
+            history = list(existing.decision_history) if existing is not None else []
+            item = ReviewItem(
+                item_id=item_id,
+                data=state,
+                triggers=triggers,
+                provenance_fingerprint=new_fp,
+                provenance_summary=new_summary,
+                decision_history=history,
+            )
             self.items[item_id] = item
             self._save()
             return item
@@ -302,11 +411,16 @@ class HumanReviewQueue:
         self,
         observation: Dict[str, Any],
         item_id: Optional[str] = None,
+        rrup_calculator: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
-        Return a copy of ``observation`` with any persisted expert review decision
-        (APPROVED, REJECTED, or OVERRIDDEN MMI/coordinates) applied cleanly while
-        preserving original AI outputs under provenance fields.
+        Return a copy of ``observation`` with any persisted expert review decision applied.
+
+        - If scientifically relevant provenance (e.g., event_id or evidence sha256) no longer
+          matches the reviewed item, active approval is invalidated rather than silently applied.
+        - If coordinates are overridden, dependent distances (rrup_km, rtrace_km, repi_km,
+          rhypo_km) are recomputed using ``rrup_calculator`` when provided, or explicitly
+          invalidated to ``None`` with ``distance_source="invalidated_after_coordinate_override"``.
         """
         updated = copy.deepcopy(observation)
         candidate_keys = [
@@ -327,6 +441,28 @@ class HumanReviewQueue:
                 break
 
         if review_item is None:
+            return updated
+
+        obs_prov = extract_review_provenance(updated)
+        rev_prov = review_item.provenance_summary or {}
+
+        # Detect event/evidence/inference provenance mismatch before applying approval
+        mismatches = [
+            k
+            for k in ("event_id", "sha256", "model_identifier", "prompt_version")
+            if rev_prov.get(k) is not None
+            and obs_prov.get(k) is not None
+            and rev_prov.get(k) != obs_prov.get(k)
+        ]
+        if mismatches and review_item.status in REVIEWED_STATUSES:
+            hitl = updated.setdefault("human_in_the_loop", {})
+            hitl["review_status"] = "INVALIDATED_PROVENANCE_MISMATCH"
+            hitl["review_required"] = True
+            hitl["override_applied"] = False
+            hitl["invalidation_reason"] = (
+                f"Active review decision ({review_item.status}) invalidated due to provenance mismatch: "
+                f"{', '.join(mismatches)}"
+            )
             return updated
 
         hitl = updated.setdefault("human_in_the_loop", {})
@@ -355,6 +491,34 @@ class HumanReviewQueue:
             geo["has_exportable_site_coordinates"] = True
             geo["coordinates_disagree"] = False
             geo["expert_overridden"] = True
+
+            lat_new = review_item.overridden_coordinates["latitude"]
+            lon_new = review_item.overridden_coordinates["longitude"]
+            if rrup_calculator is not None and hasattr(rrup_calculator, "calculate_distances"):
+                new_dist = rrup_calculator.calculate_distances(lat_new, lon_new)
+                updated["distances"] = new_dist
+                geo["rrup_km"] = new_dist.get("rrup_km")
+                geo["rtrace_km"] = new_dist.get("rtrace_km")
+                geo["repi_km"] = new_dist.get("repi_km")
+                geo["rhypo_km"] = new_dist.get("rhypo_km")
+                geo["distances_recomputed_after_override"] = True
+            else:
+                # Explicitly invalidate pre-override distances so stale values cannot leak downstream
+                updated["distances"] = {
+                    "rrup_km": None,
+                    "rtrace_km": None,
+                    "repi_km": None,
+                    "rhypo_km": None,
+                    "primary_distance_km": None,
+                    "primary_distance_type": "none",
+                    "distance_source": "invalidated_after_coordinate_override",
+                    "distances_stale_after_override": True,
+                }
+                geo["rrup_km"] = None
+                geo["rtrace_km"] = None
+                geo["repi_km"] = None
+                geo["rhypo_km"] = None
+                geo["distances_recomputed_after_override"] = False
 
         return updated
 

@@ -23,12 +23,6 @@ from mmigram.workflow.batch_runner import (
     TokenAccounting,
     GEMINI_38_FLASH_PRICING,
 )
-from scripts.run_gemini_pilot import (
-    PILOT_TARGET_PAGES,
-    resolve_pages_directory,
-    enumerate_source_pdfs,
-    generate_pilot_manifest,
-)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -204,48 +198,20 @@ def test_budget_guard_with_synthetic_high_token_and_partial_failure(tmp_path):
     )
 
 
-def test_source_directory_enumeration_and_pilot_manifest(tmp_path):
-    """Verify enumeration of Myanmar pages directory and exact pilot manifest hashes."""
-    try:
-        pages_dir = resolve_pages_directory()
-    except FileNotFoundError:
-        pytest.skip("Local Myanmar pages directory not available in this test environment.")
-
-    all_pdfs = enumerate_source_pdfs(pages_dir)
-    # The actual folder contains exactly 222 PDF documents
-    assert len(all_pdfs) == 222, f"Expected 222 PDF files in pages dir, found {len(all_pdfs)}"
-
-    manifest_path = generate_pilot_manifest(pages_dir, tmp_path, PILOT_TARGET_PAGES)
-    assert manifest_path.exists()
-
-    with open(manifest_path, "r", encoding="utf-8") as f:
-        manifest = json.load(f)
-
-    assert manifest["total_pilot_files"] == 5
-    assert len(manifest["files"]) == 5
-
-    names = [f["file_name"] for f in manifest["files"]]
-    assert names == PILOT_TARGET_PAGES
-
-    for f in manifest["files"]:
-        assert len(f["sha256"]) == 64
-        assert f["file_size_bytes"] > 0
-        assert os.path.exists(f["file_path"])
-
-
 def test_dry_run_batch_execution_zero_cost(tmp_path):
-    """Verify that a full dry-run of the pilot completes with zero real network spend."""
-    try:
-        pages_dir = resolve_pages_directory()
-    except FileNotFoundError:
-        pytest.skip("Local Myanmar pages directory not available in this test environment.")
+    """Verify that a multi-file dry-run completes with zero real network spend and accurate simulated counts."""
+    target_paths = []
+    for idx in range(1, 6):
+        p = tmp_path / f"sample-page-{idx}.pdf"
+        p.write_bytes(f"%PDF-1.4 sample content {idx}".encode("utf-8"))
+        target_paths.append(p)
 
-    target_paths = [pages_dir / f for f in PILOT_TARGET_PAGES]
     checkpoint_file = tmp_path / "test_dry_run_checkpoint.json"
     out_dir = tmp_path / "test_dry_run_results"
 
     config = BatchRunnerConfig(
         run_mode="pilot",
+        event_id="us7000pn9s",
         budget_limit_usd=3.00,
         checkpoint_path=checkpoint_file,
         output_dir=out_dir,

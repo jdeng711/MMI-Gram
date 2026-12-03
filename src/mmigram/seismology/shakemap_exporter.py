@@ -141,6 +141,20 @@ class ShakeMapExporter:
         key = f"{item_id}_{lat:.6f}_{lon:.6f}"
         return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
+    @staticmethod
+    def _is_non_live_observation(obs: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
+        """Detect dry-run, simulated, mocked, or offline-replay observations."""
+        if obs.get("dry_run") is True or obs.get("status") == "SIMULATED_SUCCESS":
+            return True, "dry_run/simulated record"
+        prov = obs.get("provenance") if isinstance(obs.get("provenance"), dict) else {}
+        exec_mode = str(prov.get("execution_mode") or obs.get("pipeline_mode") or "").strip().lower()
+        if exec_mode in ("offline", "offline_replay", "dry_run", "simulated", "mock"):
+            return True, f"execution_mode='{exec_mode}'"
+        model_id = str(obs.get("model_identifier") or prov.get("model_identifier") or "").strip().lower()
+        if any(tok in model_id for tok in (":offline_replay", "offline-", "mock", "simulated")):
+            return True, f"model_identifier='{model_id}'"
+        return False, None
+
     def export_observations(
         self,
         observations: List[Dict[str, Any]],
@@ -149,6 +163,8 @@ class ShakeMapExporter:
         allow_unreviewed_approved: bool = True,
         require_expert_approval: bool = False,
         review_queue: Optional[Any] = None,
+        rrup_calculator: Optional[Any] = None,
+        allow_non_live_exploratory: bool = False,
     ) -> Dict[str, Any]:
         """
         Process observation records, export qualified records to *_dat.json,
@@ -181,10 +197,11 @@ class ShakeMapExporter:
         accepted_records: List[Dict[str, Any]] = []
         clusters: Dict[str, List[str]] = {}
         cluster_counter = 0
+        contains_non_live = False
 
         for raw_obs in observations:
             obs = (
-                review_queue.apply_to_observation(raw_obs)
+                review_queue.apply_to_observation(raw_obs, rrup_calculator=rrup_calculator)
                 if review_queue is not None and hasattr(review_queue, "apply_to_observation")
                 else raw_obs
             )
@@ -195,14 +212,40 @@ class ShakeMapExporter:
             validation = obs.get("validation", {})
             hitl = obs.get("human_in_the_loop", {})
             screening = obs.get("screening", {})
+            prov = obs.get("provenance") if isinstance(obs.get("provenance"), dict) else {}
 
             rejection_reasons: List[str] = []
 
-            # 0. Explicit expert rejection always excludes the observation
+            # 0a. Enforce event consistency whenever exporter event_id is configured
+            obs_event_id = obs.get("event_id") or prov.get("event_id")
+            if self.event_id and self.event_id != "unknown":
+                if obs_event_id is not None and obs_event_id != self.event_id:
+                    rejection_reasons.append(
+                        f"EVENT_ID_MISMATCH: observation event_id '{obs_event_id}' does not match exporter event_id '{self.event_id}'."
+                    )
+                elif require_expert_approval and obs_event_id is None:
+                    rejection_reasons.append(
+                        f"MISSING_EVENT_ID: scientific expert-approved export requires explicit event_id matching '{self.event_id}'."
+                    )
+
+            # 0b. Block simulated, mocked, or offline-replay records from scientific export
+            is_non_live, non_live_reason = self._is_non_live_observation(obs)
+            if is_non_live:
+                if require_expert_approval or not allow_non_live_exploratory:
+                    rejection_reasons.append(
+                        f"NON_LIVE_OBSERVATION: simulated, mocked, or offline-replay record ({non_live_reason}) "
+                        "cannot be exported as a live scientific observation."
+                    )
+
+            # 0c. Explicit expert rejection or invalidated review approval always excludes the observation
             review_status = hitl.get("review_status", "NOT_ENQUEUED")
             if review_status == "REJECTED":
                 rejection_reasons.append(
                     f"Observation explicitly REJECTED by human expert ({hitl.get('reviewer_notes') or 'no notes'})."
+                )
+            elif review_status == "INVALIDATED_PROVENANCE_MISMATCH":
+                rejection_reasons.append(
+                    f"Prior expert decision invalidated due to provenance mismatch ({hitl.get('invalidation_reason') or 'event/evidence changed'})."
                 )
 
             # 1. Check Screening / Canonical Status (unless expert explicitly overrode)
@@ -349,6 +392,9 @@ class ShakeMapExporter:
                 cluster_flag = "PROXIMAL_INDEPENDENT_CLUSTER"
                 clusters[matched_cluster_id].append(code)
 
+            if is_non_live:
+                contains_non_live = True
+
             conf = seis.get("confidence")
             custom_stddev = obs.get("custom_stddev") if obs.get("custom_stddev") is not None else seis.get("custom_stddev")
             stddev = self.compute_stddev(conf, custom_stddev=custom_stddev)
@@ -372,17 +418,21 @@ class ShakeMapExporter:
                 "intensity_flag": "0",
                 "agency": self.agency_name,
                 "file_name": file_name,
+                "event_id": obs_event_id or self.event_id,
+                "execution_mode": prov.get("execution_mode", "unknown"),
+                "is_non_live_exploratory": is_non_live,
                 "model_name": obs.get("model_identifier", "gemini"),
                 "raw_model_confidence": round(float(conf), 3) if conf is not None else None,
                 "uncertainty_policy": self.uncertainty_strategy.value,
                 "rrup_km": round(float(rrup), 2) if rrup is not None else None,
+                "rtrace_km": round(float(geo["rtrace_km"]), 2) if geo.get("rtrace_km") is not None else None,
                 "precision_level": prec,
                 "cluster_flag": cluster_flag,
                 "cluster_id": matched_cluster_id,
                 "expert_approved": is_expert_cleared,
                 "expert_overridden": bool(hitl.get("override_applied", False)),
                 "review_status": review_status,
-                "scientific_use_allowed": is_expert_cleared,
+                "scientific_use_allowed": (is_expert_cleared and not is_non_live),
             }
 
             accepted_records.append({
@@ -410,12 +460,17 @@ class ShakeMapExporter:
         # Determine dataset validation type
         is_fully_approved_dataset = (
             len(qualified_features) > 0
+            and not contains_non_live
             and all(f.get("properties", {}).get("expert_approved", False) for f in qualified_features)
         )
         dataset_type = (
             "scientifically_validated_observation_dataset"
             if is_fully_approved_dataset
-            else "technical_compatibility_artifact"
+            else (
+                "exploratory_non_live_artifact"
+                if contains_non_live
+                else "technical_compatibility_artifact"
+            )
         )
         human_review_status = (
             "FULLY_EXPERT_APPROVED"
@@ -426,9 +481,9 @@ class ShakeMapExporter:
             None
             if is_fully_approved_dataset
             else (
-                "EXPERIMENTAL TECHNICAL ARTIFACT ONLY: Contains unreviewed AI-derived observations. "
-                "This file has NOT been validated by human seismologists and must NOT be used as official "
-                "ground truth or for final scientific reporting."
+                "EXPERIMENTAL TECHNICAL ARTIFACT ONLY: Contains unreviewed or non-live observations. "
+                "This file has NOT been validated as live expert-approved data and must NOT be used "
+                "as official ground truth or for final scientific reporting."
             )
         )
 
@@ -441,6 +496,9 @@ class ShakeMapExporter:
                 "created_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "count": len(qualified_features),
                 "dataset_type": dataset_type,
+                "export_mode": "scientific_expert_approved" if require_expert_approval else "exploratory_technical",
+                "contains_non_live_records": contains_non_live,
+                "allow_non_live_exploratory": allow_non_live_exploratory,
                 "expert_reviewed": is_fully_approved_dataset,
                 "human_review_status": human_review_status,
                 "warning": warning_msg,

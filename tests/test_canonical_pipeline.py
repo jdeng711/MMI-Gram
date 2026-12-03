@@ -199,7 +199,8 @@ def test_cli_offline_end_to_end_workflows(tmp_path):
     assert cli_main(["batch", str(photo), "--output-dir", str(batch_out)]) == 0
     assert (batch_out / "batch_execution_inventory.json").exists()
 
-    # Review override + ShakeMap export via CLI
+    # Review override + exploratory ShakeMap export via CLI (offline record blocked from scientific export,
+    # allowed only when explicitly requesting exploratory non-live export!)
     q = HumanReviewQueue(queue_path)
     obs_id = obs_data["observation_id"]
     q.check_and_enqueue(obs_id, obs_data, force=True)
@@ -207,14 +208,28 @@ def test_cli_offline_end_to_end_workflows(tmp_path):
     assert cli_main(["review", "--queue-file", str(queue_path), "override-coords", obs_id, "--reviewer", "alice", "--lat", "21.8804", "--lon", "95.9849", "--notes", "gps verified"]) == 0
     assert cli_main(["review", "--queue-file", str(queue_path), "list"]) == 0
 
-    export_dir = tmp_path / "shakemap_out"
+    sci_export_dir = tmp_path / "shakemap_scientific"
     assert cli_main([
         "export-shakemap",
         "--input", str(out_obs),
-        "--output-dir", str(export_dir),
+        "--output-dir", str(sci_export_dir),
         "--review-queue", str(queue_path),
         "--require-expert-approval",
     ]) == 0
-    exported = json.loads((export_dir / "agent_mmi_dat.json").read_text(encoding="utf-8"))
+    sci_exported = json.loads((sci_export_dir / "agent_mmi_dat.json").read_text(encoding="utf-8"))
+    # Offline non-live observation MUST be blocked from scientific expert-approved export!
+    assert sci_exported["metadata"]["count"] == 0
+
+    exp_export_dir = tmp_path / "shakemap_exploratory"
+    assert cli_main([
+        "export-shakemap",
+        "--input", str(out_obs),
+        "--output-dir", str(exp_export_dir),
+        "--review-queue", str(queue_path),
+        "--allow-non-live-exploratory",
+    ]) == 0
+    exported = json.loads((exp_export_dir / "agent_mmi_dat.json").read_text(encoding="utf-8"))
     assert exported["metadata"]["count"] == 1
+    assert exported["metadata"]["dataset_type"] == "exploratory_non_live_artifact"
     assert exported["features"][0]["properties"]["intensity"] == 6.5
+    assert exported["features"][0]["properties"]["scientific_use_allowed"] is False

@@ -295,8 +295,10 @@ def test_review_queue_overrides_apply_downstream_in_shakemap_exporter(tmp_path):
     q = HumanReviewQueue(tmp_path / "queue.json")
     obs = {
         "observation_id": "abc1234567890def",
+        "event_id": "us7000pn9s",
         "file_name": "site_a.pdf",
         "status": "REVIEW_REQUIRED",
+        "provenance": {"execution_mode": "live", "prompt_version": "canonical_v1"},
         "seismic_intensity": {"mmi_estimation": 9.2, "confidence": 0.65},
         "geographic_resolution": {
             "coordinates": None,
@@ -509,7 +511,7 @@ def test_degenerate_rupture_triangle_does_not_raise_zero_division():
 
 
 def test_linestring_rupture_uses_exact_segments_not_filled_triangles():
-    """probe #23: 2-vertex LineString computes Rrup (not Repi fallback); 3-vertex LineString uses 2 segments, not a filled triangle."""
+    """probe #23 + Finding #6: LineString computes exact 3D trace distance (rtrace_km), NOT finite-surface Rrup or filled triangles."""
     ls_two = {
         "features": [{"geometry": {"type": "LineString", "coordinates": [[95.0, 21.0, 0.0], [95.0, 22.0, 0.0]]}}]
     }
@@ -517,9 +519,10 @@ def test_linestring_rupture_uses_exact_segments_not_filled_triangles():
     assert len(tris_2) == 0
     assert len(segs_2) == 1
     calc_2 = RrupCalculator(rupture_geojson=ls_two)
-    assert calc_2.has_rupture is True
-    # Point right on midpoint of fault trace -> Rrup == 0.0 km
-    assert calc_2.calculate_rrup(21.5, 95.0) == pytest.approx(0.0, abs=0.05)
+    assert calc_2.has_rupture is False
+    assert calc_2.has_fault_trace is True
+    assert calc_2.calculate_rrup(21.5, 95.0) is None
+    assert calc_2.calculate_trace_distance(21.5, 95.0) == pytest.approx(0.0, abs=0.05)
 
     ls_three = {
         "features": [
@@ -532,6 +535,296 @@ def test_linestring_rupture_uses_exact_segments_not_filled_triangles():
     assert len(extract_rupture_mesh_triangles(ls_three)[0]) == 0
     calc_3 = RrupCalculator(rupture_geojson=ls_three)
     # Interior of the L-bend (21.5, 95.5) is ~52 km from both legs, NOT 0 km as a filled triangle would claim!
-    rrup_interior = calc_3.calculate_rrup(21.5, 95.5)
-    assert rrup_interior is not None
-    assert rrup_interior > 45.0
+    rtrace_interior = calc_3.calculate_trace_distance(21.5, 95.5)
+    assert calc_3.calculate_rrup(21.5, 95.5) is None
+    assert rtrace_interior is not None
+    assert rtrace_interior > 45.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7. Independent Review Findings on 3b51b42 (Items #1-#7)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_finding_1_single_attempt_provider_and_batch_retry_telemetry(tmp_path):
+    """Finding #1: Provider executes a single bounded attempt (no hidden retries) and logs every failed/succeeded attempt."""
+    from types import SimpleNamespace
+    from mmigram.inference import gemini_provider as gp
+
+    attempts = 0
+
+    class MockModels:
+        def generate_content(self, model, contents, config):
+            nonlocal attempts
+            attempts += 1
+            if attempts < 4:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED: rate limit")
+            return SimpleNamespace(
+                text='{"ok": true}',
+                usage_metadata=SimpleNamespace(
+                    prompt_token_count=1000,
+                    candidates_token_count=200,
+                    thoughts_token_count=300,
+                    cached_content_token_count=0,
+                    total_token_count=1500,
+                ),
+            )
+
+    mock_client = SimpleNamespace(models=MockModels())
+    gp.set_genai_client(mock_client)
+    gp.reset_session_telemetry()
+
+    try:
+        # Provider itself MUST fail immediately on attempt 1 (no hidden 4-attempt inner loop!)
+        with patch.object(gp, "build_generation_config", return_value={"max_output_tokens": 2048}):
+            with pytest.raises(RuntimeError, match="429"):
+                gp.generate_content_with_telemetry(["prompt"], max_output_tokens=2048)
+
+        assert attempts == 1
+        sess = gp.get_session_telemetry()
+        assert sess["calls"] == 1
+        assert sess["failed_calls"] == 1
+        assert len(sess["invocations"]) == 1
+        assert sess["invocations"][0]["status"] == "failed"
+
+        # Now let BatchRunner own retries (remaining 2 failures + 1 success = 3 attempts in this batch)
+        sample = tmp_path / "item.pdf"
+        sample.write_text("evidence", encoding="utf-8")
+        cfg = BatchRunnerConfig(
+            output_dir=tmp_path / "out",
+            checkpoint_path=tmp_path / "ckpt.json",
+            max_retries=3,
+            backoff_factor=0.0,
+            batch_pace_seconds=0.0,
+            failed_request_cost_usd=0.01,
+            budget_limit_usd=5.0,
+        )
+
+        class ProviderBackedPipeline:
+            def process(self, path):
+                with patch.object(gp, "build_generation_config", return_value={"max_output_tokens": 2048}):
+                    _text, tel = gp.generate_content_with_telemetry(["prompt"], max_output_tokens=2048)
+                return {"status": "ESTIMATED", "provenance": {"token_usage": tel}}
+
+        runner = BatchRunner(cfg, dry_run=False)
+        runner.process_batch([sample], pipeline_factory=lambda: ProviderBackedPipeline())
+
+        assert attempts == 4
+        assert runner.accounting.api_calls == 3  # 2 failed + 1 succeeded inside batch
+        assert runner.accounting.failed_calls == 2
+        assert runner.accounting.failed_request_cost_usd == pytest.approx(0.02, abs=1e-6)
+        assert runner.accounting.estimated_cost_usd > 0.02
+    finally:
+        gp.set_genai_client(None)
+
+
+def test_finding_2_checkpoint_compatibility_key_and_legacy_seed_rejection(tmp_path):
+    """Finding #2: Changing event, provider, model, thinking, scale, prompt version, or context invalidates cache reuse."""
+    sample = tmp_path / "same_bytes.jpg"
+    sample.write_bytes(b"\xff\xd8\xff\xe0same-photo-bytes")
+
+    base_cfg = BatchRunnerConfig(
+        output_dir=tmp_path / "out",
+        checkpoint_path=tmp_path / "ckpt.json",
+        event_id="us7000pn9s",
+        provider="ai_studio",
+        model_id="gemini-3.8-flash",
+        thinking_level="HIGH",
+        scale_id="usgs_10level_v1",
+        prompt_version="canonical_v1",
+        batch_pace_seconds=0.0,
+    )
+    r_base = BatchRunner(base_cfg, dry_run=True)
+    k_base, sha = r_base.item_key_for_path(sample)
+
+    # Different event, thinking, prompt version, or context -> distinct keys
+    variants = [
+        BatchRunnerConfig(**{**base_cfg.__dict__, "event_id": "us_other"}),
+        BatchRunnerConfig(**{**base_cfg.__dict__, "provider": "vertex_ai"}),
+        BatchRunnerConfig(**{**base_cfg.__dict__, "thinking_level": "LOW"}),
+        BatchRunnerConfig(**{**base_cfg.__dict__, "scale_id": "full_12level_v1"}),
+        BatchRunnerConfig(**{**base_cfg.__dict__, "prompt_version": "canonical_v2"}),
+    ]
+    for vcfg in variants:
+        kv, _ = BatchRunner(vcfg, dry_run=True).item_key_for_path(sample)
+        assert kv != k_base
+
+    k_ctx, _ = r_base.item_key_for_path(sample, context={"caption": "Different caption"})
+    assert k_ctx != k_base
+
+    # Legacy pre-canonical record (missing prompt_version) MUST be rejected by seed_completed_records
+    live_runner = BatchRunner(base_cfg, dry_run=False)
+    legacy_record = {
+        "file_name": "same_bytes.jpg",
+        "sha256": sha,
+        "event_id": "us7000pn9s",
+        "model_identifier": "gemini-3.8-flash",
+        "dry_run": False,
+        "provenance": {"provider": "ai_studio", "thinking_level": "HIGH", "scale_id": "usgs_10level_v1"},
+    }
+    with pytest.raises(ValueError, match="prompt_version"):
+        live_runner.seed_completed_records([legacy_record])
+
+
+def test_finding_3_review_invalidation_on_event_change_and_distance_updates(tmp_path):
+    """Finding #3: Event/provenance change invalidates active approval (keeping history); coord override updates/invalidates distances."""
+    q = HumanReviewQueue(tmp_path / "queue.json")
+    obs_e1 = {
+        "observation_id": "obs_rev_1",
+        "event_id": "us7000pn9s",
+        "sha256": "c" * 64,
+        "model_identifier": "gemini-3.8-flash",
+        "provenance": {"prompt_version": "canonical_v1"},
+        "seismic_intensity": {"mmi_estimation": 8.0, "confidence": 0.85},
+        "geographic_resolution": {
+            "coordinates": {"latitude": 21.88, "longitude": 95.98},
+            "rrup_km": 12.3,
+            "repi_km": 15.0,
+        },
+        "distances": {"rrup_km": 12.3, "repi_km": 15.0},
+    }
+    q.check_and_enqueue("obs_rev_1", obs_e1, force=True)
+    q.approve("obs_rev_1", "dr-seismo", "Approved for Myanmar event")
+    assert q.get_item("obs_rev_1").status == "APPROVED"
+
+    # Re-enqueue with DIFFERENT event_id -> active approval invalidated, prior decision preserved in history!
+    obs_e2 = dict(obs_e1, event_id="us_different_event")
+    item_after = q.check_and_enqueue("obs_rev_1", obs_e2, force=True)
+    assert item_after.status == "UNREVIEWED"
+    assert item_after.reviewer_id is None
+    assert len(item_after.decision_history) == 1
+    assert item_after.decision_history[0]["status"] == "APPROVED"
+    assert item_after.decision_history[0]["reviewer_id"] == "dr-seismo"
+
+    # Coordinate override WITHOUT RrupCalculator -> stale distances explicitly invalidated to None
+    q.override_coordinates("obs_rev_1", "dr-seismo", 21.50, 96.10, "Corrected GPS")
+    applied_no_calc = q.apply_to_observation(obs_e2, item_id="obs_rev_1", rrup_calculator=None)
+    assert applied_no_calc["geographic_resolution"]["rrup_km"] is None
+    assert applied_no_calc["geographic_resolution"]["repi_km"] is None
+    assert applied_no_calc["distances"]["distance_source"] == "invalidated_after_coordinate_override"
+
+    # Coordinate override WITH RrupCalculator -> distances recomputed accurately for new coordinates
+    calc = RrupCalculator(epicenter=(22.011, 95.9363, 10.0))
+    applied_with_calc = q.apply_to_observation(obs_e2, item_id="obs_rev_1", rrup_calculator=calc)
+    assert applied_with_calc["geographic_resolution"]["distances_recomputed_after_override"] is True
+    assert applied_with_calc["geographic_resolution"]["repi_km"] == pytest.approx(59.3, abs=1.0)
+
+
+def test_finding_4_output_consistency_rejects_not_estimable_with_mmi_and_bad_confidence():
+    """Finding #4: NOT_ESTIMABLE + MMI 6.0 + confidence 1.5 MUST be REJECTED and never export_eligible."""
+    contradictory = ModelAssessment(
+        authenticity_assessment="AUTHENTIC_CANDIDATE",
+        relevance_decision="NOT_ESTIMABLE",
+        abstained=False,
+        damage_description="Regional PGA contour map showing synthetic contours.",
+        damage_mechanism="none",
+        mmi_estimation=6.0,
+        raw_uncalibrated_confidence=1.5,
+    )
+    rec = finalize_observation(_dummy_prepared(), contradictory, event=EventConfig.myanmar_2025())
+    assert rec.status == "REJECTED"
+    assert rec.export_eligible is False
+    assert "INCONSISTENT_NOT_ESTIMABLE_WITH_MMI" in rec.flags
+    assert "INVALID_CONFIDENCE_RANGE" in rec.flags
+
+    # Also verify abstained=True paired with numeric MMI is REJECTED
+    bad_abstain = ModelAssessment(
+        authenticity_assessment="AUTHENTIC_CANDIDATE",
+        relevance_decision="ESTIMABLE",
+        abstained=True,
+        damage_description="Substantial masonry damage described in report.",
+        damage_mechanism="shaking",
+        mmi_estimation=5.5,
+        raw_uncalibrated_confidence=0.8,
+    )
+    rec2 = finalize_observation(_dummy_prepared(), bad_abstain, event=EventConfig.myanmar_2025())
+    assert rec2.status == "REJECTED"
+    assert "INCONSISTENT_ABSTAINED_WITH_MMI" in rec2.flags
+
+
+def test_finding_5_shakemap_exporter_enforces_event_id_and_blocks_offline_replay(tmp_path):
+    """Finding #5: Exporter rejects mismatched event_id and blocks offline_replay from scientific exports."""
+    replay_obs = {
+        "observation_id": "replay_01",
+        "event_id": "us_wrong_event",
+        "file_name": "replay.pdf",
+        "status": "ESTIMATED",
+        "model_identifier": "gemini-3.8-flash:offline_replay",
+        "provenance": {"execution_mode": "offline_replay"},
+        "seismic_intensity": {"mmi_estimation": 7.0, "confidence": 0.9},
+        "geographic_resolution": {
+            "coordinates": {"latitude": 21.88, "longitude": 95.98},
+            "precision_level": "site_decimal",
+            "has_exportable_site_coordinates": True,
+            "coordinates_disagree": False,
+        },
+        "human_in_the_loop": {"review_required": False, "review_status": "APPROVED"},
+    }
+
+    exporter = ShakeMapExporter(event_id="us7000pn9s", output_dir=tmp_path)
+    stats = exporter.export_observations([replay_obs], output_dir=tmp_path, require_expert_approval=True)
+    assert stats["exported_count"] == 0
+    assert stats["excluded_count"] == 1
+    audit = json.loads((tmp_path / "excluded_observations.json").read_text(encoding="utf-8"))
+    reasons = audit["excluded_observations"][0]["reason"]
+    assert "EVENT_ID_MISMATCH" in reasons
+    assert "NON_LIVE_OBSERVATION" in reasons
+
+    # Even with matching event_id, offline_replay is still blocked in scientific mode
+    matching_replay = dict(replay_obs, event_id="us7000pn9s")
+    stats_sci = exporter.export_observations([matching_replay], output_dir=tmp_path / "sci", require_expert_approval=True)
+    assert stats_sci["exported_count"] == 0
+
+    # Explicitly opting into exploratory non-live export succeeds with clear non-scientific labeling
+    stats_exp = exporter.export_observations(
+        [matching_replay],
+        output_dir=tmp_path / "exp",
+        require_expert_approval=False,
+        allow_non_live_exploratory=True,
+    )
+    assert stats_exp["exported_count"] == 1
+    exp_geo = json.loads((tmp_path / "exp" / "agent_mmi_dat.json").read_text(encoding="utf-8"))
+    assert exp_geo["metadata"]["dataset_type"] == "exploratory_non_live_artifact"
+    assert exp_geo["metadata"]["contains_non_live_records"] is True
+    assert exp_geo["features"][0]["properties"]["scientific_use_allowed"] is False
+
+
+def test_finding_6_trace_only_geometry_does_not_trigger_finite_surface_rrup_threshold():
+    """Finding #6: Finite-surface Rrup anomaly threshold must NOT trigger when only LineString trace geometry exists."""
+    ls_rupture = {
+        "features": [{"geometry": {"type": "LineString", "coordinates": [[95.0, 21.0, 0.0], [95.0, 22.0, 0.0]]}}]
+    }
+    ev_cfg = EventConfig(event_id="us7000pn9s", region_bounds=MYANMAR_BOUNDS, rupture_geojson=ls_rupture)
+    # Site at (21.5, 97.5) is ~260 km east of the 1D trace -> rtrace_km > 150, but rrup_km is None!
+    rec = finalize_observation(
+        _dummy_prepared(lat=21.5, lon=97.5),
+        ModelAssessment(
+            authenticity_assessment="AUTHENTIC_CANDIDATE",
+            relevance_decision="ESTIMABLE",
+            abstained=False,
+            damage_description="Heavy unreinforced brick collapse across residential block.",
+            damage_mechanism="shaking",
+            mmi_estimation=9.0,
+            raw_uncalibrated_confidence=0.85,
+        ),
+        event=ev_cfg,
+    )
+    assert rec.distances["rrup_km"] is None
+    assert rec.distances["rtrace_km"] is not None and rec.distances["rtrace_km"] > 200.0
+    assert rec.distances["distance_source"] == "fault_trace_linestring"
+    assert "PHYSICS_RRUP_ANOMALY" not in rec.flags
+
+
+def test_finding_7_archive_protection_and_retired_redundant_scripts():
+    """Finding #7: BatchRunner refuses to write into protected historical archive dirs, and redundant scripts are retired."""
+    repo_root = Path(__file__).resolve().parent.parent
+    assert not (repo_root / "scripts" / "run_gemini_pilot.py").exists()
+    assert not (repo_root / "scripts" / "analyze_social_photos.py").exists()
+
+    for protected in (
+        repo_root / "data" / "events" / "us7000pn9s" / "full_dataset_results",
+        repo_root / "data" / "events" / "us7000pn9s" / "live_pilot_results",
+        repo_root / "presentation_assets" / "social_demo_live",
+    ):
+        with pytest.raises(PermissionError, match="protected historical archive"):
+            BatchRunner(BatchRunnerConfig(output_dir=protected), dry_run=True)
+

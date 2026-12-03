@@ -4,9 +4,13 @@ Stage 3 (Finalize observation): Structured Validation, Rupture Distance, Warning
 Design principles:
   - Single transparent scientific status: ESTIMATED | ABSTAINED | REVIEW_REQUIRED | REJECTED.
   - Explicit list of deterministic flags; NO arbitrary numeric qc_score.
-  - Never fabricates fallback MMI values or coordinates.
-  - Simple, non-coercive physics warning applied ONLY when finite-fault Rrup is available
-    (never applies Rrup thresholds to Repi).
+  - Rejects basic internal contradictions and schema/range violations cleanly:
+      * confidence outside [0.0, 1.0] or non-finite -> REJECTED
+      * relevance_decision == NOT_ESTIMABLE paired with numeric MMI or abstained=False -> REJECTED
+      * abstained=True paired with numeric MMI -> REJECTED
+      * invalid schema enum values -> REJECTED
+  - Simple, non-coercive physics warning applied STRICTLY when 3D finite-fault surface Rrup
+    is available (NEVER applied to 1D LineString trace distance or Repi).
 """
 
 from __future__ import annotations
@@ -32,6 +36,10 @@ SITE_SPECIFIC_PRECISIONS = frozenset({
     "map_pin",
     "expert_verified_point",
 })
+
+VALID_AUTHENTICITY = frozenset({"AUTHENTIC_CANDIDATE", "SUSPICIOUS_SYNTHETIC", "UNCERTAIN"})
+VALID_RELEVANCE = frozenset({"ESTIMABLE", "NOT_ESTIMABLE", "REVIEW_REQUIRED"})
+VALID_MECHANISM = frozenset({"shaking", "ground_failure", "surface_faulting", "mixed", "none", "unknown"})
 
 
 def _dict_to_coords(d: Optional[Dict[str, Any]]) -> Optional[Coordinates]:
@@ -59,27 +67,72 @@ def finalize_observation(
     fatal_errors: List[str] = []
     warnings: List[str] = []
 
-    # 1. Validate MMI value (explicit abstention vs valid numeric vs fatal invalid range)
-    mmi = assessment.mmi_estimation
-    conf = assessment.raw_uncalibrated_confidence
+    # 0. Straightforward schema enum & internal consistency checks
+    if assessment.authenticity_assessment not in VALID_AUTHENTICITY:
+        flags.append("INVALID_SCHEMA_ENUM")
+        fatal_errors.append(f"Invalid authenticity_assessment: {assessment.authenticity_assessment!r}")
+    if assessment.relevance_decision not in VALID_RELEVANCE:
+        flags.append("INVALID_SCHEMA_ENUM")
+        fatal_errors.append(f"Invalid relevance_decision: {assessment.relevance_decision!r}")
+    if assessment.damage_mechanism not in VALID_MECHANISM:
+        flags.append("INVALID_SCHEMA_ENUM")
+        fatal_errors.append(f"Invalid damage_mechanism: {assessment.damage_mechanism!r}")
+
+    raw_mmi = assessment.mmi_estimation
+    raw_conf = assessment.raw_uncalibrated_confidence
     abstained = bool(assessment.abstained)
 
-    if not abstained and mmi is not None:
-        if not math.isfinite(float(mmi)) or not (1.0 <= float(mmi) <= max_mmi):
-            flags.append("INVALID_MMI_RANGE")
-            fatal_errors.append(f"MMI {mmi} outside valid operational scale [1.0, {max_mmi}].")
+    # Reject contradictory NOT_ESTIMABLE + numeric MMI / non-abstained output
+    if assessment.relevance_decision == "NOT_ESTIMABLE" and (raw_mmi is not None or not abstained):
+        flags.append("INCONSISTENT_NOT_ESTIMABLE_WITH_MMI")
+        fatal_errors.append(
+            "Contradictory model output: relevance_decision is NOT_ESTIMABLE but output did not abstain with null MMI."
+        )
+
+    # Reject contradictory abstained=True + numeric MMI
+    if abstained and raw_mmi is not None:
+        flags.append("INCONSISTENT_ABSTAINED_WITH_MMI")
+        fatal_errors.append("Contradictory model output: abstained=True with non-null mmi_estimation.")
+
+    # Validate confidence range [0.0, 1.0] whenever supplied
+    conf: Optional[float] = None
+    if raw_conf is not None:
+        try:
+            c_val = float(raw_conf)
+        except (TypeError, ValueError):
+            c_val = float("nan")
+        if not math.isfinite(c_val) or not (0.0 <= c_val <= 1.0):
+            flags.append("INVALID_CONFIDENCE_RANGE")
+            fatal_errors.append(f"Confidence {raw_conf!r} outside valid range [0.0, 1.0].")
         else:
-            mmi = round(float(mmi), 2)
+            conf = c_val
+
+    # 1. Validate MMI value (explicit abstention vs valid numeric vs fatal invalid range)
+    mmi: Optional[float] = None
+    if not abstained and raw_mmi is not None:
+        try:
+            m_val = float(raw_mmi)
+        except (TypeError, ValueError):
+            m_val = float("nan")
+        if not math.isfinite(m_val) or not (1.0 <= m_val <= max_mmi):
+            flags.append("INVALID_MMI_RANGE")
+            fatal_errors.append(f"MMI {raw_mmi!r} outside valid operational scale [1.0, {max_mmi}].")
+        else:
+            mmi = round(m_val, 2)
             if mmi >= 9.0:
                 flags.append("HIGH_INTENSITY_ANOMALY")
                 warnings.append(f"High intensity (MMI {mmi} >= 9.0) requires expert review.")
-            if conf is None or not math.isfinite(float(conf)) or float(conf) < confidence_threshold:
+            if conf is None or conf < confidence_threshold:
                 flags.append("LOW_CONFIDENCE")
                 warnings.append(f"Uncalibrated confidence ({conf}) below threshold ({confidence_threshold:.2f}).")
     else:
         mmi = None
         abstained = True
         flags.append("UNESTIMATED_INTENSITY")
+
+    if assessment.relevance_decision == "REVIEW_REQUIRED":
+        flags.append("MODEL_REQUESTED_REVIEW")
+        warnings.append("Model relevance assessment requested human review.")
 
     # 2. Validate damage evidence substance (for non-abstained numerical estimates)
     if not abstained and len((assessment.damage_description or "").strip()) < 20:
@@ -172,7 +225,7 @@ def finalize_observation(
     if active_coords is not None and active_coords.is_valid and not has_site_coords:
         flags.append("APPROXIMATE_COORDINATES")
 
-    # 7. Finite-fault Rrup / Repi / Rhypo calculation & Rrup-only physics warning
+    # 7. Finite-fault Rrup (3D surface) / Rtrace (1D trace) / Repi / Rhypo calculation
     calc = rrup_calculator
     if calc is None and (active_event.rupture_geojson or active_event.rupture_path or active_event.epicenter):
         rupture = active_event.load_rupture()
@@ -184,35 +237,37 @@ def finalize_observation(
     else:
         distances = {
             "rrup_km": None,
+            "rtrace_km": None,
             "repi_km": None,
             "rhypo_km": None,
             "primary_distance_km": None,
             "primary_distance_type": "none",
             "distance_source": "unavailable",
             "has_finite_fault": bool(calc.has_rupture_mesh) if calc is not None else False,
+            "has_fault_trace": bool(calc.has_fault_trace) if calc is not None else False,
             "triangle_count": len(calc.triangles_enu) if calc is not None else 0,
             "segment_count": len(calc.segments_enu) if calc is not None else 0,
         }
 
-    # Simple, non-coercive distance warning applied ONLY to finite-fault Rrup (NEVER Repi!)
+    # Apply finite-surface Rrup thresholds STRICTLY when 3D finite-fault surface Rrup exists
+    # (NEVER apply finite-surface thresholds to 1D LineString trace distance or Repi!)
     rrup_km = distances.get("rrup_km")
-    if mmi is not None and rrup_km is not None:
+    if (
+        mmi is not None
+        and rrup_km is not None
+        and distances.get("distance_source") == "finite_fault_mesh"
+        and distances.get("has_finite_fault") is True
+    ):
         if (mmi >= 9.0 and rrup_km > 80.0) or (mmi >= 8.0 and rrup_km > 150.0):
             flags.append("PHYSICS_RRUP_ANOMALY")
             warnings.append(
-                f"High intensity MMI {mmi} at finite-fault distance Rrup={rrup_km:.1f} km "
+                f"High intensity MMI {mmi} at finite-fault surface distance Rrup={rrup_km:.1f} km "
                 "(check for basin amplification, liquefaction, or coordinate error)."
             )
 
     # 8. Determine single canonical scientific status
-    # Deduplicate flags preserving order
     unique_flags = list(dict.fromkeys(flags))
-    review_flags = [
-        f
-        for f in unique_flags
-        if f
-        not in ("UNESTIMATED_INTENSITY",)
-    ]
+    review_flags = [f for f in unique_flags if f not in ("UNESTIMATED_INTENSITY",)]
 
     if fatal_errors:
         status: ObservationStatus = "REJECTED"
@@ -227,8 +282,6 @@ def finalize_observation(
         status == "ABSTAINED" and assessment.relevance_decision == "REVIEW_REQUIRED"
     )
 
-    # Export eligibility requires a valid estimate, site-specific in-bounds coordinates,
-    # no fatal/review blockers (or subsequent explicit expert approval in HumanReviewQueue).
     export_eligible = bool(
         status == "ESTIMATED"
         and mmi is not None
@@ -276,6 +329,7 @@ def finalize_observation(
             "has_exportable_site_coordinates": has_site_coords,
             "location_clue_text": assessment.location_clue_text,
             "rrup_km": distances.get("rrup_km"),
+            "rtrace_km": distances.get("rtrace_km"),
             "repi_km": distances.get("repi_km"),
             "rhypo_km": distances.get("rhypo_km"),
         },
@@ -294,12 +348,15 @@ def finalize_observation(
         },
         provenance={
             "sha256": ev.sha256,
+            "event_id": active_event.event_id,
             "media_type": ev.media_type,
             "mime_type": ev.mime_type,
+            "provider": assessment.provider,
             "model_identifier": assessment.model_identifier,
             "thinking_level": assessment.thinking_level,
             "execution_mode": assessment.execution_mode,
             "scale_id": assessment.scale_id,
+            "prompt_version": assessment.prompt_version,
             "token_usage": assessment.token_usage,
         },
     )

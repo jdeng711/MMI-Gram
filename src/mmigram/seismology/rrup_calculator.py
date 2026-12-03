@@ -276,7 +276,8 @@ class RrupCalculator:
         self.segments_enu: List[Segment3D] = []
         self.lon0 = 0.0
         self.lat0 = 0.0
-        self.has_rupture_mesh = False
+        self.has_rupture_mesh = False  # True ONLY for 3D finite-fault surface polygons
+        self.has_fault_trace = False   # True for 1D LineString / MultiLineString fault traces
 
         if rupture_geojson:
             self._build_mesh(rupture_geojson)
@@ -302,7 +303,13 @@ class RrupCalculator:
 
     @property
     def has_rupture(self) -> bool:
+        """True only when a 3D finite-fault rupture surface mesh is available."""
         return self.has_rupture_mesh
+
+    @property
+    def has_any_rupture_geometry(self) -> bool:
+        """True when either a 3D finite-fault surface OR a 1D fault trace is available."""
+        return self.has_rupture_mesh or self.has_fault_trace
 
     @property
     def mesh_triangles(self) -> List[Triangle3D]:
@@ -314,7 +321,8 @@ class RrupCalculator:
         self.segments_enu = segments
         self.lon0 = lon0
         self.lat0 = lat0
-        self.has_rupture_mesh = bool(triangles or segments)
+        self.has_rupture_mesh = bool(triangles)
+        self.has_fault_trace = bool(segments)
 
     def calculate_rrup(
         self,
@@ -324,13 +332,15 @@ class RrupCalculator:
         site_depth_km: Optional[float] = None,
     ) -> Optional[float]:
         """
-        Calculate minimum 3D distance Rrup (km) from observation site to the finite-fault
-        rupture surface or fault trace. Returns None if coordinates or rupture geometry
-        are unavailable. NEVER substitutes Repi for Rrup.
+        Calculate minimum 3D distance Rrup (km) from observation site to a 3D finite-fault
+        rupture surface (Polygon / MultiPolygon triangles).
+
+        Returns None when coordinates or a 3D finite-fault surface are unavailable.
+        NEVER substitutes epicentral distance (Repi) or 1D LineString trace distance for Rrup.
         """
         if lat is None or lon is None:
             return None
-        if not self.has_rupture_mesh:
+        if not self.has_rupture_mesh or not self.triangles_enu:
             return None
 
         effective_depth = site_depth_km if site_depth_km is not None else depth_km
@@ -342,6 +352,31 @@ class RrupCalculator:
             if d < min_dist:
                 min_dist = d
 
+        if not math.isfinite(min_dist):
+            return None
+        return round(min_dist, 3)
+
+    def calculate_trace_distance(
+        self,
+        lat: Optional[float],
+        lon: Optional[float],
+        depth_km: float = 0.0,
+        site_depth_km: Optional[float] = None,
+    ) -> Optional[float]:
+        """
+        Calculate exact minimum 3D Euclidean distance (km) from observation site to
+        1D fault trace LineString / MultiLineString segments.
+        Distinguished strictly from 3D finite-fault surface Rrup.
+        """
+        if lat is None or lon is None:
+            return None
+        if not self.has_fault_trace or not self.segments_enu:
+            return None
+
+        effective_depth = site_depth_km if site_depth_km is not None else depth_km
+        site_enu = geodetic_to_enu_point(lon, lat, effective_depth, self.lon0, self.lat0)
+
+        min_dist = float("inf")
         for a, b in self.segments_enu:
             d = point_segment_distance_3d(site_enu, a, b)
             if d < min_dist:
@@ -391,15 +426,20 @@ class RrupCalculator:
         lon: Optional[float],
         depth_km: float = 0.0,
     ) -> Dict[str, Any]:
-        """Compute complete suite of seismological distances with explicit provenance."""
+        """Compute complete suite of seismological distances with explicit geometry provenance."""
         rrup = self.calculate_rrup(lat, lon, depth_km)
+        rtrace = self.calculate_trace_distance(lat, lon, depth_km)
         repi = self.calculate_repi(lat, lon)
         rhypo = self.calculate_rhypo(lat, lon, depth_km)
 
         if rrup is not None:
-            source = "finite_fault_mesh" if self.triangles_enu else "finite_fault_trace"
+            source = "finite_fault_mesh"
             primary_dist = rrup
             primary_type = "rrup_km"
+        elif rtrace is not None:
+            source = "fault_trace_linestring"
+            primary_dist = rtrace
+            primary_type = "rtrace_km"
         elif repi is not None:
             source = "hypocenter_alternative"
             primary_dist = repi
@@ -411,12 +451,14 @@ class RrupCalculator:
 
         return {
             "rrup_km": rrup,
+            "rtrace_km": rtrace,
             "repi_km": repi,
             "rhypo_km": rhypo,
             "primary_distance_km": primary_dist,
             "primary_distance_type": primary_type,
             "distance_source": source,
             "has_finite_fault": self.has_rupture_mesh,
+            "has_fault_trace": self.has_fault_trace,
             "triangle_count": len(self.triangles_enu),
             "segment_count": len(self.segments_enu),
         }

@@ -1,10 +1,12 @@
 """Canonical multimodal inference layer for Stage 2 (Analyze observation)."""
 
-from .estimator import CANONICAL_ASSESSMENT_SCHEMA, CanonicalMMIEstimator
+from .estimator import CANONICAL_ASSESSMENT_SCHEMA, PROMPT_VERSION, CanonicalMMIEstimator
 from .gemini_provider import (
+    DEFAULT_MAX_OUTPUT_TOKENS,
     DEFAULT_MODEL,
     DEFAULT_PROVIDER,
     DEFAULT_THINKING_LEVEL,
+    DEFAULT_TIMEOUT_SECONDS,
     SUPPORTED_PROVIDERS,
     SUPPORTED_THINKING_LEVELS_38,
     build_generation_config,
@@ -25,10 +27,13 @@ from .gemini_provider import (
 
 __all__ = [
     "CANONICAL_ASSESSMENT_SCHEMA",
+    "PROMPT_VERSION",
     "CanonicalMMIEstimator",
+    "DEFAULT_MAX_OUTPUT_TOKENS",
     "DEFAULT_MODEL",
     "DEFAULT_PROVIDER",
     "DEFAULT_THINKING_LEVEL",
+    "DEFAULT_TIMEOUT_SECONDS",
     "SUPPORTED_PROVIDERS",
     "SUPPORTED_THINKING_LEVELS_38",
     "build_generation_config",
