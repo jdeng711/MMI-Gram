@@ -1,4 +1,4 @@
-# MMI-Gram Architecture Reference (v0.3.0)
+# MMI-Gram Architecture Reference (v0.3.1)
 
 ## Overview
 

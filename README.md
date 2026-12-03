@@ -218,5 +218,6 @@ Each finalized `ObservationRecord` JSON contains:
 - [Architecture & Retired Component Recovery](docs/architecture.md)
 - [Scientific Reference, Prompt & Validation Methodology](docs/methodology.md)
 - [Research Experiments & Historical Artifact Index](docs/research/INDEX.md)
+- [Release Notes (v0.3.1)](docs/release_v0.3.1.md)
 - [Release Notes & Migration Guide (v0.3.0)](docs/release_v0.3.0.md)
 - [Coding Agent Development Protocol](.agents/skills/mmi-gram-workflow/SKILL.md)
