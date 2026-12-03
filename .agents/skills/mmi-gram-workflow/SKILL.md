@@ -15,11 +15,11 @@ MMI-Gram estimates Modified Mercalli Intensity (MMI) from unstructured post-eart
 
 Maintain **one canonical 3-stage pipeline** (`MMIGramPipeline` in `src/mmigram/workflow/pipeline.py`) and **one canonical multimodal estimator** (`CanonicalMMIEstimator` in `src/mmigram/inference/estimator.py`) across all modalities:
 
-1. **Prepare observation** (`mmigram.ingestion.normalizer`, `mmigram.preprocess.*`): Normalize inputs into `EvidenceBundle`, compute SHA-256 + logo-excluded content `dHash`, parse strict coordinates and EXIF `DateTimeOriginal` / TZ-aware UTC timestamps, inspect file metadata software tags.
+1. **Prepare observation** (`mmigram.ingestion.normalizer`, `mmigram.preprocess.*`, `mmigram.geolocation.*`): Normalize inputs (including PDF `/Annots` URI links) into `EvidenceBundle`, compute SHA-256 + logo-excluded content `dHash`, resolve coordinates in strict 5-priority order (explicit -> embedded map URL -> SSRF-safe map-link resolution -> optional cached Google Maps Geocoding disabled by default -> unknown), parse EXIF `DateTimeOriginal` / TZ-aware UTC timestamps, and inspect file metadata software tags.
 2. **Analyze observation** (`mmigram.inference.estimator`, `mmigram.inference.gemini_provider`): Run multimodal Gemini reasoning grounded in packaged local MMI definitions (`usgs_10level_v1`), or SHA-256-keyed offline replay.
-3. **Finalize observation** (`mmigram.validation.validator`, `mmigram.review.queue`, `mmigram.seismology.*`): Validate schema/range/consistency, compute finite-fault distances, assign one status (`ESTIMATED`, `ABSTAINED`, `REVIEW_REQUIRED`, `REJECTED`) + `flags[]`, persist human review, and export to ShakeMap 4.5 GeoJSON.
+3. **Finalize observation** (`mmigram.validation.validator`, `mmigram.review.queue`, `mmigram.seismology.*`): Validate schema/range/consistency, compute finite-fault distances (using cached USGS ComCat products or user-supplied rupture files), assign one status (`ESTIMATED`, `ABSTAINED`, `REVIEW_REQUIRED`, `REJECTED`) + `flags[]`, persist human review, plot MMI vs. Rrup, and export to ShakeMap 4.5 GeoJSON.
 
-**Authoritative entry points:** `mmigram.workflow.pipeline.MMIGramPipeline`, `mmigram.workflow.batch_runner.BatchRunner`, and `mmigram.cli` (`mmigram analyze|batch|review|export-shakemap|check-config|test`). Do not introduce parallel inference pipelines, keyword-based pre-inference relevance blockers, extra QC scoring layers, or legacy CRAG/vector-store/web-server infrastructure.
+**Authoritative entry points:** `mmigram.workflow.pipeline.MMIGramPipeline`, `mmigram.workflow.batch_runner.BatchRunner`, and `mmigram.cli` (`mmigram fetch-usgs|analyze|batch|review|export-shakemap|plot-mmi-rrup|check-config|test`). Do not introduce parallel inference pipelines, keyword-based pre-inference relevance blockers, extra QC scoring layers, or legacy CRAG/vector-store/web-server infrastructure.
 
 ---
 

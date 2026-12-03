@@ -3,10 +3,12 @@ Unified Local CLI for MMI-Gram.
 
 Supports the canonical 3-stage scientific workflow (Prepare -> Analyze -> Finalize)
 across PDFs, photographs, and videos:
+  - mmigram fetch-usgs       Fetch or inspect cached USGS ComCat metadata & ShakeMap products
   - mmigram analyze          Analyze a single PDF, photograph, or video
   - mmigram batch            Run checkpointed multi-file inference (dry-run by default)
   - mmigram review           Inspect, approve, reject, or override queued observations
   - mmigram export-shakemap  Export qualified observations (applying review overrides) to ShakeMap GeoJSON
+  - mmigram plot-mmi-rrup    Plot canonical MMI vs. Rrup with optional USGS DYFI & GMPE overlays
   - mmigram check-config     Verify packaged MMI reference definitions and provider configuration
   - mmigram test             Run the offline pytest suite
 """
@@ -21,6 +23,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from mmigram.core.models import EventConfig
+from mmigram.geolocation.geocoding_adapter import DEFAULT_CACHE_PATH, GoogleMapsGeocodingAdapter
 from mmigram.inference.gemini_provider import (
     DEFAULT_MODEL,
     DEFAULT_PROVIDER,
@@ -32,6 +35,7 @@ from mmigram.inference.gemini_provider import (
 from mmigram.review.queue import DEFAULT_PERSISTENCE_PATH, HumanReviewQueue
 from mmigram.seismology.mmi_reference import LocalMMIReference, validate_scale_completeness
 from mmigram.seismology.shakemap_exporter import ShakeMapExporter
+from mmigram.seismology.usgs_products import USGSProductProvider
 from mmigram.workflow.batch_runner import (
     BatchRunner,
     BatchRunnerConfig,
@@ -41,14 +45,70 @@ from mmigram.workflow.pipeline import MMIGramPipeline
 
 
 def _build_event_config(args: argparse.Namespace) -> EventConfig:
+    rupture = Path(args.rupture) if getattr(args, "rupture", None) else None
     if getattr(args, "myanmar_event", False):
-        rupture = Path(args.rupture) if getattr(args, "rupture", None) else None
         return EventConfig.myanmar_2025(rupture_path=rupture)
+
+    event_id = getattr(args, "event_id", None) or "unknown"
+    origin_time = getattr(args, "origin_time", None)
+    if event_id != "unknown":
+        cache_dir = Path(getattr(args, "usgs_cache_dir", "data/events"))
+        return EventConfig.from_usgs(
+            event_id,
+            cache_dir=cache_dir,
+            allow_live_download=False,
+            rupture_path=rupture,
+            origin_time_utc=origin_time,
+        )
+
     return EventConfig(
-        event_id=getattr(args, "event_id", None) or "unknown",
-        origin_time_utc=getattr(args, "origin_time", None),
-        rupture_path=Path(args.rupture) if getattr(args, "rupture", None) else None,
+        event_id=event_id,
+        origin_time_utc=origin_time,
+        rupture_path=rupture,
     )
+
+
+def _load_observations_json(in_path: Path) -> List[Dict[str, Any]]:
+    raw = json.loads(in_path.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        return raw
+    if isinstance(raw, dict) and isinstance(raw.get("documents"), dict):
+        return list(raw["documents"].values())
+    if isinstance(raw, dict) and isinstance(raw.get("completed_pages"), dict):
+        return list(raw["completed_pages"].values())
+    if isinstance(raw, dict):
+        return [raw]
+    raise ValueError("Unsupported observations JSON structure.")
+
+
+def _build_geocoding_adapter(args: argparse.Namespace) -> tuple[Optional[GoogleMapsGeocodingAdapter], bool]:
+    enable_live = bool(getattr(args, "enable_geocoding", False))
+    confirm_live = bool(getattr(args, "confirm_live_geocoding", False))
+    cache_arg = getattr(args, "geocoding_cache", None)
+    if enable_live and not confirm_live:
+        print(
+            "ERROR: Live Google Maps geocoding requires both --enable-geocoding and "
+            "--confirm-live-geocoding to prevent accidental paid API calls.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    if enable_live and confirm_live:
+        return (
+            GoogleMapsGeocodingAdapter(
+                allow_live_geocoding=True,
+                cache_path=Path(cache_arg) if cache_arg else DEFAULT_CACHE_PATH,
+            ),
+            True,
+        )
+    if cache_arg:
+        return (
+            GoogleMapsGeocodingAdapter(
+                allow_live_geocoding=False,
+                cache_path=Path(cache_arg),
+            ),
+            False,
+        )
+    return None, False
 
 
 def _load_budget_ledger(ledger_path: Path) -> Dict[str, Any]:
@@ -123,6 +183,10 @@ def cmd_analyze(args: argparse.Namespace) -> int:
 
     event = _build_event_config(args)
     review_queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
+    try:
+        geocoding_adapter, allow_live_geo = _build_geocoding_adapter(args)
+    except SystemExit as exc:
+        return int(exc.code or 2)
 
     pipeline = MMIGramPipeline(
         event=event,
@@ -131,6 +195,9 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         thinking_level=args.thinking_level,
         provider=args.provider,
         review_queue=review_queue,
+        geocoding_adapter=geocoding_adapter,
+        allow_live_geocoding=allow_live_geo,
+        allow_url_expansion=bool(getattr(args, "allow_url_expansion", False)),
     )
 
     if is_live:
@@ -223,6 +290,12 @@ def cmd_batch(args: argparse.Namespace) -> int:
         return 1
 
     event = _build_event_config(args)
+    try:
+        geocoding_adapter, allow_live_geo = _build_geocoding_adapter(args)
+    except SystemExit as exc:
+        return int(exc.code or 2)
+    allow_url_expansion = bool(getattr(args, "allow_url_expansion", False))
+
     cfg = BatchRunnerConfig(
         run_mode=args.run_mode,
         event_id=event.event_id,
@@ -242,6 +315,9 @@ def cmd_batch(args: argparse.Namespace) -> int:
             model_name=args.model,
             thinking_level=args.thinking_level,
             provider=args.provider,
+            geocoding_adapter=geocoding_adapter,
+            allow_live_geocoding=allow_live_geo,
+            allow_url_expansion=allow_url_expansion,
         )
 
     runner.process_batch(input_paths, pipeline_factory=_factory)
@@ -292,31 +368,105 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 1
 
 
+def cmd_fetch_usgs(args: argparse.Namespace) -> int:
+    products = (
+        [p.strip() for p in args.products.split(",") if p.strip()]
+        if getattr(args, "products", None)
+        else None
+    )
+    provider = USGSProductProvider(
+        cache_dir=Path(args.cache_dir),
+        allow_live_download=bool(args.allow_network),
+    )
+    bundle = provider.fetch_event_bundle(args.event_id, products=products)
+    print(json.dumps(bundle, indent=2))
+    if bundle["metadata"] is None and not any(bundle["products"].values()):
+        if not args.allow_network:
+            print(
+                f"NOTE: No cached USGS products found for '{args.event_id}' in '{args.cache_dir}'. "
+                "Pass --allow-network to authorize live retrieval from USGS ComCat.",
+                file=sys.stderr,
+            )
+        return 1
+    return 0
+
+
+def cmd_plot_mmi_rrup(args: argparse.Namespace) -> int:
+    from mmigram.cartography.mmi_rrup_plotter import MMIRrupPlotter
+
+    in_path = Path(args.input)
+    if not in_path.exists():
+        print(f"ERROR: Observations JSON not found: {in_path}", file=sys.stderr)
+        return 1
+
+    try:
+        observations = _load_observations_json(in_path)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    event_id = args.event_id
+    event_name = args.event_name
+    stationlist = None
+    attenuation_curves = None
+
+    if args.stationlist:
+        stationlist = json.loads(Path(args.stationlist).read_text(encoding="utf-8"))
+    if args.attenuation_curves:
+        attenuation_curves = json.loads(Path(args.attenuation_curves).read_text(encoding="utf-8"))
+
+    if event_id != "unknown":
+        provider = USGSProductProvider(cache_dir=Path(args.usgs_cache_dir), allow_live_download=False)
+        if event_name is None:
+            meta = provider.get_event_metadata(event_id)
+            if meta and meta.get("title"):
+                event_name = str(meta["title"])
+        if stationlist is None:
+            stationlist = provider.get_stationlist(event_id)
+        if attenuation_curves is None:
+            attenuation_curves = provider.get_attenuation_curves(event_id)
+
+    plotter = MMIRrupPlotter(
+        event_id=event_id,
+        event_name=event_name,
+        output_dir=Path(args.output_dir),
+    )
+    outputs = plotter.plot(
+        observations=observations,
+        output_dir=Path(args.output_dir),
+        plot_basename=args.basename,
+        official_stationlist=stationlist,
+        attenuation_curves=attenuation_curves,
+    )
+    print(json.dumps(outputs, indent=2))
+    return 0
+
+
 def cmd_export_shakemap(args: argparse.Namespace) -> int:
     in_path = Path(args.input)
     if not in_path.exists():
         print(f"ERROR: Observations JSON not found: {in_path}", file=sys.stderr)
         return 1
 
-    raw = json.loads(in_path.read_text(encoding="utf-8"))
-    if isinstance(raw, list):
-        observations = raw
-    elif isinstance(raw, dict) and isinstance(raw.get("documents"), dict):
-        observations = list(raw["documents"].values())
-    elif isinstance(raw, dict) and isinstance(raw.get("completed_pages"), dict):
-        observations = list(raw["completed_pages"].values())
-    elif isinstance(raw, dict):
-        observations = [raw]
-    else:
-        print("ERROR: Unsupported observations JSON structure.", file=sys.stderr)
+    try:
+        observations = _load_observations_json(in_path)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
     queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
     rrup_calc = None
-    if getattr(args, "rupture", None):
+    rupture_path = Path(args.rupture) if getattr(args, "rupture", None) else None
+    if rupture_path is None and args.event_id != "unknown":
+        provider = USGSProductProvider(
+            cache_dir=Path(getattr(args, "usgs_cache_dir", "data/events")),
+            allow_live_download=False,
+        )
+        rupture_path = provider.get_product_path(args.event_id, "rupture.json")
+    if rupture_path is not None and rupture_path.exists():
         from mmigram.seismology.rrup_calculator import RrupCalculator
 
-        rup_data = json.loads(Path(args.rupture).read_text(encoding="utf-8"))
+        rup_data = json.loads(rupture_path.read_text(encoding="utf-8"))
         rrup_calc = RrupCalculator(rupture_geojson=rup_data)
 
     exporter = ShakeMapExporter(
@@ -363,6 +513,25 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    # fetch-usgs
+    p_fu = sub.add_parser(
+        "fetch-usgs",
+        help="Fetch (with --allow-network) or inspect cached USGS ComCat metadata and ShakeMap products.",
+    )
+    p_fu.add_argument("event_id", help="USGS earthquake event ID (e.g., us7000pn9s, us6000jllz).")
+    p_fu.add_argument("--cache-dir", default="data/events", help="Local event cache root directory.")
+    p_fu.add_argument(
+        "--allow-network",
+        action="store_true",
+        help="Explicitly authorize live HTTP retrieval from USGS ComCat.",
+    )
+    p_fu.add_argument(
+        "--products",
+        default=None,
+        help="Comma-separated ShakeMap products (default: rupture.json,stationlist.json,attenuation_curves.json,info.json,grid.xml).",
+    )
+    p_fu.set_defaults(func=cmd_fetch_usgs)
+
     # analyze
     p_an = sub.add_parser("analyze", help="Analyze a single PDF, photograph, or video.")
     p_an.add_argument("input_file", help="Path to local PDF, image, or video file.")
@@ -374,7 +543,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--event-id", default="unknown")
     p_an.add_argument("--origin-time", default=None, help="Event origin UTC ISO-8601 timestamp.")
     p_an.add_argument("--rupture", default=None, help="Optional path to USGS ShakeMap rupture.json.")
+    p_an.add_argument("--usgs-cache-dir", default="data/events", help="Local USGS event cache directory.")
     p_an.add_argument("--myanmar-event", action="store_true", help="Use explicit 2025 Myanmar event config.")
+    p_an.add_argument("--enable-geocoding", action="store_true", help="Enable optional live Google Maps Geocoding API.")
+    p_an.add_argument(
+        "--confirm-live-geocoding",
+        action="store_true",
+        help="Explicit confirmation required with --enable-geocoding for paid geocoding requests.",
+    )
+    p_an.add_argument("--allow-url-expansion", action="store_true", help="Allow SSRF-guarded expansion of shortened map links.")
+    p_an.add_argument("--geocoding-cache", default=None, help="Optional JSON cache path for Google Maps geocoding.")
     p_an.add_argument("--caption", default=None)
     p_an.add_argument("--source-url", default=None)
     p_an.add_argument("--source-attribution", default=None)
@@ -403,7 +581,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_ba.add_argument("--event-id", default="unknown")
     p_ba.add_argument("--origin-time", default=None)
     p_ba.add_argument("--rupture", default=None)
+    p_ba.add_argument("--usgs-cache-dir", default="data/events")
     p_ba.add_argument("--myanmar-event", action="store_true")
+    p_ba.add_argument("--enable-geocoding", action="store_true")
+    p_ba.add_argument("--confirm-live-geocoding", action="store_true")
+    p_ba.add_argument("--allow-url-expansion", action="store_true")
+    p_ba.add_argument("--geocoding-cache", default=None)
     p_ba.set_defaults(func=cmd_batch)
 
     # review
@@ -447,6 +630,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ex.add_argument("--stddev", type=float, default=0.50)
     p_ex.add_argument("--review-queue", default=None, help="Apply expert approvals/overrides from this queue JSON.")
     p_ex.add_argument("--rupture", default=None, help="Optional rupture.json to recompute distances after coordinate overrides.")
+    p_ex.add_argument("--usgs-cache-dir", default="data/events", help="Local USGS event cache directory.")
     p_ex.add_argument("--require-expert-approval", action="store_true")
     p_ex.add_argument(
         "--allow-non-live-exploratory",
@@ -454,6 +638,21 @@ def build_parser() -> argparse.ArgumentParser:
         help="Explicitly allow non-live/offline-replay records in exploratory (non-scientific) exports.",
     )
     p_ex.set_defaults(func=cmd_export_shakemap)
+
+    # plot-mmi-rrup
+    p_pl = sub.add_parser(
+        "plot-mmi-rrup",
+        help="Plot canonical MMI vs. Rrup with optional USGS DYFI & GMPE overlays.",
+    )
+    p_pl.add_argument("--input", required=True, help="JSON file of observation records or batch checkpoint.")
+    p_pl.add_argument("--output-dir", required=True, help="Directory for PDF, PNG, CSV, and JSON outputs.")
+    p_pl.add_argument("--event-id", default="unknown", help="USGS earthquake event ID.")
+    p_pl.add_argument("--event-name", default=None, help="Optional plot title event name (auto-hydrated from USGS cache if available).")
+    p_pl.add_argument("--usgs-cache-dir", default="data/events", help="Local USGS event cache directory.")
+    p_pl.add_argument("--stationlist", default=None, help="Optional explicit local USGS stationlist.json path.")
+    p_pl.add_argument("--attenuation-curves", default=None, help="Optional explicit local USGS attenuation_curves.json path.")
+    p_pl.add_argument("--basename", default="mmi_vs_rrup", help="Output filename stem.")
+    p_pl.set_defaults(func=cmd_plot_mmi_rrup)
 
     # check-config
     p_ck = sub.add_parser("check-config", help="Verify local MMI reference assets and provider settings.")

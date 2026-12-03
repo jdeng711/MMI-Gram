@@ -34,6 +34,10 @@ SITE_SPECIFIC_PRECISIONS = frozenset({
     "site_dms",
     "site_decimal",
     "map_pin",
+    "url_poi_marker",
+    "url_query_pin",
+    "geocoded_rooftop",
+    "geocoded_interpolated",
     "expert_verified_point",
 })
 

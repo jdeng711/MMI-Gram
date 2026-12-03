@@ -76,7 +76,7 @@ class BenchmarkComparator:
             document_sha256=sha,
             event_id=result.get("event_id") or self.event_id,
             workflow_system="MMI-Gram",
-            workflow_version="0.3.0",
+            workflow_version="0.3.1",
             model_identifier=result.get("model_identifier") or model_name,
             execution_mode=prov.get("execution_mode") or result.get("pipeline_mode", "offline"),
             predicted_mmi=seis.get("mmi_estimation"),

@@ -40,6 +40,13 @@ class USGSProductProvider:
     """
 
     COMCAT_BASE_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query"
+    STANDARD_SHAKEMAP_PRODUCTS = (
+        "rupture.json",
+        "stationlist.json",
+        "attenuation_curves.json",
+        "info.json",
+        "grid.xml",
+    )
 
     def __init__(
         self,
@@ -159,7 +166,7 @@ class USGSProductProvider:
 
         # 4. Live ComCat fetch
         url = f"{self.COMCAT_BASE_URL}?eventid={event_id}&format=geojson"
-        req = urllib.request.Request(url, headers={"User-Agent": "MMI-Gram/0.2.0 (Harvard EPS 55 Research)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "MMI-Gram/0.3.1 (Harvard EPS 55 Research)"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
@@ -278,7 +285,7 @@ class USGSProductProvider:
         # Download product file safely
         try:
             event_dir.mkdir(parents=True, exist_ok=True)
-            req = urllib.request.Request(file_url, headers={"User-Agent": "MMI-Gram/0.2.0 (Harvard EPS 55 Research)"})
+            req = urllib.request.Request(file_url, headers={"User-Agent": "MMI-Gram/0.3.1 (Harvard EPS 55 Research)"})
             with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
                 content_bytes = resp.read()
 
@@ -346,3 +353,29 @@ class USGSProductProvider:
     def get_grid_xml_path(self, event_id: str) -> Optional[Path]:
         """Return path to grid.xml file, or None if unavailable."""
         return self.get_product_path(event_id, "grid.xml")
+
+    def fetch_event_bundle(
+        self,
+        event_id: str,
+        products: Optional[List[str]] = None,
+    ) -> Dict[str, Any]:
+        """
+        Retrieve (from local cache or explicitly authorized ComCat download) event origin
+        metadata and standard ShakeMap products for an arbitrary USGS event ID.
+        """
+        requested = list(products) if products else list(self.STANDARD_SHAKEMAP_PRODUCTS)
+        metadata = self.get_event_metadata(event_id)
+        resolved_products: Dict[str, Optional[str]] = {}
+        for prod_name in requested:
+            p = self.get_product_path(event_id, prod_name)
+            resolved_products[prod_name] = str(p) if p is not None and p.exists() else None
+
+        manifest_path = self.get_manifest_path(event_id)
+        return {
+            "event_id": event_id,
+            "allow_live_download": self.allow_live_download,
+            "event_dir": str(self.get_event_dir(event_id)),
+            "manifest_path": str(manifest_path) if manifest_path.exists() else None,
+            "metadata": metadata,
+            "products": resolved_products,
+        }

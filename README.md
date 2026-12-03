@@ -18,10 +18,10 @@ All supported inputs traverse one unified three-stage scientific pipeline (`mmig
 Input (PDF / Photograph / Video)
   |
   v
-1. Prepare observation (mmigram.ingestion + mmigram.preprocess)
-   - Normalize bytes, MIME type, SHA-256, image dimensions / PDF text into EvidenceBundle
+1. Prepare observation (mmigram.ingestion + mmigram.preprocess + mmigram.geolocation)
+   - Normalize bytes, MIME type, SHA-256, image dimensions, PDF text & PDF hyperlink annotations into EvidenceBundle
    - Exact SHA-256 and logo-excluded content perceptual hashing (dHash)
-   - Strict coordinate parsing (DMS, directional decimal, labeled pairs, map URLs) & bounds
+   - 5-priority geolocation: explicit coords -> embedded map URLs -> SSRF-safe map-link resolution -> optional cached Google Maps Geocoding API (disabled by default) -> unknown
    - EXIF DateTimeOriginal (sub-IFD 36867) & timezone-aware UTC timestamp parsing
    - Deterministic EXIF/PNG/PDF software-tag inspection (no keyword heuristics)
   |
@@ -93,7 +93,21 @@ mmigram check-config
 
 ## Usage & CLI Workflows
 
-All live API commands require both `--live` and `--confirm-live-api` to prevent accidental spending.
+All live API commands require explicit confirmation (`--live --confirm-live-api` for Gemini, `--enable-geocoding --confirm-live-geocoding` for Google Maps Geocoding, and `--allow-network` for USGS ComCat downloads).
+
+### 0. Event-Independent USGS Product Retrieval (Cached, Offline by Default)
+
+Retrieve official USGS ComCat origin metadata, finite-fault `rupture.json`, `stationlist.json`, `attenuation_curves.json`, `info.json`, and `grid.xml` for any USGS earthquake event ID:
+
+```bash
+# Authorize live retrieval and cache locally under data/events/<event_id>/usgs/
+mmigram fetch-usgs us6000jllz --allow-network
+
+# Inspect locally cached products offline (zero network calls)
+mmigram fetch-usgs us6000jllz
+```
+
+Once cached, passing `--event-id <event_id>` to `mmigram analyze`, `mmigram batch`, `mmigram export-shakemap`, or `mmigram plot-mmi-rrup` automatically loads the cached event metadata, epicenter, regional bounds, and `rupture.json` offline without hardcoding Myanmar metadata (local `--rupture` overrides remain supported).
 
 ### 1. Single-File Analysis (Offline Default & Authorized Live)
 
@@ -148,7 +162,20 @@ mmigram export-shakemap \
   --rupture data/events/us7000pn9s/usgs/rupture.json \
   --review-queue data/review_queue.json \
   --require-expert-approval
+
+# Plot canonical observations on MMI vs. Rrup with optional cached USGS DYFI & GMPE overlays
+mmigram plot-mmi-rrup \
+  --input data/runs/smoke/observation.json \
+  --output-dir data/runs/plots \
+  --event-id us7000pn9s
 ```
+
+### 4. ShakeMap v4.5 Comparison, Station Audit & Sensitivity Tools
+
+Retained seismological evaluation utilities remain available in `mmigram.seismology` and `scripts/`:
+- `mmigram.seismology.shakemap_comparator.ShakeMapGridComparator` — baseline vs. augmented ShakeMap `grid.xml` / `shake_result.hdf` difference maps and $\Delta\text{MMI}$ metrics.
+- `mmigram.seismology.station_audit` — USGS DYFI vs. instrumental station auditing and nearest-assimilated distance reconciliation.
+- `mmigram.seismology.sensitivity_runner` & `scripts/run_p02_sensitivity_experiment.py` — reproducible isolated ShakeMap 4.5 single-observation sensitivity experiments.
 
 ### 4. Offline Regression Test Suite
 
@@ -191,5 +218,6 @@ Each finalized `ObservationRecord` JSON contains:
 - [Architecture & Retired Component Recovery](docs/architecture.md)
 - [Scientific Reference, Prompt & Validation Methodology](docs/methodology.md)
 - [Research Experiments & Historical Artifact Index](docs/research/INDEX.md)
+- [Release Notes (v0.3.1)](docs/release_v0.3.1.md)
 - [Release Notes & Migration Guide (v0.3.0)](docs/release_v0.3.0.md)
 - [Coding Agent Development Protocol](.agents/skills/mmi-gram-workflow/SKILL.md)

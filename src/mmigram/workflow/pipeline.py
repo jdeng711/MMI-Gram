@@ -24,6 +24,7 @@ from ..core.models import (
     ObservationRecord,
     PreparedObservation,
 )
+from ..geolocation.geocoding_adapter import GoogleMapsGeocodingAdapter
 from ..inference.estimator import CanonicalMMIEstimator
 from ..inference.gemini_provider import DEFAULT_MODEL, DEFAULT_PROVIDER, DEFAULT_THINKING_LEVEL
 from ..ingestion.normalizer import normalize_input
@@ -56,9 +57,17 @@ class MMIGramPipeline:
         review_queue: Optional[HumanReviewQueue] = None,
         duplicate_tracker: Optional[DuplicateTracker] = None,
         mmi_reference: Optional[LocalMMIReference] = None,
+        geocoding_adapter: Optional[GoogleMapsGeocodingAdapter] = None,
+        allow_live_geocoding: bool = False,
+        allow_url_expansion: bool = False,
     ):
         self.event = event or EventConfig()
         self.allow_live_api = allow_live_api
+        self.allow_live_geocoding = bool(allow_live_geocoding)
+        self.allow_url_expansion = bool(allow_url_expansion)
+        self.geocoding_adapter = geocoding_adapter or (
+            GoogleMapsGeocodingAdapter(allow_live_geocoding=True) if allow_live_geocoding else None
+        )
         self.review_queue = review_queue
         self.duplicate_tracker = duplicate_tracker or DuplicateTracker()
         self.estimator = CanonicalMMIEstimator(
@@ -115,6 +124,10 @@ class MMIGramPipeline:
             source_url=evidence.source_url,
             region_bounds=self.event.region_bounds,
             source_label=coord_source,
+            links=evidence.extracted_links,
+            geocoding_adapter=self.geocoding_adapter,
+            allow_live_geocoding=self.allow_live_geocoding,
+            allow_url_expansion=self.allow_url_expansion,
         )
 
         timestamp_info = extract_timestamp(
