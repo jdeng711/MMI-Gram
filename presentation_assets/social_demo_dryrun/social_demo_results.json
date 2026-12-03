@@ -1,0 +1,617 @@
+{
+  "generated_at_utc": "2026-12-02T06:57:45.034678+00:00",
+  "execution_mode": "dry_run",
+  "total_photographs": 6,
+  "estimated_count": 0,
+  "abstained_count": 6,
+  "total_estimated_cost_usd": 0.0,
+  "results": [
+    {
+      "case_id": "DEMO-01-Severe-Structural",
+      "category": "severe_structural_damage",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_01_severe_structural.png",
+        "file_name": "demo_01_severe_structural.png",
+        "file_size_bytes": 11003,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "03bb85e37c41a3a82aaed9e6761ff556830e5e2fe3d4743aaf2dea411a3686cb",
+        "perceptual_dhash": "0105650501414141",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-01",
+        "caption": "Collapsed multi-story shopfront near Sagaing market after shaking.",
+        "reported_timestamp": "2025-03-28T06:45:00Z",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 01)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'severe_structural_damage'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_01_severe_structural.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": {
+          "latitude": 21.8805,
+          "longitude": 95.981,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "user_provided_coordinates": {
+          "latitude": 21.8805,
+          "longitude": 95.981,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "USER_PROVIDED (Explicit coordinates supplied with photo)",
+        "is_authoritative": false,
+        "rrup_km": 0.416,
+        "repi_km": 15.226
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Finite-fault rupture distance Rrup = 0.42 km (distance predictor only, not proof of intensity); Observation site lies within proximal fault corridor (Rrup <= 1.0 km); Consistent with physical attenuation expectations (Rrup = 0.42 km)."
+        ],
+        "qc_warnings": [
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE"
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "case_id": "DEMO-02-Moderate-Damage",
+      "category": "moderate_damage",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_02_moderate_damage.png",
+        "file_name": "demo_02_moderate_damage.png",
+        "file_size_bytes": 10570,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "d2651e221d3bb1fbbf1b2241c107c0429bdc8e98040ec76b0d0e3e644bf8f4cb",
+        "perceptual_dhash": "0141250511414101",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-02",
+        "caption": "Cracked brick walls and fallen exterior plaster in Mandalay.",
+        "reported_timestamp": "2025-03-28T07:10:00Z",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 02)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'moderate_damage'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_02_moderate_damage.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": {
+          "latitude": 21.975,
+          "longitude": 96.083,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "user_provided_coordinates": {
+          "latitude": 21.975,
+          "longitude": 96.083,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "USER_PROVIDED (Explicit coordinates supplied with photo)",
+        "is_authoritative": false,
+        "rrup_km": 10.064,
+        "repi_km": 15.646
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Finite-fault rupture distance Rrup = 10.06 km (distance predictor only, not proof of intensity); Consistent with physical attenuation expectations (Rrup = 10.06 km)."
+        ],
+        "qc_warnings": [
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE"
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "case_id": "DEMO-03-Household-Effects",
+      "category": "household_effects",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_03_household_effects.png",
+        "file_name": "demo_03_household_effects.png",
+        "file_size_bytes": 10435,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "130e8dce98dc51a642db995229df0133e5c39534402c5aa2245325cd48c67449",
+        "perceptual_dhash": "4145610511414101",
+        "duplicate_status": "NEAR_DUPLICATE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-03",
+        "caption": "Dishes and bookshelves overturned inside apartment during earthquake.",
+        "reported_timestamp": "2025-03-28T06:25:00Z",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 03)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'household_effects'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_03_household_effects.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": {
+          "latitude": 19.763,
+          "longitude": 96.078,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "user_provided_coordinates": {
+          "latitude": 19.763,
+          "longitude": 96.078,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "USER_PROVIDED (Explicit coordinates supplied with photo)",
+        "is_authoritative": false,
+        "rrup_km": 9.072,
+        "repi_km": 250.4
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Finite-fault rupture distance Rrup = 9.07 km (distance predictor only, not proof of intensity); Consistent with physical attenuation expectations (Rrup = 9.07 km)."
+        ],
+        "qc_warnings": [
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE",
+          "Duplicate media: Visually near-duplicate content photograph detected (dHash distance 4 <= 4 compared to 'demo_02_moderate_damage.png')."
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "case_id": "DEMO-04-Fault-Displacement",
+      "category": "permanent_fault_displacement",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_04_fault_displacement.png",
+        "file_name": "demo_04_fault_displacement.png",
+        "file_size_bytes": 11194,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "e23f60d45071c01989f1d59bcf3e665c32e1e51772a390d9c86c0355d6dbac86",
+        "perceptual_dhash": "4151614941414101",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-04",
+        "caption": "Surface fault rupture offsetting asphalt road by ~1.5 meters.",
+        "reported_timestamp": "2025-03-28T09:00:00Z",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 04)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'permanent_fault_displacement'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_04_fault_displacement.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": {
+          "latitude": 20.8821,
+          "longitude": 96.0353,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "user_provided_coordinates": {
+          "latitude": 20.8821,
+          "longitude": 96.0353,
+          "source": "user_provided",
+          "is_valid": true,
+          "validation_error": null,
+          "confidence": 1.0,
+          "is_authoritative": false,
+          "precision_level": "user_supplied_point",
+          "is_within_regional_bounds": true
+        },
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "USER_PROVIDED (Explicit coordinates supplied with photo)",
+        "is_authoritative": false,
+        "rrup_km": 0.357,
+        "repi_km": 125.946
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Finite-fault rupture distance Rrup = 0.36 km (distance predictor only, not proof of intensity); Observation site lies within proximal fault corridor (Rrup <= 1.0 km); Direct tectonic surface faulting observed (evidence classification: fault_displacement_only); Consistent with physical attenuation expectations (Rrup = 0.36 km).",
+          "Permanent fault displacement or geotechnical ground failure indicated; displacement alone is not an index of vibratory ground shaking."
+        ],
+        "qc_warnings": [
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE"
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "case_id": "DEMO-05-Missing-Geolocation",
+      "category": "missing_geolocation",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_05_missing_geolocation.png",
+        "file_name": "demo_05_missing_geolocation.png",
+        "file_size_bytes": 11631,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "dc43a9acec207def5c5a7775119df930afd52a3c2ed653eb3dd926f3fd0c9274",
+        "perceptual_dhash": "0141411111414101",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-05",
+        "caption": "Heavy wall cracking reported online; exact town and time unspecified.",
+        "reported_timestamp": "UNREPORTED (not invented)",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 05)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'missing_geolocation'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_05_missing_geolocation.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": null,
+        "user_provided_coordinates": null,
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "UNKNOWN (Not provided and not invented)",
+        "is_authoritative": false,
+        "rrup_km": null,
+        "repi_km": null
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Observation coordinates are null; distance-based physical critique skipped."
+        ],
+        "qc_warnings": [
+          "QC: INVALID_COORDINATES",
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE",
+          "Reported timestamp is UNREPORTED (not invented; origin attribution requires human check)."
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    },
+    {
+      "case_id": "DEMO-06-Negative-Control",
+      "category": "irrelevant_negative_control",
+      "execution_mode": "dry_run",
+      "is_synthetic_dryrun_fixture": true,
+      "model_identifier": "dry_run_no_api_call",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/dryrun_examples/demo_06_negative_control.png",
+        "file_name": "demo_06_negative_control.png",
+        "file_size_bytes": 10856,
+        "mime_type": "image/png",
+        "width_px": 640,
+        "height_px": 360,
+        "sha256": "5b978ce1e0d1fb7113c82098c5018472f2dfa212fd8e6720762a2fd42ab98df7",
+        "perceptual_dhash": "0141610951514101",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "https://example.org/social/demo-06",
+        "caption": "Sunset traffic photo posted with trending earthquake hashtag.",
+        "reported_timestamp": "2025-03-28T11:30:00Z",
+        "event_id": "us7000pn9s",
+        "source_attribution": "Manual Selection Placeholder (Social Media Demo 06)"
+      },
+      "ai_damage_description": "[DRY-RUN PREVIEW] Photograph staged for category 'irrelevant_negative_control'. Execute with --live --confirm-live-api after supplying authentic photographs to obtain Gemini 3.8 Flash HIGH visual analysis.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "abstention_reason": "DRY-RUN PREVIEW: Live Gemini API call not authorized/executed ($0.00 spent).",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Dry-run metadata verified: demo_06_negative_control.png (640x360 px)",
+        "10 local USGS MMI reference definitions (usgs_10level_v1) loaded and staged."
+      ],
+      "identified_structural_vulnerabilities": [
+        "Not evaluated in dry-run mode (requires multimodal visual inspection)."
+      ],
+      "location_provenance": {
+        "active_coordinates": null,
+        "user_provided_coordinates": null,
+        "caption_parsed_coordinates": {
+          "latitude": null,
+          "longitude": null,
+          "source": "caption_parsed",
+          "is_valid": false,
+          "validation_error": "Missing latitude or longitude",
+          "confidence": 0.0,
+          "is_authoritative": false,
+          "precision_level": "unknown",
+          "is_within_regional_bounds": true
+        },
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "UNKNOWN (Not provided and not invented)",
+        "is_authoritative": false,
+        "rrup_km": null,
+        "repi_km": null
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Observation coordinates are null; distance-based physical critique skipped."
+        ],
+        "qc_warnings": [
+          "QC: INVALID_COORDINATES",
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE"
+        ]
+      },
+      "scientific_limitations": [
+        "Dry-run preview only: zero paid inference performed.",
+        "Single-photograph interpretation cannot establish regional intensity distribution without corroborating field data.",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Offline dry-run verification completed with zero network calls.",
+      "token_usage": {
+        "calls": 0,
+        "prompt_tokens": 0,
+        "candidates_tokens": 0,
+        "thoughts_tokens": 0,
+        "total_tokens": 0,
+        "estimated_cost_usd": 0.0
+      }
+    }
+  ]
+}

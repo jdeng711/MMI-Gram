@@ -1,0 +1,218 @@
+{
+  "observation_id": "afa1d0d24a0cf717",
+  "event_id": "unknown",
+  "file_name": "photo_01.jpeg",
+  "sha256": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+  "media_type": "image",
+  "status": "REVIEW_REQUIRED",
+  "flags": [
+    "LOW_CONFIDENCE",
+    "COORDINATES_UNKNOWN"
+  ],
+  "export_eligible": false,
+  "model_identifier": "gemini-3.8-flash",
+  "prepared": {
+    "evidence": {
+      "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/photo_01.jpeg",
+      "file_name": "photo_01.jpeg",
+      "media_type": "image",
+      "mime_type": "image/jpeg",
+      "sha256": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+      "file_size_bytes": 356792,
+      "extracted_text": "",
+      "page_count": 1,
+      "image_count": 1,
+      "width_px": 1140,
+      "height_px": 760,
+      "case_id": null,
+      "caption": null,
+      "source_url": null,
+      "source_attribution": null,
+      "reported_timestamp": null,
+      "user_latitude": null,
+      "user_longitude": null
+    },
+    "duplicate": {
+      "status": "UNIQUE",
+      "is_unique": true,
+      "duplicate_of": null,
+      "sha256_hash": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+      "perceptual_hash": "93438d13494b172f",
+      "hamming_distance": null,
+      "reason": "Observation media is unique."
+    },
+    "coordinates": null,
+    "coordinate_provenance": "UNKNOWN",
+    "timestamp": {
+      "status": "UNKNOWN",
+      "observed_timestamp_utc": null,
+      "timestamp_source": "none",
+      "is_capture_time": false,
+      "event_origin_utc": null,
+      "reason": "No EXIF timestamp available."
+    },
+    "metadata_forensics": {
+      "status": "NO_INDICATORS_DETECTED",
+      "indicators": [],
+      "reason": "File metadata present with no synthetic-generator software indicators detected (does not prove authenticity)."
+    }
+  },
+  "analysis": {
+    "authenticity_assessment": "AUTHENTIC_CANDIDATE",
+    "authenticity_reasoning": "The image displays authentic optical characteristics, coherent lighting, realistic fluid dynamics of spilled liquid, and sharp, legible Traditional Chinese typography and commercial brand packaging without generative AI artifacts or digital manipulation.",
+    "authenticity_indicators": [
+      "Consistent and physically realistic fluid pooling and splashing patterns on the tile floor",
+      "Coherent perspective, shelf geometry, and depth of field",
+      "Legible Traditional Chinese store signage ('\u670d\u52d9\u53f0') and branded product labels",
+      "Natural posture, clothing wrinkles, and reflections on polished floor tiles"
+    ],
+    "relevance_decision": "ESTIMABLE",
+    "relevance_reasoning": "The photograph provides direct macroseismic evidence of non-structural contents disturbance and breakage in a retail grocery environment caused by ground shaking.",
+    "abstained": false,
+    "abstention_reason": null,
+    "damage_description": "Multiple glass bottles of condiments/sauces and small boxed goods have fallen from retail shelving onto a tiled floor. Several bottles have shattered, creating puddles and splatters of dark liquid. A store employee is actively sweeping up the broken glass and spilled liquid. The shelving units themselves remain upright, structurally intact, and largely stocked without rack distortion or collapse.",
+    "damage_mechanism": "shaking",
+    "mmi_estimation": 5.0,
+    "raw_uncalibrated_confidence": 0.72,
+    "supporting_evidence": [
+      "Overturning and falling of unanchored breakable items (glass sauce bottles and small boxes) from commercial shelves",
+      "Breakage of multiple glass containers upon impacting the floor, matching 'some dishes, glassware, and windows broken'",
+      "Shelving units remain plumb and stable without structural failure, racking, or toppling",
+      "The vast majority of merchandise remains undisturbed on the shelves, consistent with lower-to-moderate ground acceleration"
+    ],
+    "structural_vulnerabilities": [
+      "Lack of front shelf retainer bars, lips, or wires to prevent goods from sliding or tipping off during lateral ground acceleration",
+      "Storage of brittle glass containers containing liquids on mid-to-high open shelving"
+    ],
+    "building_type": "Commercial retail supermarket",
+    "building_materials": "Steel display shelving, ceramic tile flooring, reinforced concrete or steel frame commercial enclosure",
+    "location_clue_text": "\u670d\u52d9\u53f0 (Service Counter), Traditional Chinese signage and typical New Taiwan Dollar price tags",
+    "model_inferred_coordinates": null,
+    "scientific_limitations": [
+      "Single interior view does not reveal building exterior or structural frame condition",
+      "Shelf orientation relative to the primary shaking direction can influence the proportion of fallen items",
+      "Cannot determine building floor level, which can amplify shaking intensity relative to ground level"
+    ],
+    "reasoning": "Under USGS MMI criteria, MMI 5 (V) corresponds to 'some dishes, glassware broken; unanchored objects overturned.' The observation shows a minor fraction of unrestrained stock toppling and shattering, while the overall racks and building structure remain undamaged, precisely aligning with MMI 5.0.",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "execution_mode": "live",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 3419,
+      "candidates_tokens": 707,
+      "thoughts_tokens": 1226,
+      "cached_tokens": 0,
+      "total_tokens": 5352,
+      "estimated_cost_usd": 0.009813,
+      "duration_s": 24.287
+    },
+    "raw_prompt": "You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single unstructured multimedia observation without filename hints.\n\nPerform ALL FOUR scientific assessment steps based strictly on the visual media and supplied metadata:\n\n1. AUTHENTICITY ASSESSMENT (Visual screening; never claim proof):\n   - Inspect for generative AI, CGI, or manipulation artifacts (inconsistent illumination/weather physics,\n     garbled signs/plates, distorted faces/hands, physically implausible fractures/debris).\n   - Set 'authenticity_assessment' to 'AUTHENTIC_CANDIDATE', 'SUSPICIOUS_SYNTHETIC', or 'UNCERTAIN'.\n\n2. RELEVANCE & ESTIMABILITY:\n   - Determine whether the media provides usable physical evidence of earthquake shaking, structural damage,\n     or macroseismic effects vs. title slides, regional ShakeMap/GMPE model contours, unrelated scenes, or\n     synthetic media.\n   - Set 'relevance_decision' to 'ESTIMABLE', 'NOT_ESTIMABLE', or 'REVIEW_REQUIRED'.\n\n3. DAMAGE, VULNERABILITY & MECHANISM INTERPRETATION:\n   - Describe observed structural/non-structural/ground effects objectively.\n   - Identify structural vulnerabilities (e.g., URM, soft-story, unrestrained shelving, poor detailing).\n   - Classify 'damage_mechanism' as 'shaking', 'ground_failure' (liquefaction/landslide), 'surface_faulting',\n     'mixed', 'none', or 'unknown'. Do NOT conflate pure fault rupture or liquefaction with shaking MMI.\n\n4. REFERENCE-GROUNDED MMI ESTIMATION OR EXPLICIT ABSTENTION:\n   - Do NOT assume any specific earthquake event or invent missing coordinates/timestamps.\n   - If evidence is 'SUSPICIOUS_SYNTHETIC', 'NOT_ESTIMABLE', purely regional model contours, or insufficient\n     for macroseismic intensity, YOU MUST ABSTAIN: set 'abstained': true, 'mmi_estimation': null,\n     'raw_uncalibrated_confidence': null, and explain in 'abstention_reason'.\n   - Only when supported by the versioned USGS MMI definitions below, provide a numeric 'mmi_estimation'\n     in [1.0, 10.0] and an explicit uncalibrated 'raw_uncalibrated_confidence' in [0.0, 1.0].\n\nSUPPLIED CONTEXT:\n- Media Modality: image (image/jpeg)\n- Event ID: UNREPORTED (do not assume any specific earthquake)\n- Event Origin UTC: UNREPORTED\n- Known Coordinates: UNREPORTED (do not invent)\n- Known Timestamp: UNREPORTED (do not invent)\n- Source Attribution: UNREPORTED\n- File Metadata Check: NO_INDICATORS_DETECTED\n\nVERSIONED MMI REFERENCE DEFINITIONS (usgs_10level_v1):\nMMI 1 (I. Not Felt): Not felt except by a very few people under especially favorable conditions. Tremors detected only by sensitive seismographs. No damage to structures.\nStructural Indicators: No structural or non-structural damage.\nGround Indicators: No surface ground deformation.\n\nMMI 2 (II. Weak): Felt only by a few persons at rest, especially on upper floors of buildings. Delicately suspended objects may swing slightly. No structural or content damage.\nStructural Indicators: No structural damage; delicately hanging objects may sway.\nGround Indicators: No ground disturbance.\n\nMMI 3 (III. Slight): Felt noticeably indoors, especially on upper floors of buildings, but many people do not recognize it as an earthquake. Standing motor cars may rock slightly. Vibrations similar to the passing of a light truck.\nStructural Indicators: No structural damage; hanging objects swing noticeably.\nGround Indicators: No ground cracks or displacement.\n\nMMI 4 (IV. Moderate): Felt indoors by many, outdoors by few during the day. At night, some awakened. Dishes, windows, doors disturbed; walls make cracking sounds. Sensation like heavy truck striking building. Standing vehicles rocked noticeably.\nStructural Indicators: Dishes, windows, and doors disturbed; walls make creaking sounds; unanchored light objects moved.\nGround Indicators: No ground cracking.\n\nMMI 5 (V. Rather Strong): Felt by nearly everyone; many awakened. Some dishes, glassware, and windows broken; unanchored objects overturned. Plaster may crack or fall in small amounts. Pendulum clocks may stop. Small trees and poles swayed.\nStructural Indicators: Some dishes, windows broken; cracked plaster; unstable objects overturned; pendulum clocks stop.\nGround Indicators: Small trees and utility poles sway noticeably.\n\nMMI 6 (VI. Strong): Felt by all, many frightened and run outdoors. Some heavy furniture moved or overturned; a few instances of fallen plaster or damaged chimneys. Damage slight to moderate in poorly constructed buildings.\nStructural Indicators: Fallen plaster, cracked or broken chimneys; heavy furniture moved; slight damage to poorly built buildings.\nGround Indicators: Felt by all persons outdoors.\n\nMMI 7 (VII. Very Strong): Difficult to stand. Noticed by drivers of motor cars. Damage negligible in buildings of good design and construction; slight to moderate in well-built ordinary structures; considerable damage in poorly built or badly designed structures. Some chimneys broken.\nStructural Indicators: Considerable damage in poorly built or badly designed structures; partial damage to ordinary substantial buildings; chimneys broken; plaster fallen.\nGround Indicators: Waves on ponds; water turbid with mud; small slides along sand/gravel banks.\n\nMMI 8 (VIII. Destructive): Damage slight in specially designed structures; considerable damage in ordinary substantial buildings with partial collapse; great in poorly built structures. Panel walls thrown out of frame structures. Fall of chimneys, factory stacks, monuments, columns, and walls. Heavy furniture overturned.\nStructural Indicators: Partial collapse in ordinary substantial buildings; heavy damage in poorly constructed masonry; panel walls thrown out of framed structures; fall of chimneys and monuments.\nGround Indicators: Conspicuous ground fractures; sand boils or mud ejected in small amounts; changes in well water levels.\n\nMMI 9 (IX. Violent): General panic. Damage considerable in specially designed structures, well-designed frame structures thrown out of plumb. Damage great in substantial buildings, with partial or complete collapse. Buildings shifted off foundations. Conspicuous ground cracking and pipe rupture.\nStructural Indicators: Partial or complete collapse of substantial buildings; well-designed frame structures thrown out of plumb; buildings shifted off foundations; serious damage to reservoirs.\nGround Indicators: Conspicuous ground cracking; underground pipes broken; liquefaction and sand blows prominent.\n\nMMI 10 (X. Intense / Very Violent): Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Ground badly cracked and fissured. Rails bent. Landslides considerable along river banks and steep slopes. Shifted sand and mud.\nStructural Indicators: Most masonry and frame structures destroyed with foundations; bridges destroyed; catastrophic structural failure widespread.\nGround Indicators: Extensive ground fissures; rails bent; massive landslides along river banks and steep slopes; water splashed over river banks.\n\nRespond ONLY with a single valid JSON object conforming to this schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"authenticity_assessment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"AUTHENTIC_CANDIDATE\",\n        \"SUSPICIOUS_SYNTHETIC\",\n        \"UNCERTAIN\"\n      ]\n    },\n    \"authenticity_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"authenticity_indicators\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"relevance_decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"ESTIMABLE\",\n        \"NOT_ESTIMABLE\",\n        \"REVIEW_REQUIRED\"\n      ]\n    },\n    \"relevance_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"abstained\": {\n      \"type\": \"boolean\"\n    },\n    \"abstention_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"damage_description\": {\n      \"type\": \"string\"\n    },\n    \"damage_mechanism\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"shaking\",\n        \"ground_failure\",\n        \"surface_faulting\",\n        \"mixed\",\n        \"none\",\n        \"unknown\"\n      ]\n    },\n    \"mmi_estimation\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ]\n    },\n    \"raw_uncalibrated_confidence\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ],\n      \"minimum\": 0.0,\n      \"maximum\": 1.0\n    },\n    \"supporting_evidence\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"structural_vulnerabilities\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"building_type\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"building_materials\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"location_clue_text\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"model_inferred_coordinates\": {\n      \"type\": [\n        \"array\",\n        \"null\"\n      ],\n      \"items\": {\n        \"type\": \"number\"\n      }\n    },\n    \"scientific_limitations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"authenticity_assessment\",\n    \"authenticity_reasoning\",\n    \"authenticity_indicators\",\n    \"relevance_decision\",\n    \"relevance_reasoning\",\n    \"abstained\",\n    \"damage_description\",\n    \"damage_mechanism\",\n    \"mmi_estimation\",\n    \"raw_uncalibrated_confidence\",\n    \"supporting_evidence\",\n    \"structural_vulnerabilities\",\n    \"scientific_limitations\",\n    \"reasoning\"\n  ]\n}",
+    "raw_response_text": "{\n  \"authenticity_assessment\": \"AUTHENTIC_CANDIDATE\",\n  \"authenticity_reasoning\": \"The image displays authentic optical characteristics, coherent lighting, realistic fluid dynamics of spilled liquid, and sharp, legible Traditional Chinese typography and commercial brand packaging without generative AI artifacts or digital manipulation.\",\n  \"authenticity_indicators\": [\n    \"Consistent and physically realistic fluid pooling and splashing patterns on the tile floor\",\n    \"Coherent perspective, shelf geometry, and depth of field\",\n    \"Legible Traditional Chinese store signage ('\u670d\u52d9\u53f0') and branded product labels\",\n    \"Natural posture, clothing wrinkles, and reflections on polished floor tiles\"\n  ],\n  \"relevance_decision\": \"ESTIMABLE\",\n  \"relevance_reasoning\": \"The photograph provides direct macroseismic evidence of non-structural contents disturbance and breakage in a retail grocery environment caused by ground shaking.\",\n  \"abstained\": false,\n  \"abstention_reason\": null,\n  \"damage_description\": \"Multiple glass bottles of condiments/sauces and small boxed goods have fallen from retail shelving onto a tiled floor. Several bottles have shattered, creating puddles and splatters of dark liquid. A store employee is actively sweeping up the broken glass and spilled liquid. The shelving units themselves remain upright, structurally intact, and largely stocked without rack distortion or collapse.\",\n  \"damage_mechanism\": \"shaking\",\n  \"mmi_estimation\": 5.0,\n  \"raw_uncalibrated_confidence\": 0.72,\n  \"supporting_evidence\": [\n    \"Overturning and falling of unanchored breakable items (glass sauce bottles and small boxes) from commercial shelves\",\n    \"Breakage of multiple glass containers upon impacting the floor, matching 'some dishes, glassware, and windows broken'\",\n    \"Shelving units remain plumb and stable without structural failure, racking, or toppling\",\n    \"The vast majority of merchandise remains undisturbed on the shelves, consistent with lower-to-moderate ground acceleration\"\n  ],\n  \"structural_vulnerabilities\": [\n    \"Lack of front shelf retainer bars, lips, or wires to prevent goods from sliding or tipping off during lateral ground acceleration\",\n    \"Storage of brittle glass containers containing liquids on mid-to-high open shelving\"\n  ],\n  \"building_type\": \"Commercial retail supermarket\",\n  \"building_materials\": \"Steel display shelving, ceramic tile flooring, reinforced concrete or steel frame commercial enclosure\",\n  \"location_clue_text\": \"\u670d\u52d9\u53f0 (Service Counter), Traditional Chinese signage and typical New Taiwan Dollar price tags\",\n  \"model_inferred_coordinates\": null,\n  \"scientific_limitations\": [\n    \"Single interior view does not reveal building exterior or structural frame condition\",\n    \"Shelf orientation relative to the primary shaking direction can influence the proportion of fallen items\",\n    \"Cannot determine building floor level, which can amplify shaking intensity relative to ground level\"\n  ],\n  \"reasoning\": \"Under USGS MMI criteria, MMI 5 (V) corresponds to 'some dishes, glassware broken; unanchored objects overturned.' The observation shows a minor fraction of unrestrained stock toppling and shattering, while the overall racks and building structure remain undamaged, precisely aligning with MMI 5.0.\"\n}"
+  },
+  "seismic_intensity": {
+    "mmi_estimation": 5.0,
+    "confidence": 0.72,
+    "is_calibrated": false,
+    "abstained": false,
+    "abstention_reason": null,
+    "damage_description": "Multiple glass bottles of condiments/sauces and small boxed goods have fallen from retail shelving onto a tiled floor. Several bottles have shattered, creating puddles and splatters of dark liquid. A store employee is actively sweeping up the broken glass and spilled liquid. The shelving units themselves remain upright, structurally intact, and largely stocked without rack distortion or collapse.",
+    "damage_mechanism": "shaking",
+    "supporting_evidence": [
+      "Overturning and falling of unanchored breakable items (glass sauce bottles and small boxes) from commercial shelves",
+      "Breakage of multiple glass containers upon impacting the floor, matching 'some dishes, glassware, and windows broken'",
+      "Shelving units remain plumb and stable without structural failure, racking, or toppling",
+      "The vast majority of merchandise remains undisturbed on the shelves, consistent with lower-to-moderate ground acceleration"
+    ],
+    "structural_vulnerabilities": [
+      "Lack of front shelf retainer bars, lips, or wires to prevent goods from sliding or tipping off during lateral ground acceleration",
+      "Storage of brittle glass containers containing liquids on mid-to-high open shelving"
+    ],
+    "reasoning": "Under USGS MMI criteria, MMI 5 (V) corresponds to 'some dishes, glassware broken; unanchored objects overturned.' The observation shows a minor fraction of unrestrained stock toppling and shattering, while the overall racks and building structure remain undamaged, precisely aligning with MMI 5.0.",
+    "scale_id": "usgs_10level_v1"
+  },
+  "geographic_resolution": {
+    "coordinates": null,
+    "document_coordinates": null,
+    "model_coordinates": null,
+    "coordinate_provenance": "UNKNOWN",
+    "comparison_status": "BOTH_LOCATIONS_UNAVAILABLE",
+    "coordinates_disagree": false,
+    "discrepancy_distance_km": null,
+    "discrepancy_details": "Neither document text nor multimodal model established geographic coordinates.",
+    "precision_level": "unknown",
+    "has_exportable_site_coordinates": false,
+    "location_clue_text": "\u670d\u52d9\u53f0 (Service Counter), Traditional Chinese signage and typical New Taiwan Dollar price tags",
+    "rrup_km": null,
+    "rtrace_km": null,
+    "repi_km": null,
+    "rhypo_km": null
+  },
+  "distances": {
+    "rrup_km": null,
+    "rtrace_km": null,
+    "repi_km": null,
+    "rhypo_km": null,
+    "primary_distance_km": null,
+    "primary_distance_type": "none",
+    "distance_source": "unavailable",
+    "has_finite_fault": false,
+    "has_fault_trace": false,
+    "triangle_count": 0,
+    "segment_count": 0
+  },
+  "validation": {
+    "status": "REVIEW_REQUIRED",
+    "flags": [
+      "LOW_CONFIDENCE",
+      "COORDINATES_UNKNOWN"
+    ],
+    "warnings": [
+      "Uncalibrated confidence (0.72) below threshold (0.75)."
+    ],
+    "fatal_errors": [],
+    "export_eligible": false
+  },
+  "human_in_the_loop": {
+    "review_required": true,
+    "review_status": "UNREVIEWED",
+    "triggers": [
+      "Uncalibrated confidence (0.72) below threshold (0.75)."
+    ]
+  },
+  "provenance": {
+    "sha256": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+    "event_id": "unknown",
+    "media_type": "image",
+    "mime_type": "image/jpeg",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "execution_mode": "live",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 3419,
+      "candidates_tokens": 707,
+      "thoughts_tokens": 1226,
+      "cached_tokens": 0,
+      "total_tokens": 5352,
+      "estimated_cost_usd": 0.009813,
+      "duration_s": 24.287
+    }
+  }
+}

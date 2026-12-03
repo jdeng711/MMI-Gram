@@ -1,0 +1,30 @@
+{
+  "manifest_type": "AUTHORIZED_BLIND_SOCIAL_DEMO_TWO_PHOTOS",
+  "note": "Blind evaluation of two user-selected social media photographs with identical neutral prompt/metadata and zero expected-class hints.",
+  "examples": [
+    {
+      "case_id": "PHOTO-01",
+      "category": "blind_social_media_evaluation",
+      "image_path": "data/social_demo/photo_01.jpeg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": null,
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    },
+    {
+      "case_id": "PHOTO-02",
+      "category": "blind_social_media_evaluation",
+      "image_path": "data/social_demo/photo_02.jpeg",
+      "source_url": null,
+      "caption": null,
+      "reported_timestamp": null,
+      "event_id": null,
+      "latitude": null,
+      "longitude": null,
+      "source_attribution": null
+    }
+  ]
+}

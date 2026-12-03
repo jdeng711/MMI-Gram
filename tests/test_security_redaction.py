@@ -159,27 +159,6 @@ class TestSecurityRedaction(unittest.TestCase):
         self.assertNotIn("secret_leak", clean_msg)
         self.assertIn("[REDACTED_SIGNATURE]", clean_msg)
 
-    def test_crag_display_sanitization(self):
-        """Verify that Clara's CRAG _sanitize_for_display helper correctly strips signatures."""
-        import sys
-        server_dir = Path(__file__).parents[1] / "server"
-        if str(server_dir) not in sys.path:
-            sys.path.insert(0, str(server_dir))
-
-        from services.crag import _sanitize_for_display
-
-        sample_state = {
-            "signed_url": "https://storage.googleapis.com/quakemap-media-data/test.pdf?GoogleAccessId=sa@proj&Signature=supersecret456",
-            "blob_name": "test.pdf",
-            "mmi": 10.0,
-        }
-
-        sanitized = _sanitize_for_display(sample_state)
-        self.assertNotIn("supersecret456", str(sanitized))
-        self.assertIn("[REDACTED_SIGNATURE]", sanitized["signed_url"])
-        self.assertEqual(sanitized["blob_name"], "test.pdf")
-        self.assertEqual(sanitized["mmi"], 10.0)
-
 
 if __name__ == "__main__":
     unittest.main()

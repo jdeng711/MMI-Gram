@@ -1,476 +1,477 @@
 """
-Unified Command-Line Interface (CLI) for MMI-Gram.
+Unified Local CLI for MMI-Gram.
 
-Commands:
-  demo       Run the self-contained offline StEER demonstration pipeline (zero credentials).
-  analyze    Analyze a single StEER reconnaissance PDF document.
-  batch      Process a directory of StEER reconnaissance PDFs for an event.
-  check-env  Preflight verification of local dependencies and cloud credentials.
-  test       Execute the complete offline test suite.
-
-Examples:
-  python -m mmigram.cli demo
-  python -m mmigram.cli analyze --pdf data/events/us7000pn9s/inbound/test_page1.pdf
-  python -m mmigram.cli batch --event-id us7000pn9s --inbound-dir data/events/us7000pn9s/inbound --pace 2.0
-  python -m mmigram.cli check-env
-  python -m mmigram.cli test
+Supports the canonical 3-stage scientific workflow (Prepare -> Analyze -> Finalize)
+across PDFs, photographs, and videos:
+  - mmigram analyze          Analyze a single PDF, photograph, or video
+  - mmigram batch            Run checkpointed multi-file inference (dry-run by default)
+  - mmigram review           Inspect, approve, reject, or override queued observations
+  - mmigram export-shakemap  Export qualified observations (applying review overrides) to ShakeMap GeoJSON
+  - mmigram check-config     Verify packaged MMI reference definitions and provider configuration
+  - mmigram test             Run the offline pytest suite
 """
 
 from __future__ import annotations
-import os
-import sys
-import time
-import json
+
 import argparse
+import json
+import subprocess
+import sys
 from pathlib import Path
-from typing import Optional, List
+from typing import Any, Dict, List, Optional
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
-
-from mmigram.workflow.general_steer_pipeline import GeneralSteerPipeline
-from mmigram.workflow.steer_offline_pipeline import SteerOfflinePipeline
-from mmigram.review.queue import HumanReviewQueue, DEFAULT_PERSISTENCE_PATH
-from mmigram.telemetry.tracer import StructuredAgentLogger
-from mmigram.adapters.crag_adapter import check_live_prerequisites
-from mmigram.comparison.comparator import BenchmarkComparator
-
-# Standard verified Vertex AI / Gemini models
-VERIFIED_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-2.5-flash",
-    "gemini-2.0-flash",
-    "gemini-1.5-flash",
-    "gemini-1.5-pro",
-]
-DEFAULT_MODEL = "gemini-3.8-flash"
-DEFAULT_THINKING_LEVEL = "HIGH"
-# Supported thinking levels for Gemini 3.8 Flash (Google does not support MINIMAL for this model)
-SUPPORTED_THINKING_LEVELS = ["HIGH", "MEDIUM", "LOW"]
-DEFAULT_REFERENCE_MODE = "full_scale"
-SUPPORTED_REFERENCE_MODES = ["full_scale", "vector_search"]
+from mmigram.core.models import EventConfig
+from mmigram.inference.gemini_provider import (
+    DEFAULT_MODEL,
+    DEFAULT_PROVIDER,
+    DEFAULT_THINKING_LEVEL,
+    get_session_telemetry,
+    reset_session_telemetry,
+    validate_provider_configuration,
+)
+from mmigram.review.queue import DEFAULT_PERSISTENCE_PATH, HumanReviewQueue
+from mmigram.seismology.mmi_reference import LocalMMIReference, validate_scale_completeness
+from mmigram.seismology.shakemap_exporter import ShakeMapExporter
+from mmigram.workflow.batch_runner import (
+    BatchRunner,
+    BatchRunnerConfig,
+    _assert_not_protected_archive,
+)
+from mmigram.workflow.pipeline import MMIGramPipeline
 
 
-def validate_model_identifier(model_name: Optional[str]) -> str:
-    """Validate model identifier and display a cautionary note if unverified."""
-    if not model_name:
-        return DEFAULT_MODEL
-    clean_name = model_name.strip()
-    if clean_name not in VERIFIED_MODELS:
-        print(f"⚠️  Note on Model Identifier: '{clean_name}' is not in the verified Vertex AI model registry.")
-        print(f"   Known verified models: {', '.join(VERIFIED_MODELS)}.")
-        print(f"   If live execution fails, override with: --model {DEFAULT_MODEL}\n")
-    return clean_name
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Subcommand: demo
-# ──────────────────────────────────────────────────────────────────────────────
-def cmd_demo(args: argparse.Namespace) -> int:
-    """Run the offline demonstration pipeline."""
-    print("=" * 80)
-    print("🌍 MMI-GRAM: OFFLINE STEER LANGGRAPH DEMONSTRATION")
-    print("⚙️ Mode: Self-contained offline replay (Zero cloud credentials required)")
-    print("=" * 80)
-
-    logger = StructuredAgentLogger(name="mmigram.demo", console_output=True)
-    pipeline = SteerOfflinePipeline(logger=logger)
-    result = pipeline.execute()
-    summary = result.get("structured_summary", {})
-    seis = summary.get("seismic_intensity", {})
-    geo = summary.get("geographic_resolution", {})
-    qc = summary.get("quality_control_audit", {})
-    hitl = summary.get("human_in_the_loop", {})
-
-    print("\n" + "=" * 80)
-    print("📋 DEMONSTRATION WORKFLOW COMPLETED")
-    print("=" * 80)
-    print(f"Observation ID:     {summary.get('observation_id')}")
-    print(f"MMI Estimation:     {seis.get('mmi_estimation')} (Confidence: {seis.get('confidence'):.2f})")
-    print(f"Calibration Status: {'Calibrated' if seis.get('is_calibrated') else 'Uncalibrated (AI Estimate)'}")
-    print(f"Coordinates:        Lat {geo.get('latitude'):.4f}, Lon {geo.get('longitude'):.4f}")
-    print(f"Coordinate Origin:  Source: {geo.get('coordinate_source')} (Authoritative: {geo.get('is_authoritative')})")
-    print(f"QC Status:          {qc.get('final_status')} | Flags: {qc.get('active_flags')}")
-    print(f"Review Gate:        Status: {hitl.get('review_status')} | Triggers: {hitl.get('review_triggers')}")
-    print("=" * 80)
-    return 0
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Subcommand: analyze
-# ──────────────────────────────────────────────────────────────────────────────
-def cmd_analyze(args: argparse.Namespace) -> int:
-    """Analyze a single StEER PDF."""
-    mode = "live" if args.live else "offline"
-    model = validate_model_identifier(args.model)
-    thinking_level = getattr(args, "thinking_level", DEFAULT_THINKING_LEVEL)
-    reference_mode = getattr(args, "reference_mode", DEFAULT_REFERENCE_MODE)
-
-    if args.live and not args.confirm_live_api:
-        print("\n❌ Live Execution Blocked: Running with '--live' requires explicit user authorization via '--confirm-live-api'.")
-        print("This prevents accidental paid cloud invocations (Google Cloud Storage / Vertex AI / Pinecone).")
-        return 1
-
-    print("=" * 80)
-    print("🌍 MMI-GRAM: STEER RECONNAISSANCE ANALYSIS")
-    print(f"📄 Input File:  {args.pdf}")
-    thinking_mode_str = f" [Thinking: {thinking_level}]" if ("3.8" in model or "gemini-3" in model) else ""
-    print(f"⚙️ Mode:        {mode.upper()} {'(Offline Fixtures Only)' if mode == 'offline' else f'(Live Vertex AI: {model}{thinking_mode_str})'}")
-    ref_desc = "All 10 MMI definitions without vector exclusions" if reference_mode == "full_scale" else "Top-k semantic similarity search"
-    print(f"📚 Ref Mode:    {reference_mode.upper()} ({ref_desc})")
-    print("=" * 80)
-
-    # Explicit CLI arguments strictly override .env configuration
-    os.environ["GEMINI_MODEL"] = model
-    os.environ["GEMINI_THINKING_LEVEL"] = thinking_level
-    os.environ["MMI_REFERENCE_MODE"] = reference_mode
-
-    logger = StructuredAgentLogger(name="mmigram.cli", console_output=not args.quiet)
-    review_queue = HumanReviewQueue(persistence_file=args.review_db)
-
-    pipeline = GeneralSteerPipeline(
-        mode=mode,
-        logger=logger,
-        review_queue=review_queue,
-        allow_live_api=(args.live and args.confirm_live_api),
-        model_name=model,
-        thinking_level=thinking_level,
-        reference_mode=reference_mode,
+def _build_event_config(args: argparse.Namespace) -> EventConfig:
+    if getattr(args, "myanmar_event", False):
+        rupture = Path(args.rupture) if getattr(args, "rupture", None) else None
+        return EventConfig.myanmar_2025(rupture_path=rupture)
+    return EventConfig(
+        event_id=getattr(args, "event_id", None) or "unknown",
+        origin_time_utc=getattr(args, "origin_time", None),
+        rupture_path=Path(args.rupture) if getattr(args, "rupture", None) else None,
     )
 
-    t0 = time.time()
+
+def _load_budget_ledger(ledger_path: Path) -> Dict[str, Any]:
+    if not ledger_path.exists():
+        return {
+            "total_calls": 0,
+            "failed_calls": 0,
+            "total_prompt_tokens": 0,
+            "total_candidates_tokens": 0,
+            "total_thoughts_tokens": 0,
+            "total_cached_tokens": 0,
+            "total_tokens": 0,
+            "cumulative_cost_usd": 0.0,
+            "entries": [],
+        }
+    return json.loads(ledger_path.read_text(encoding="utf-8"))
+
+
+def _save_budget_ledger(ledger_path: Path, ledger: Dict[str, Any]) -> None:
+    import os
+    import tempfile
+
+    _assert_not_protected_archive(ledger_path, "budget_ledger")
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=str(ledger_path.parent), prefix=f".{ledger_path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
     try:
-        result = pipeline.process_pdf(args.pdf)
-    except PermissionError as pe:
-        print(f"\n❌ Execution Blocked: {pe}")
-        return 1
-    except Exception as e:
-        print(f"\n❌ Pipeline Error: {e}")
-        import traceback
-        traceback.print_exc()
-        return 1
-    duration_ms = (time.time() - t0) * 1000.0
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(ledger, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, ledger_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
 
-    print("\n" + "=" * 80)
-    print("📊 STRUCTURED ANALYSIS SUMMARY:")
-    print("=" * 80)
 
-    status = result.get("pipeline_status", "COMPLETED")
-    if status == "FIXTURE_NOT_FOUND":
-        print("⚠️ Status: FIXTURE_NOT_FOUND")
-        print(f"File:    {result.get('file_name')}")
-        print(f"Message: {result.get('message')}")
-    elif status == "INVALID_PDF":
-        print("❌ Status: INVALID_PDF")
-        print(f"File:    {result.get('file_name')}")
-        print(f"Error:   {result.get('error_message')}")
-    else:
-        prov = result.get("provenance", {})
-        prov_label = "SYNTHETIC TEST FIXTURE" if prov.get("is_synthetic") else "AUTHENTIC STEER REPORT"
-        print(f"Artifact Provenance:   {prov_label} (Baseline: {prov.get('baseline_type')})")
-        sha_str = prov.get('source_sha256', 'N/A')
-        short_sha = sha_str[:12] + "..." if len(sha_str) > 12 else sha_str
-        thinking_str = f" [Thinking: {prov.get('thinking_level')}]" if prov.get('thinking_level') else ""
-        print(f"Execution Provenance:  Mode: {prov.get('execution_mode', mode).upper()} | Model: {prov.get('model_identifier', 'N/A')}{thinking_str} | SHA256: {short_sha}")
-        if prov.get("token_usage"):
-            tu = prov["token_usage"]
-            if tu.get("calls", 0) > 0 or tu.get("total_tokens", 0) > 0:
-                print(f"Token Consumption:     Prompt: {tu.get('prompt_tokens', 0)} | Candidates: {tu.get('candidates_tokens', 0)} | Thinking: {tu.get('thoughts_tokens', 0)} | Total: {tu.get('total_tokens', 0)}")
-        if prov.get("retrieval"):
-            ret = prov["retrieval"]
-            auth_str = "Yes (Official MMI Scale)" if ret.get("has_authoritative_reference") else "No"
-            ref_mode_str = f" | Mode: {ret.get('reference_mode')}" if ret.get('reference_mode') else ""
-            count_str = f" ({ret.get('document_count')} defs)" if ret.get('document_count') else ""
-            print(f"Reference Retrieval:   Status: {ret.get('status')} | Source: {ret.get('source')}{ref_mode_str}{count_str} | Authoritative: {auth_str}")
-        print(f"Document Text Status:  {result.get('document_extraction', {}).get('extraction_status')}")
+def cmd_analyze(args: argparse.Namespace) -> int:
+    if args.live and not args.confirm_live_api:
+        print(
+            "ERROR: Live Gemini inference requires both --live and --confirm-live-api "
+            "to prevent accidental paid API calls.",
+            file=sys.stderr,
+        )
+        return 2
 
-        seis = result.get("seismic_intensity", {})
-        mmi_display = seis.get('mmi_estimation') if seis.get('mmi_estimation') is not None else "UNESTIMATED (Requires Human Expert)"
-        conf_display = f"{seis.get('confidence'):.2f}" if seis.get('confidence') is not None else "N/A"
-        print(f"MMI Estimation:        {mmi_display} (Confidence: {conf_display})")
-        print(f"Calibration Status:    {'Calibrated' if seis.get('is_calibrated') else 'Uncalibrated (AI Estimate)'}")
+    if args.output:
+        _assert_not_protected_archive(Path(args.output), "output")
 
-        geo = result.get("geographic_resolution", {})
-        coords = geo.get("coordinates")
-        doc_c = geo.get("document_coordinates")
-        model_c = geo.get("model_coordinates")
+    is_live = bool(args.live and args.confirm_live_api)
+    budget_limit = float(getattr(args, "budget_limit", 0.50))
+    request_reservation = float(getattr(args, "request_reservation", 0.05))
+    ledger_path = Path(args.budget_ledger) if getattr(args, "budget_ledger", None) else None
 
-        if coords and coords.get("latitude") is not None:
-            print(f"Candidate Coords:      Lat {coords.get('latitude'):.4f}, Lon {coords.get('longitude'):.4f} (Source: {coords.get('source')})")
+    ledger: Optional[Dict[str, Any]] = None
+    if is_live:
+        if ledger_path is not None:
+            _assert_not_protected_archive(ledger_path, "budget_ledger")
+            ledger = _load_budget_ledger(ledger_path)
+            spent = float(ledger.get("cumulative_cost_usd", 0.0))
         else:
-            print("Candidate Coords:      UNKNOWN (Coordinates could not be established)")
+            spent = 0.0
+        remaining = budget_limit - spent
+        if remaining < request_reservation:
+            print(
+                f"ERROR: Budget ceiling reached before request. Cumulative spend ${spent:.6f} USD "
+                f"vs limit ${budget_limit:.2f} USD (required reservation ${request_reservation:.2f} USD).",
+                file=sys.stderr,
+            )
+            return 3
 
-        if doc_c and doc_c.get("latitude") is not None:
-            if not doc_c.get("is_valid", True) and doc_c.get("validation_error"):
-                doc_str = f"Lat {doc_c.get('latitude'):.4f}, Lon {doc_c.get('longitude'):.4f} [INVALID: {doc_c.get('validation_error')}]"
-            else:
-                doc_str = f"Lat {doc_c.get('latitude'):.4f}, Lon {doc_c.get('longitude'):.4f}"
-        else:
-            doc_str = "None (No coordinates detected in document text)"
+    event = _build_event_config(args)
+    review_queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
 
-        if model_c and model_c.get("latitude") is not None:
-            if not model_c.get("is_valid", True) and model_c.get("validation_error"):
-                model_str = f"Lat {model_c.get('latitude'):.4f}, Lon {model_c.get('longitude'):.4f} [INVALID: {model_c.get('validation_error')}]"
-            else:
-                model_str = f"Lat {model_c.get('latitude'):.4f}, Lon {model_c.get('longitude'):.4f}"
-        else:
-            model_str = "Unknown (Model provided no coordinates)"
+    pipeline = MMIGramPipeline(
+        event=event,
+        allow_live_api=is_live,
+        model_name=args.model,
+        thinking_level=args.thinking_level,
+        provider=args.provider,
+        review_queue=review_queue,
+    )
 
-        print(f"Document Coords:       {doc_str}")
-        print(f"Model Coords:          {model_str}")
-        print(f"Location Status:       {geo.get('comparison_status', 'LOCATION_UNKNOWN')}")
+    if is_live:
+        reset_session_telemetry()
 
-        if geo.get("coordinates_disagree"):
-            print(f"⚠️ Coordinate Conflict: {geo.get('discrepancy_details')}")
-
-        qc = result.get("quality_control", {})
-        print(f"Quality Control:       Status: {qc.get('status')} | Score: {qc.get('score')} | Flags: {qc.get('flags')}")
-
-        hitl = result.get("human_in_the_loop", {})
-        print(f"Human Review Queue:    Required: {hitl.get('review_required')} | Status: {hitl.get('review_status')}")
-        if hitl.get("triggers"):
-            print(f"Review Triggers:       {hitl.get('triggers')}")
-        print(f"Queue Storage:         {args.review_db} (Pending in queue: {len(review_queue.get_pending())})")
-
-    print(f"⏱️ Execution Time:      {duration_ms:.1f} ms")
-    print("=" * 80)
+    try:
+        record = pipeline.process(
+            args.input_file,
+            caption=args.caption,
+            source_url=args.source_url,
+            source_attribution=args.source_attribution,
+            reported_timestamp=args.timestamp,
+            user_latitude=args.lat,
+            user_longitude=args.lon,
+        )
+        payload = record.to_dict()
+    finally:
+        if is_live and ledger_path is not None and ledger is not None:
+            tel = get_session_telemetry()
+            calls = int(tel.get("calls", 0))
+            failed_calls = int(tel.get("failed_calls", 0))
+            actual_cost = float(tel.get("estimated_cost_usd", 0.0))
+            # Conservative floor if an attempt failed without usage metadata
+            charged_cost = round(max(actual_cost, 0.01 * failed_calls), 6) if failed_calls else round(actual_cost, 6)
+            ledger["total_calls"] = int(ledger.get("total_calls", 0)) + calls
+            ledger["failed_calls"] = int(ledger.get("failed_calls", 0)) + failed_calls
+            ledger["total_prompt_tokens"] = int(ledger.get("total_prompt_tokens", 0)) + int(tel.get("prompt_tokens", 0))
+            ledger["total_candidates_tokens"] = int(ledger.get("total_candidates_tokens", 0)) + int(tel.get("candidates_tokens", 0))
+            ledger["total_thoughts_tokens"] = int(ledger.get("total_thoughts_tokens", 0)) + int(tel.get("thoughts_tokens", 0))
+            ledger["total_cached_tokens"] = int(ledger.get("total_cached_tokens", 0)) + int(tel.get("cached_tokens", 0))
+            ledger["total_tokens"] = int(ledger.get("total_tokens", 0)) + int(tel.get("total_tokens", 0))
+            ledger["cumulative_cost_usd"] = round(float(ledger.get("cumulative_cost_usd", 0.0)) + charged_cost, 6)
+            ledger["budget_limit_usd"] = budget_limit
+            ledger.setdefault("entries", []).append(
+                {
+                    "input_file": str(Path(args.input_file).name),
+                    "event_id": event.event_id,
+                    "calls": calls,
+                    "failed_calls": failed_calls,
+                    "charged_cost_usd": charged_cost,
+                    "invocations": tel.get("invocations", []),
+                }
+            )
+            _save_budget_ledger(ledger_path, ledger)
 
     if args.output:
         out_path = Path(args.output)
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(result, f, indent=2)
-        print(f"💾 Results saved to: {out_path}")
+        out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        print(f"Saved observation record to: {out_path}")
 
+    seis = payload["seismic_intensity"]
+    geo = payload["geographic_resolution"]
+    print(f"Observation ID:   {payload['observation_id']}")
+    print(f"File:             {payload['file_name']} ({payload['media_type']})")
+    print(f"Status:           {payload['status']}")
+    print(f"MMI Estimation:   {seis['mmi_estimation']} (abstained={seis['abstained']})")
+    print(f"Raw Confidence:   {seis['confidence']} (uncalibrated model judgment; calibrated={seis['is_calibrated']})")
+    print(f"Coordinates:      {geo['coordinates']}")
+    print(f"Flags:            {payload['flags']}")
+    print(
+        f"Export Candidate: {payload['export_eligible']} "
+        "(pre-review technical completeness; scientific ShakeMap export requires expert approval)"
+    )
     return 0
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Subcommand: batch
-# ──────────────────────────────────────────────────────────────────────────────
 def cmd_batch(args: argparse.Namespace) -> int:
-    """Process a batch of StEER PDFs from an inbound directory."""
-    inbound_dir = Path(args.inbound_dir)
-    if not inbound_dir.exists() or not inbound_dir.is_dir():
-        print(f"❌ Error: Inbound directory not found: {inbound_dir}")
+    dry_run = not args.live
+    if args.live and not args.confirm_live_api:
+        print(
+            "ERROR: Live batch inference requires both --live and --confirm-live-api.",
+            file=sys.stderr,
+        )
+        return 2
+
+    input_paths: List[Path] = []
+    for raw in args.inputs:
+        p = Path(raw)
+        if p.is_dir():
+            for ext in ("*.pdf", "*.jpg", "*.jpeg", "*.png", "*.webp"):
+                input_paths.extend(sorted(p.glob(ext)))
+        elif p.exists():
+            input_paths.append(p)
+        else:
+            print(f"WARNING: Input path not found, skipping: {p}", file=sys.stderr)
+
+    if not input_paths:
+        print("ERROR: No supported input files found.", file=sys.stderr)
         return 1
 
-    pdf_files = sorted(list(inbound_dir.glob("*.pdf")))
-    if not pdf_files:
-        print(f"⚠️ Warning: No PDF files found in inbound directory: {inbound_dir}")
+    event = _build_event_config(args)
+    cfg = BatchRunnerConfig(
+        run_mode=args.run_mode,
+        event_id=event.event_id,
+        provider=args.provider,
+        model_id=args.model,
+        thinking_level=args.thinking_level,
+        budget_limit_usd=args.budget_limit,
+        checkpoint_path=Path(args.checkpoint) if args.checkpoint else None,
+        output_dir=Path(args.output_dir),
+    )
+    runner = BatchRunner(config=cfg, dry_run=dry_run)
+
+    def _factory() -> MMIGramPipeline:
+        return MMIGramPipeline(
+            event=event,
+            allow_live_api=True,
+            model_name=args.model,
+            thinking_level=args.thinking_level,
+            provider=args.provider,
+        )
+
+    runner.process_batch(input_paths, pipeline_factory=_factory)
+    return 0
+
+
+def cmd_review(args: argparse.Namespace) -> int:
+    queue = HumanReviewQueue(args.queue_file)
+
+    if args.review_action == "list":
+        items = list(queue.items.values())
+        if not items:
+            print(f"Review queue is empty ({args.queue_file}).")
+            return 0
+        for item in items:
+            print(
+                f"- {item.item_id} | status={item.status} | reviewer={item.reviewer_id} "
+                f"| overridden_mmi={item.overridden_mmi} | triggers={len(item.triggers)}"
+            )
         return 0
 
-    mode = "live" if args.live else "offline"
-    model = validate_model_identifier(args.model)
-    thinking_level = getattr(args, "thinking_level", DEFAULT_THINKING_LEVEL)
-    reference_mode = getattr(args, "reference_mode", DEFAULT_REFERENCE_MODE)
-    pace = max(0.0, float(args.pace))
+    if args.review_action == "approve":
+        item = queue.approve(args.item_id, args.reviewer, notes=args.notes or "")
+        print(f"Approved {item.item_id} by {item.reviewer_id}.")
+        return 0
 
-    if args.live and not args.confirm_live_api:
-        print("\n❌ Live Batch Execution Blocked: Running with '--live' requires explicit user authorization via '--confirm-live-api'.")
+    if args.review_action == "reject":
+        item = queue.reject(args.item_id, args.reviewer, reason=args.reason)
+        print(f"Rejected {item.item_id} by {item.reviewer_id}.")
+        return 0
+
+    if args.review_action == "override-mmi":
+        new_val: Optional[float] = None if args.abstain else args.mmi
+        item = queue.override_mmi(args.item_id, args.reviewer, new_val, notes=args.notes)
+        print(f"Overrode MMI for {item.item_id} -> {item.overridden_mmi} (by {item.reviewer_id}).")
+        return 0
+
+    if args.review_action == "override-coords":
+        item = queue.override_coordinates(
+            args.item_id, args.reviewer, args.lat, args.lon, notes=args.notes
+        )
+        print(
+            f"Overrode coordinates for {item.item_id} -> "
+            f"({args.lat}, {args.lon}) (by {item.reviewer_id})."
+        )
+        return 0
+
+    return 1
+
+
+def cmd_export_shakemap(args: argparse.Namespace) -> int:
+    in_path = Path(args.input)
+    if not in_path.exists():
+        print(f"ERROR: Observations JSON not found: {in_path}", file=sys.stderr)
         return 1
 
-    print("=" * 80)
-    print("🌍 MMI-GRAM: BATCH RECONNAISSANCE PROCESSING")
-    print(f"📍 Event ID:       {args.event_id}")
-    print(f"📁 Inbound Dir:    {inbound_dir} ({len(pdf_files)} documents found)")
-    thinking_mode_str = f" [Thinking: {thinking_level}]" if ("3.8" in model or "gemini-3" in model) else ""
-    print(f"⚙️ Mode:           {mode.upper()} {'(Strict Offline Fixtures)' if mode == 'offline' else f'(Live Model: {model}{thinking_mode_str})'}")
-    ref_desc = "All 10 MMI definitions without vector exclusions" if reference_mode == "full_scale" else "Top-k semantic similarity search"
-    print(f"📚 Ref Mode:       {reference_mode.upper()} ({ref_desc})")
-    if pace > 0:
-        print(f"⏱️ Request Pacing: {pace:.1f}s between documents")
-    print("=" * 80)
-
-    # Explicit CLI arguments strictly override .env configuration
-    os.environ["GEMINI_MODEL"] = model
-    os.environ["GEMINI_THINKING_LEVEL"] = thinking_level
-    os.environ["MMI_REFERENCE_MODE"] = reference_mode
-
-    comparator = BenchmarkComparator(event_id=args.event_id)
-    review_queue = HumanReviewQueue(persistence_file=args.review_db)
-    logger = StructuredAgentLogger(name="mmigram.batch", console_output=False)
-
-    pipeline = GeneralSteerPipeline(
-        mode=mode,
-        logger=logger,
-        review_queue=review_queue,
-        allow_live_api=(args.live and args.confirm_live_api),
-        model_name=model,
-        thinking_level=thinking_level,
-        reference_mode=reference_mode,
-    )
-
-    out_dir = Path(args.output_dir) if args.output_dir else inbound_dir.parent / "results"
-    out_dir.mkdir(parents=True, exist_ok=True)
-
-    for i, pdf_path in enumerate(pdf_files, 1):
-        print(f"[{i}/{len(pdf_files)}] Processing: {pdf_path.name} ... ", end="", flush=True)
-        t0 = time.time()
-        try:
-            result = pipeline.process_pdf(pdf_path)
-            duration_ms = (time.time() - t0) * 1000.0
-            comparator.add_mmigram_result(result, duration_ms=duration_ms, model_name=model)
-
-            status = result.get("pipeline_status", "COMPLETED")
-            seis = result.get("seismic_intensity", {})
-            mmi = seis.get("mmi_estimation")
-            mmi_str = f"MMI {mmi}" if mmi is not None else "UNESTIMATED"
-            print(f"Done ({duration_ms:.0f}ms) | {mmi_str} | Status: {status}")
-        except Exception as e:
-            duration_ms = (time.time() - t0) * 1000.0
-            print(f"FAILED: {e}")
-
-        if i < len(pdf_files) and pace > 0:
-            time.sleep(pace)
-
-    # Export batch results
-    json_path = out_dir / f"{args.event_id}_mmigram_results.json"
-    csv_path = out_dir / f"{args.event_id}_mmigram_summary.csv"
-    comparator.export_json(json_path)
-    comparator.export_csv(csv_path)
-
-    print("\n" + "=" * 80)
-    print("📊 BATCH PROCESSING COMPLETE")
-    print(f"Processed:         {len(pdf_files)} documents")
-    print(f"Results Exported:  {json_path}")
-    print(f"Summary Table:     {csv_path}")
-    print(f"Pending Reviews:   {len(review_queue.get_pending())} items in queue ({args.review_db})")
-    print("=" * 80)
-    return 0
-
-
-# ──────────────────────────────────────────────────────────────────────────────
-# Subcommand: check-env
-# ──────────────────────────────────────────────────────────────────────────────
-def cmd_check_env(args: argparse.Namespace) -> int:
-    """Preflight check on environment configuration and credentials."""
-    print("=" * 80)
-    print("🔍 MMI-GRAM: ENVIRONMENT PREFLIGHT VERIFICATION")
-    print("=" * 80)
-
-    # Offline capability check
-    try:
-        import pypdf
-        print(f"✅ pypdf installed (Version: {pypdf.__version__}) — Offline PDF parsing is operational.")
-    except ImportError:
-        print("❌ pypdf NOT installed — Run: pip install pypdf")
-
-    # google-genai SDK check
-    try:
-        import google.genai
-        print(f"✅ google-genai installed (Version: {google.genai.__version__}) — Gemini 3.8 Flash HIGH thinking is operational.")
-    except ImportError:
-        print("❌ google-genai NOT installed — Run: pip install google-genai")
-
-    # Cloud live prerequisites
-    ready, missing = check_live_prerequisites()
-    print("\n☁️ Live Cloud Integration Status:")
-    if ready:
-        print("✅ All live cloud prerequisites are configured.")
+    raw = json.loads(in_path.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        observations = raw
+    elif isinstance(raw, dict) and isinstance(raw.get("documents"), dict):
+        observations = list(raw["documents"].values())
+    elif isinstance(raw, dict) and isinstance(raw.get("completed_pages"), dict):
+        observations = list(raw["completed_pages"].values())
+    elif isinstance(raw, dict):
+        observations = [raw]
     else:
-        print("⚠️  Live cloud prerequisites are NOT complete (Offline mode is fully operational):")
-        for m in missing:
-            print(f"   - {m}")
+        print("ERROR: Unsupported observations JSON structure.", file=sys.stderr)
+        return 1
 
-    print("\n🤖 Supported Verified Gemini Models:")
-    for m in VERIFIED_MODELS:
-        marker = " (Primary Default: Thinking Level HIGH)" if m == DEFAULT_MODEL else ""
-        print(f"   • {m}{marker}")
+    queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
+    rrup_calc = None
+    if getattr(args, "rupture", None):
+        from mmigram.seismology.rrup_calculator import RrupCalculator
 
-    print("\n💾 Review Queue Persistent Location:")
-    print(f"   • {DEFAULT_PERSISTENCE_PATH}")
-    print("=" * 80)
+        rup_data = json.loads(Path(args.rupture).read_text(encoding="utf-8"))
+        rrup_calc = RrupCalculator(rupture_geojson=rup_data)
+
+    exporter = ShakeMapExporter(
+        event_id=args.event_id,
+        default_stddev=args.stddev,
+        output_dir=args.output_dir,
+    )
+    stats = exporter.export_observations(
+        observations=observations,
+        output_dir=args.output_dir,
+        filename=args.filename,
+        require_expert_approval=args.require_expert_approval,
+        review_queue=queue,
+        rrup_calculator=rrup_calc,
+        allow_non_live_exploratory=bool(getattr(args, "allow_non_live_exploratory", False)),
+    )
+    print(json.dumps(stats, indent=2))
     return 0
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Subcommand: test
-# ──────────────────────────────────────────────────────────────────────────────
-def cmd_test(args: argparse.Namespace) -> int:
-    """Run the offline test suite."""
-    import unittest
-    repo_root = Path(__file__).resolve().parents[2]
-    tests_dir = repo_root / "tests"
+def cmd_check_config(args: argparse.Namespace) -> int:
+    ref = LocalMMIReference()
+    docs = ref.retrieve_full_scale("usgs_10level_v1")
+    ok_scale, msg_scale, _ = validate_scale_completeness(docs, expected_levels_count=10)
+    print(f"MMI Reference (usgs_10level_v1): {'OK' if ok_scale else 'ERROR'} - {msg_scale}")
 
-    print("=" * 80)
-    print("🧪 MMI-GRAM: RUNNING OFFLINE TEST SUITE")
-    print(f"📂 Directory: {tests_dir}")
-    print("=" * 80)
-
-    loader = unittest.TestLoader()
-    suite = loader.discover(str(tests_dir), pattern="test_*.py")
-    runner = unittest.TextTestRunner(verbosity=2)
-    result = runner.run(suite)
-
-    return 0 if result.wasSuccessful() else 1
+    ok_prov, missing = validate_provider_configuration(args.provider)
+    print(f"Gemini Provider ({args.provider}): {'READY' if ok_prov else 'NOT CONFIGURED'}")
+    for m in missing:
+        print(f"  - {m}")
+    print(f"Default Model: {DEFAULT_MODEL} (thinking={DEFAULT_THINKING_LEVEL})")
+    return 0 if ok_scale else 1
 
 
-# ──────────────────────────────────────────────────────────────────────────────
-# Main Argument Parser
-# ──────────────────────────────────────────────────────────────────────────────
+def cmd_test(_args: argparse.Namespace) -> int:
+    res = subprocess.run([sys.executable, "-m", "pytest"], check=False)
+    return int(res.returncode)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mmigram",
-        description="MMI-Gram: Agentic AI System for Earthquake Intensity Estimation",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="MMI-Gram canonical CLI for macroseismic intensity estimation and ShakeMap export.",
     )
-    subparsers = parser.add_subparsers(dest="command", required=True)
-
-    # demo
-    p_demo = subparsers.add_parser("demo", help="Run the self-contained offline demonstration")
-    p_demo.set_defaults(func=cmd_demo)
+    sub = parser.add_subparsers(dest="command", required=True)
 
     # analyze
-    p_analyze = subparsers.add_parser("analyze", help="Analyze a single StEER reconnaissance PDF")
-    p_analyze.add_argument("--pdf", "-p", required=True, type=str, help="Path to the PDF file")
-    p_mode = p_analyze.add_mutually_exclusive_group()
-    p_mode.add_argument("--offline", action="store_true", default=True, help="Run in strict offline mode (default)")
-    p_mode.add_argument("--live", action="store_true", default=False, help="Run in live cloud mode")
-    p_analyze.add_argument("--confirm-live-api", action="store_true", default=False, help="Explicit confirmation for paid live cloud calls")
-    p_analyze.add_argument("--model", type=str, default=DEFAULT_MODEL, help=f"Gemini model ID (default: {DEFAULT_MODEL})")
-    p_analyze.add_argument("--thinking-level", type=str, default=DEFAULT_THINKING_LEVEL, choices=SUPPORTED_THINKING_LEVELS, help=f"Thinking level for Gemini 3.8 Flash (choices: {', '.join(SUPPORTED_THINKING_LEVELS)}; default: {DEFAULT_THINKING_LEVEL})")
-    p_analyze.add_argument("--reference-mode", type=str, default=DEFAULT_REFERENCE_MODE, choices=SUPPORTED_REFERENCE_MODES, help=f"MMI reference retrieval mode (choices: {', '.join(SUPPORTED_REFERENCE_MODES)}; default: {DEFAULT_REFERENCE_MODE})")
-    p_analyze.add_argument("--review-db", type=str, default=str(DEFAULT_PERSISTENCE_PATH), help="Path to review queue storage")
-    p_analyze.add_argument("--output", "-o", type=str, default=None, help="Path to export JSON output")
-    p_analyze.add_argument("--quiet", "-q", action="store_true", help="Quiet mode")
-    p_analyze.set_defaults(func=cmd_analyze)
+    p_an = sub.add_parser("analyze", help="Analyze a single PDF, photograph, or video.")
+    p_an.add_argument("input_file", help="Path to local PDF, image, or video file.")
+    p_an.add_argument("--live", action="store_true", help="Enable live Gemini API inference.")
+    p_an.add_argument("--confirm-live-api", action="store_true", help="Explicit confirmation required with --live.")
+    p_an.add_argument("--provider", default=DEFAULT_PROVIDER, choices=["ai_studio", "vertex_ai"])
+    p_an.add_argument("--model", default=DEFAULT_MODEL)
+    p_an.add_argument("--thinking-level", default=DEFAULT_THINKING_LEVEL, choices=["HIGH", "MEDIUM", "LOW"])
+    p_an.add_argument("--event-id", default="unknown")
+    p_an.add_argument("--origin-time", default=None, help="Event origin UTC ISO-8601 timestamp.")
+    p_an.add_argument("--rupture", default=None, help="Optional path to USGS ShakeMap rupture.json.")
+    p_an.add_argument("--myanmar-event", action="store_true", help="Use explicit 2025 Myanmar event config.")
+    p_an.add_argument("--caption", default=None)
+    p_an.add_argument("--source-url", default=None)
+    p_an.add_argument("--source-attribution", default=None)
+    p_an.add_argument("--timestamp", default=None, help="Explicit ISO-8601 observation timestamp.")
+    p_an.add_argument("--lat", type=float, default=None)
+    p_an.add_argument("--lon", type=float, default=None)
+    p_an.add_argument("--review-queue", default=None, help="Optional review queue JSON path.")
+    p_an.add_argument("--output", default=None, help="Optional path to write JSON observation record.")
+    p_an.add_argument("--budget-limit", type=float, default=0.50, help="Cumulative USD spending ceiling for live calls.")
+    p_an.add_argument("--request-reservation", type=float, default=0.05, help="Conservative USD reservation per live request.")
+    p_an.add_argument("--budget-ledger", default=None, help="Optional JSON ledger tracking cumulative live spend across CLI runs.")
+    p_an.set_defaults(func=cmd_analyze)
 
     # batch
-    p_batch = subparsers.add_parser("batch", help="Batch process StEER reconnaissance PDFs for an event")
-    p_batch.add_argument("--event-id", required=True, type=str, help="USGS ComCat event ID (e.g. us7000pn9s)")
-    p_batch.add_argument("--inbound-dir", required=True, type=str, help="Path to directory containing inbound PDFs")
-    p_mode_b = p_batch.add_mutually_exclusive_group()
-    p_mode_b.add_argument("--offline", action="store_true", default=True, help="Run in strict offline mode (default)")
-    p_mode_b.add_argument("--live", action="store_true", default=False, help="Run in live cloud mode")
-    p_batch.add_argument("--confirm-live-api", action="store_true", default=False, help="Explicit confirmation for paid live cloud calls")
-    p_batch.add_argument("--model", type=str, default=DEFAULT_MODEL, help=f"Gemini model ID (default: {DEFAULT_MODEL})")
-    p_batch.add_argument("--thinking-level", type=str, default=DEFAULT_THINKING_LEVEL, choices=SUPPORTED_THINKING_LEVELS, help=f"Thinking level for Gemini 3.8 Flash (choices: {', '.join(SUPPORTED_THINKING_LEVELS)}; default: {DEFAULT_THINKING_LEVEL})")
-    p_batch.add_argument("--reference-mode", type=str, default=DEFAULT_REFERENCE_MODE, choices=SUPPORTED_REFERENCE_MODES, help=f"MMI reference retrieval mode (choices: {', '.join(SUPPORTED_REFERENCE_MODES)}; default: {DEFAULT_REFERENCE_MODE})")
-    p_batch.add_argument("--pace", type=float, default=0.0, help="Seconds to sleep between documents (e.g. 2.0)")
-    p_batch.add_argument("--review-db", type=str, default=str(DEFAULT_PERSISTENCE_PATH), help="Path to review queue storage")
-    p_batch.add_argument("--output-dir", type=str, default=None, help="Directory to export batch results and summary")
-    p_batch.set_defaults(func=cmd_batch)
+    p_ba = sub.add_parser("batch", help="Run checkpointed batch inference (dry-run by default).")
+    p_ba.add_argument("inputs", nargs="+", help="Input files or directories.")
+    p_ba.add_argument("--live", action="store_true", help="Run live Gemini API calls instead of dry-run.")
+    p_ba.add_argument("--confirm-live-api", action="store_true", help="Explicit confirmation required with --live.")
+    p_ba.add_argument("--provider", default=DEFAULT_PROVIDER, choices=["ai_studio", "vertex_ai"])
+    p_ba.add_argument("--model", default=DEFAULT_MODEL)
+    p_ba.add_argument("--thinking-level", default=DEFAULT_THINKING_LEVEL, choices=["HIGH", "MEDIUM", "LOW"])
+    p_ba.add_argument("--run-mode", default="pilot")
+    p_ba.add_argument("--budget-limit", type=float, default=3.00)
+    p_ba.add_argument("--output-dir", default="data/runs/batch")
+    p_ba.add_argument("--checkpoint", default=None)
+    p_ba.add_argument("--event-id", default="unknown")
+    p_ba.add_argument("--origin-time", default=None)
+    p_ba.add_argument("--rupture", default=None)
+    p_ba.add_argument("--myanmar-event", action="store_true")
+    p_ba.set_defaults(func=cmd_batch)
 
-    # check-env
-    p_check = subparsers.add_parser("check-env", help="Preflight check on dependencies and cloud setup")
-    p_check.set_defaults(func=cmd_check_env)
+    # review
+    p_rv = sub.add_parser("review", help="Manage human expert review queue.")
+    p_rv.add_argument("--queue-file", default=str(DEFAULT_PERSISTENCE_PATH))
+    rv_sub = p_rv.add_subparsers(dest="review_action", required=True)
+
+    rv_sub.add_parser("list", help="List review queue items.")
+
+    p_ap = rv_sub.add_parser("approve", help="Approve an observation.")
+    p_ap.add_argument("item_id")
+    p_ap.add_argument("--reviewer", required=True)
+    p_ap.add_argument("--notes", default="")
+
+    p_rj = rv_sub.add_parser("reject", help="Reject an observation.")
+    p_rj.add_argument("item_id")
+    p_rj.add_argument("--reviewer", required=True)
+    p_rj.add_argument("--reason", required=True)
+
+    p_om = rv_sub.add_parser("override-mmi", help="Override estimated MMI (1.0-10.0) or abstain.")
+    p_om.add_argument("item_id")
+    p_om.add_argument("--reviewer", required=True)
+    p_om.add_argument("--mmi", type=float, default=None)
+    p_om.add_argument("--abstain", action="store_true")
+    p_om.add_argument("--notes", required=True)
+
+    p_oc = rv_sub.add_parser("override-coords", help="Override coordinates with expert-verified lat/lon.")
+    p_oc.add_argument("item_id")
+    p_oc.add_argument("--reviewer", required=True)
+    p_oc.add_argument("--lat", type=float, required=True)
+    p_oc.add_argument("--lon", type=float, required=True)
+    p_oc.add_argument("--notes", required=True)
+    p_rv.set_defaults(func=cmd_review)
+
+    # export-shakemap
+    p_ex = sub.add_parser("export-shakemap", help="Export observations to ShakeMap 4.5 GeoJSON.")
+    p_ex.add_argument("--input", required=True, help="JSON file of observation records or batch checkpoint.")
+    p_ex.add_argument("--output-dir", required=True)
+    p_ex.add_argument("--filename", default="agent_mmi_dat.json")
+    p_ex.add_argument("--event-id", default="unknown")
+    p_ex.add_argument("--stddev", type=float, default=0.50)
+    p_ex.add_argument("--review-queue", default=None, help="Apply expert approvals/overrides from this queue JSON.")
+    p_ex.add_argument("--rupture", default=None, help="Optional rupture.json to recompute distances after coordinate overrides.")
+    p_ex.add_argument("--require-expert-approval", action="store_true")
+    p_ex.add_argument(
+        "--allow-non-live-exploratory",
+        action="store_true",
+        help="Explicitly allow non-live/offline-replay records in exploratory (non-scientific) exports.",
+    )
+    p_ex.set_defaults(func=cmd_export_shakemap)
+
+    # check-config
+    p_ck = sub.add_parser("check-config", help="Verify local MMI reference assets and provider settings.")
+    p_ck.add_argument("--provider", default=DEFAULT_PROVIDER, choices=["ai_studio", "vertex_ai"])
+    p_ck.set_defaults(func=cmd_check_config)
 
     # test
-    p_test = subparsers.add_parser("test", help="Execute the complete offline test suite")
-    p_test.set_defaults(func=cmd_test)
+    p_ts = sub.add_parser("test", help="Run the offline pytest test suite.")
+    p_ts.set_defaults(func=cmd_test)
 
     return parser
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
-    args = parser.parse_args()
-    return args.func(args)
+    args = parser.parse_args(argv)
+    return int(args.func(args))
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

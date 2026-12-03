@@ -63,30 +63,35 @@ class BenchmarkComparator:
         seis = result.get("seismic_intensity", {})
         geo = result.get("geographic_resolution", {})
         qc = result.get("quality_control", {})
+        val = result.get("validation", {})
         hitl = result.get("human_in_the_loop", {})
         prov = result.get("provenance", {})
 
+        sha = result.get("sha256") or prov.get("sha256") or doc_ext.get("sha256_hash", "unknown")
+        status = val.get("status") or result.get("status") or qc.get("status", "UNKNOWN")
+        flags = val.get("flags") if "flags" in val else qc.get("flags", [])
+
         record = StandardObservationRecord(
             source_filename=result.get("file_name", "unknown"),
-            document_sha256=doc_ext.get("sha256_hash", "unknown"),
-            event_id=self.event_id,
+            document_sha256=sha,
+            event_id=result.get("event_id") or self.event_id,
             workflow_system="MMI-Gram",
-            workflow_version="0.2.0",
-            model_identifier=model_name,
-            execution_mode=result.get("pipeline_mode", "offline"),
+            workflow_version="0.3.0",
+            model_identifier=result.get("model_identifier") or model_name,
+            execution_mode=prov.get("execution_mode") or result.get("pipeline_mode", "offline"),
             predicted_mmi=seis.get("mmi_estimation"),
             model_confidence=seis.get("confidence"),
             document_coordinates=geo.get("document_coordinates"),
             model_coordinates=geo.get("model_coordinates"),
             comparison_status=geo.get("comparison_status", "LOCATION_UNKNOWN"),
             coordinates_disagree=geo.get("coordinates_disagree", False),
-            qc_status=qc.get("status", "UNKNOWN"),
-            qc_flags=qc.get("flags", []),
+            qc_status=status,
+            qc_flags=list(flags),
             human_review_required=hitl.get("review_required", False),
             human_review_status=hitl.get("review_status", "NOT_ENQUEUED"),
             execution_duration_ms=round(duration_ms, 2),
             error_message=result.get("error_message") or result.get("message"),
-            provenance_notes=f"Synthetic: {prov.get('is_synthetic', False)}, Baseline: {prov.get('baseline_type')}",
+            provenance_notes=f"Synthetic: {prov.get('is_synthetic', False)}, Mode: {prov.get('execution_mode', 'offline')}",
         )
         self.records.append(record)
         return record

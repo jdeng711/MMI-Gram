@@ -1,0 +1,4879 @@
+{
+  "page-1.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        376
+      ],
+      "area": 577536,
+      "dhash": "4849cd4d4dcd4d4d",
+      "sha16": "cdf3f15daafc8b9d"
+    }
+  ],
+  "page-2.pdf": [],
+  "page-3.pdf": [],
+  "page-4.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        749,
+        915
+      ],
+      "area": 685335,
+      "dhash": "ecde8ca6da9a9ace",
+      "sha16": "5936dfb751a28c4d"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        749,
+        915
+      ],
+      "area": 685335,
+      "dhash": "ecce8ca6da9a9ace",
+      "sha16": "30b657fc0d0e2dbf"
+    }
+  ],
+  "page-5.pdf": [
+    {
+      "name": "Im2.png",
+      "size": [
+        915,
+        528
+      ],
+      "area": 483120,
+      "dhash": "3293b04bc732af98",
+      "sha16": "6c250f01a63c0d22"
+    }
+  ],
+  "page-6.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        888,
+        867
+      ],
+      "area": 769896,
+      "dhash": "2824a52535349419",
+      "sha16": "a52a2cd68d8c2340"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        230,
+        102
+      ],
+      "area": 23460,
+      "dhash": "83930430f2f6f6cc",
+      "sha16": "7f4ef090f2a4996a"
+    }
+  ],
+  "page-7.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        890,
+        868
+      ],
+      "area": 772520,
+      "dhash": "2a22647334329119",
+      "sha16": "ddf2304ab30394e6"
+    }
+  ],
+  "page-8.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        892,
+        867
+      ],
+      "area": 773364,
+      "dhash": "626665232432b311",
+      "sha16": "8b9a3efdea8d9303"
+    },
+    {
+      "name": "Im3.png",
+      "size": [
+        237,
+        46
+      ],
+      "area": 10902,
+      "dhash": "e968fefefe9cb400",
+      "sha16": "f9458797cbfc9282"
+    }
+  ],
+  "page-9.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        892,
+        867
+      ],
+      "area": 773364,
+      "dhash": "3232747334329119",
+      "sha16": "84f1b4842874b0c9"
+    },
+    {
+      "name": "Im3.png",
+      "size": [
+        240,
+        47
+      ],
+      "area": 11280,
+      "dhash": "006968fefefe9c94",
+      "sha16": "d1cb58bc36c44182"
+    }
+  ],
+  "page-10.pdf": [
+    {
+      "name": "Im7.jp2",
+      "size": [
+        1536,
+        159
+      ],
+      "area": 244224,
+      "dhash": "c0ee7ffe00323030",
+      "sha16": "3eae59191d0774f4"
+    },
+    {
+      "name": "Im8.jp2",
+      "size": [
+        296,
+        767
+      ],
+      "area": 227032,
+      "dhash": "66e3a122723239d8",
+      "sha16": "d77a1fbac8c653c4"
+    },
+    {
+      "name": "Im9.jp2",
+      "size": [
+        1536,
+        132
+      ],
+      "area": 202752,
+      "dhash": "42015a7a76662e00",
+      "sha16": "6631b892845d2171"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        686,
+        103
+      ],
+      "area": 70658,
+      "dhash": "030752bca4e466a6",
+      "sha16": "d8487a0d44f62649"
+    },
+    {
+      "name": "Im2.png",
+      "size": [
+        528,
+        106
+      ],
+      "area": 55968,
+      "dhash": "0120517a6e4b7b40",
+      "sha16": "0578d290dd812807"
+    },
+    {
+      "name": "Im6.jp2",
+      "size": [
+        495,
+        84
+      ],
+      "area": 41580,
+      "dhash": "10528aec7c3c2c82",
+      "sha16": "57498ef74c2dec09"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        248,
+        84
+      ],
+      "area": 20832,
+      "dhash": "40b0a0c6f6fe1e92",
+      "sha16": "3b44dd65f0942b36"
+    },
+    {
+      "name": "Im4.png",
+      "size": [
+        367,
+        29
+      ],
+      "area": 10643,
+      "dhash": "8050504e8a6e5808",
+      "sha16": "f0c5470e4cc02737"
+    }
+  ],
+  "page-11.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1117,
+        575
+      ],
+      "area": 642275,
+      "dhash": "8d88888080889400",
+      "sha16": "475a44fd8270bf32"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1127,
+        549
+      ],
+      "area": 618723,
+      "dhash": "aa8a8b8b8b8b8000",
+      "sha16": "d9619ca2008d43bd"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        491,
+        660
+      ],
+      "area": 324060,
+      "dhash": "4224e4a6a5a47654",
+      "sha16": "46bbee85af965853"
+    }
+  ],
+  "page-12.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1076,
+        1536
+      ],
+      "area": 1652736,
+      "dhash": "b0f2a2e2f2b0b696",
+      "sha16": "8e3452fc6326b5a8"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1063,
+        1536
+      ],
+      "area": 1632768,
+      "dhash": "9ebed2d2f2bab6b6",
+      "sha16": "89cc968aef9fadbb"
+    }
+  ],
+  "page-13.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        892,
+        1037
+      ],
+      "area": 925004,
+      "dhash": "e8e292a0e6c696d0",
+      "sha16": "ee9b0da05b8c049f"
+    }
+  ],
+  "page-14.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        508,
+        792
+      ],
+      "area": 402336,
+      "dhash": "37fb349cb83b7868",
+      "sha16": "f00f72d043dc8a62"
+    }
+  ],
+  "page-15.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        864,
+        1536
+      ],
+      "area": 1327104,
+      "dhash": "1c7af0b6f2703165",
+      "sha16": "0021af43773bbdcc"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        371,
+        780
+      ],
+      "area": 289380,
+      "dhash": "c4c1cacaa8a4b4b2",
+      "sha16": "aa53448719124d67"
+    }
+  ],
+  "page-16.pdf": [],
+  "page-17.pdf": [
+    {
+      "name": "Im3.png",
+      "size": [
+        727,
+        807
+      ],
+      "area": 586689,
+      "dhash": "c9d8d0e0f0f0e886",
+      "sha16": "8c9c62c148b4d029"
+    },
+    {
+      "name": "Im2.png",
+      "size": [
+        642,
+        873
+      ],
+      "area": 560466,
+      "dhash": "d4ecd4d4d4d4d429",
+      "sha16": "eb549e561d4e65e7"
+    }
+  ],
+  "page-18.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1456,
+        1274
+      ],
+      "area": 1854944,
+      "dhash": "b0daf24874385832",
+      "sha16": "40f2a05d9fe29266"
+    }
+  ],
+  "page-19.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        371,
+        780
+      ],
+      "area": 289380,
+      "dhash": "c4c1cacaa8a4b4b2",
+      "sha16": "aa53448719124d67"
+    }
+  ],
+  "page-20.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        595,
+        548
+      ],
+      "area": 326060,
+      "dhash": "31cd4c683411b114",
+      "sha16": "68d987d193f7893e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        585,
+        222
+      ],
+      "area": 129870,
+      "dhash": "c0019deab235e7f7",
+      "sha16": "52b880f1db33554e"
+    }
+  ],
+  "page-21.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1130,
+        698
+      ],
+      "area": 788740,
+      "dhash": "812d6fe50b1bd707",
+      "sha16": "00ba3b5634fa1818"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        904,
+        588
+      ],
+      "area": 531552,
+      "dhash": "7b788bc2466c6c6d",
+      "sha16": "4f709cdeb89f9771"
+    }
+  ],
+  "page-22.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1317,
+        749
+      ],
+      "area": 986433,
+      "dhash": "4dcc9cccc3839ee8",
+      "sha16": "27e740b4d62f4e5a"
+    }
+  ],
+  "page-23.pdf": [],
+  "page-24.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        849,
+        1200
+      ],
+      "area": 1018800,
+      "dhash": "99c9d9d959b91904",
+      "sha16": "15f171966e91ad60"
+    },
+    {
+      "name": "Im3.png",
+      "size": [
+        728,
+        296
+      ],
+      "area": 215488,
+      "dhash": "032e9e80608080c0",
+      "sha16": "8d8cd0b36eaae41f"
+    }
+  ],
+  "page-25.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        900,
+        445
+      ],
+      "area": 400500,
+      "dhash": "a6a6a6a6a4a4a466",
+      "sha16": "f2982737e3849222"
+    }
+  ],
+  "page-26.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        874
+      ],
+      "area": 1342464,
+      "dhash": "3bb7570f1d2d4fdf",
+      "sha16": "ab2960cb18f62e9c"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        874
+      ],
+      "area": 1342464,
+      "dhash": "178a436303171f9d",
+      "sha16": "de2449b3ec1cbd2c"
+    }
+  ],
+  "page-27.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        826
+      ],
+      "area": 1268736,
+      "dhash": "6124ac9c3cad2767",
+      "sha16": "417bd79aec1a1088"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        826
+      ],
+      "area": 1268736,
+      "dhash": "523626840d8d1d5f",
+      "sha16": "d9ec92f7daf42ea4"
+    }
+  ],
+  "page-28.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        590,
+        657
+      ],
+      "area": 387630,
+      "dhash": "9b9a1a9a88a4b4f3",
+      "sha16": "4c9deeed24854174"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        537,
+        593
+      ],
+      "area": 318441,
+      "dhash": "191b1a1c2e236175",
+      "sha16": "94d6daca2102a226"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        528,
+        578
+      ],
+      "area": 305184,
+      "dhash": "5d1b1b181e8d3072",
+      "sha16": "710a54b2f70e50cd"
+    }
+  ],
+  "page-29.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        682,
+        1148
+      ],
+      "area": 782936,
+      "dhash": "71396de7e4860d8f",
+      "sha16": "24e2e7ab097cc2aa"
+    },
+    {
+      "name": "Im2.png",
+      "size": [
+        620,
+        542
+      ],
+      "area": 336040,
+      "dhash": "1080ac0060cce453",
+      "sha16": "8de317e1e24ff5b3"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        376,
+        637
+      ],
+      "area": 239512,
+      "dhash": "b3e3deb0b2564cbb",
+      "sha16": "86dcc4f1c23914cf"
+    }
+  ],
+  "page-30.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "3921b4101ab86d47",
+      "sha16": "ac60081f6d60e281"
+    }
+  ],
+  "page-31.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "1e3e0fcfa90b0249",
+      "sha16": "f7efc46675d1361c"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "02132f3c994f4fa9",
+      "sha16": "220027bcfe42c54a"
+    }
+  ],
+  "page-32.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "9d9bce18190717fb",
+      "sha16": "7b53bd4de07af300"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1150
+      ],
+      "area": 1766400,
+      "dhash": "06066e1d219f1948",
+      "sha16": "22207648a098379d"
+    }
+  ],
+  "page-33.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "0f8f4f0e5d1371cc",
+      "sha16": "0795b955831bc514"
+    }
+  ],
+  "page-34.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        960,
+        720
+      ],
+      "area": 691200,
+      "dhash": "dc23248cce052600",
+      "sha16": "b50ee473f845f724"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        720
+      ],
+      "area": 691200,
+      "dhash": "131298b8c95c1c89",
+      "sha16": "86d5ff053a548e8f"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        897,
+        477
+      ],
+      "area": 427869,
+      "dhash": "d09312124969231c",
+      "sha16": "acd3a490c69284c1"
+    }
+  ],
+  "page-35.pdf": [
+    {
+      "name": "Im5.jp2",
+      "size": [
+        535,
+        881
+      ],
+      "area": 471335,
+      "dhash": "3d659f11a50d1933",
+      "sha16": "3741ae6ee17f69dc"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        534,
+        787
+      ],
+      "area": 420258,
+      "dhash": "9c1d59d9d8704515",
+      "sha16": "c46db5d8ca644e43"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        523,
+        778
+      ],
+      "area": 406894,
+      "dhash": "5171056767e73399",
+      "sha16": "cf426fa6eec4ad58"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        526,
+        773
+      ],
+      "area": 406598,
+      "dhash": "d2181f3bf339bced",
+      "sha16": "208b51878343bb38"
+    }
+  ],
+  "page-36.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "c1c3f3cd8f33391a",
+      "sha16": "5645b22cb81371c8"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        745,
+        901
+      ],
+      "area": 671245,
+      "dhash": "a7e471058e276213",
+      "sha16": "2cb3b54fdf01482a"
+    }
+  ],
+  "page-37.pdf": [],
+  "page-38.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1025
+      ],
+      "area": 1574400,
+      "dhash": "64e1d11d590cd3d2",
+      "sha16": "5ca45e18b25862ea"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1003
+      ],
+      "area": 1540608,
+      "dhash": "65e1c104193192d2",
+      "sha16": "10014eeb4f1fa964"
+    }
+  ],
+  "page-39.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        614,
+        948
+      ],
+      "area": 582072,
+      "dhash": "81438fad1a2ace53",
+      "sha16": "5b8eeb7d3f50f558"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        611,
+        941
+      ],
+      "area": 574951,
+      "dhash": "0d0d1a9ab4fd3f07",
+      "sha16": "6314a14d8485b2b5"
+    }
+  ],
+  "page-40.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        570,
+        837
+      ],
+      "area": 477090,
+      "dhash": "17448717979baba3",
+      "sha16": "04606759b6726867"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        322,
+        379
+      ],
+      "area": 122038,
+      "dhash": "65a5162e8ce1c099",
+      "sha16": "5212fa943154c4a6"
+    }
+  ],
+  "page-41.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        745
+      ],
+      "area": 1144320,
+      "dhash": "7277d1d7c4c8492c",
+      "sha16": "ed5054b75a9881ad"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1040,
+        553
+      ],
+      "area": 575120,
+      "dhash": "d3e4ec24e6f0e0e0",
+      "sha16": "4c6a994c10efa738"
+    }
+  ],
+  "page-42.pdf": [
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1536,
+        857
+      ],
+      "area": 1316352,
+      "dhash": "65170f1e1e31317e",
+      "sha16": "d5e52fad3b8955c0"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        818
+      ],
+      "area": 1256448,
+      "dhash": "492e0e1d1c31314c",
+      "sha16": "5cf69c4eadf825a3"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        452,
+        656
+      ],
+      "area": 296512,
+      "dhash": "01091111e31a1a03",
+      "sha16": "d9db2d44bd6b3088"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        445,
+        623
+      ],
+      "area": 277235,
+      "dhash": "012521193d032501",
+      "sha16": "cf5518dbcb1aca42"
+    }
+  ],
+  "page-43.pdf": [],
+  "page-44.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1073
+      ],
+      "area": 1648128,
+      "dhash": "c3d8d238f8d997cd",
+      "sha16": "659bb4d8b296e480"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        868
+      ],
+      "area": 1333248,
+      "dhash": "9193382b1eb3bb73",
+      "sha16": "6a61d8c0cc964a00"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        914,
+        492
+      ],
+      "area": 449688,
+      "dhash": "523626840d8d1d5f",
+      "sha16": "c103c87770b8ec85"
+    }
+  ],
+  "page-45.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1062,
+        708
+      ],
+      "area": 751896,
+      "dhash": "9c7d6e3503420ea2",
+      "sha16": "e84b638936248dbc"
+    }
+  ],
+  "page-46.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        447,
+        678
+      ],
+      "area": 303066,
+      "dhash": "c3a707456f0d1b73",
+      "sha16": "01356d0bce08e46a"
+    }
+  ],
+  "page-47.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        540
+      ],
+      "area": 388800,
+      "dhash": "00c12f7bebc7d5d5",
+      "sha16": "f3a6198da5500f24"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        720,
+        540
+      ],
+      "area": 388800,
+      "dhash": "e7f9689d9c1bc3fd",
+      "sha16": "93d418f5ffcc47ce"
+    }
+  ],
+  "page-48.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "8103a333572e36f6",
+      "sha16": "9dc11eeb2475de10"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "1b2f192027360107",
+      "sha16": "cb621f8f949d56b9"
+    }
+  ],
+  "page-49.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        869,
+        576
+      ],
+      "area": 500544,
+      "dhash": "636543474f4f1b12",
+      "sha16": "7eddc7ae2abb4d69"
+    }
+  ],
+  "page-50.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1111,
+        546
+      ],
+      "area": 606606,
+      "dhash": "cb173090900121c0",
+      "sha16": "420f5f581596ca85"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1106,
+        510
+      ],
+      "area": 564060,
+      "dhash": "f37b846c79f93574",
+      "sha16": "7e2cb79c2f7dc4f0"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1108,
+        491
+      ],
+      "area": 544028,
+      "dhash": "089a45c3e25c5424",
+      "sha16": "29ba5c39644a7213"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1109,
+        456
+      ],
+      "area": 505704,
+      "dhash": "13120cb9781cc6cf",
+      "sha16": "b661e1b15d9dd9b6"
+    }
+  ],
+  "page-51.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        865,
+        617
+      ],
+      "area": 533705,
+      "dhash": "93132c474f1a1191",
+      "sha16": "ccb56d330c501bfa"
+    }
+  ],
+  "page-52.pdf": [],
+  "page-53.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        547,
+        365
+      ],
+      "area": 199655,
+      "dhash": "0310442434065a62",
+      "sha16": "d7b627d9ab45cb47"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        522,
+        365
+      ],
+      "area": 190530,
+      "dhash": "cea5373d260b5b53",
+      "sha16": "90512179488567ee"
+    }
+  ],
+  "page-54.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        591,
+        619
+      ],
+      "area": 365829,
+      "dhash": "9393939236191978",
+      "sha16": "bba9c97fa84f003d"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        538,
+        278
+      ],
+      "area": 149564,
+      "dhash": "0e261b38f0e12323",
+      "sha16": "2571a773302e4d44"
+    }
+  ],
+  "page-55.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        346,
+        501
+      ],
+      "area": 173346,
+      "dhash": "68294bb623846bc8",
+      "sha16": "d6f5019b8cce3780"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        345,
+        502
+      ],
+      "area": 173190,
+      "dhash": "caa989a3e6a946a9",
+      "sha16": "4b084c13c7bcf240"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        285,
+        267
+      ],
+      "area": 76095,
+      "dhash": "7b1edcf8f696d6d6",
+      "sha16": "d9d1f42f1c064d05"
+    }
+  ],
+  "page-56.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        522,
+        365
+      ],
+      "area": 190530,
+      "dhash": "cea5373d260b5b53",
+      "sha16": "566a5829fe17edc0"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        302,
+        467
+      ],
+      "area": 141034,
+      "dhash": "cc24b4a4a5a5a4a4",
+      "sha16": "f45be3e50f7eddaa"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        360,
+        240
+      ],
+      "area": 86400,
+      "dhash": "a6a6a6a7b7b10d0d",
+      "sha16": "2d905665053096fc"
+    }
+  ],
+  "page-57.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        351,
+        495
+      ],
+      "area": 173745,
+      "dhash": "cceccccccccccccc",
+      "sha16": "35de2a6e2d1ae813"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        310,
+        496
+      ],
+      "area": 153760,
+      "dhash": "eccccccccccccccc",
+      "sha16": "0b1dbb822320d2f3"
+    },
+    {
+      "name": "Im3.png",
+      "size": [
+        315,
+        53
+      ],
+      "area": 16695,
+      "dhash": "0096aaa9b692c800",
+      "sha16": "66c1de2689c9b8b8"
+    },
+    {
+      "name": "Im5.png",
+      "size": [
+        314,
+        53
+      ],
+      "area": 16642,
+      "dhash": "0084949668697000",
+      "sha16": "49137bbd7056f04c"
+    }
+  ],
+  "page-58.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        351,
+        394
+      ],
+      "area": 138294,
+      "dhash": "e4e4d4c4c4c4c4c4",
+      "sha16": "5e82f90c7e4ebbfd"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        283,
+        394
+      ],
+      "area": 111502,
+      "dhash": "d0dadad2da5a1a98",
+      "sha16": "ea4cb56f8c18906c"
+    },
+    {
+      "name": "Im4.png",
+      "size": [
+        315,
+        53
+      ],
+      "area": 16695,
+      "dhash": "0096a88e30786000",
+      "sha16": "d8862a9a18f62aa4"
+    }
+  ],
+  "page-59.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        976,
+        591
+      ],
+      "area": 576816,
+      "dhash": "33a3b33f2f03b3db",
+      "sha16": "fb0dd34def0b8b4a"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        884,
+        591
+      ],
+      "area": 522444,
+      "dhash": "2f21653d671b97d7",
+      "sha16": "f78d319d7c8db771"
+    }
+  ],
+  "page-60.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1256,
+        713
+      ],
+      "area": 895528,
+      "dhash": "a6deb8faccacdaca",
+      "sha16": "01c531ed5ae4b41c"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1257,
+        710
+      ],
+      "area": 892470,
+      "dhash": "c4ccccd466ca2753",
+      "sha16": "9d72ce9380ff14a7"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        594,
+        718
+      ],
+      "area": 426492,
+      "dhash": "ecc6ced6eeea9a36",
+      "sha16": "3efcf8d7b627d1be"
+    }
+  ],
+  "page-61.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        714,
+        714
+      ],
+      "area": 509796,
+      "dhash": "7968ccccd04c269f",
+      "sha16": "d3e6274fdf195b9e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        792,
+        595
+      ],
+      "area": 471240,
+      "dhash": "3129091969583d94",
+      "sha16": "560d89e28b72570e"
+    }
+  ],
+  "page-62.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1085,
+        493
+      ],
+      "area": 534905,
+      "dhash": "2cbd1d5d234bcf93",
+      "sha16": "a3a8ec859608e5ea"
+    }
+  ],
+  "page-63.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        614
+      ],
+      "area": 943104,
+      "dhash": "d9392733b58993e6",
+      "sha16": "d959d55b64b2fc30"
+    }
+  ],
+  "page-64.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1154
+      ],
+      "area": 1772544,
+      "dhash": "15354f4b49d15893",
+      "sha16": "ff392b3d81fd1fdd"
+    }
+  ],
+  "page-65.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1024
+      ],
+      "area": 1572864,
+      "dhash": "37da4fd5071f3232",
+      "sha16": "ccf8a872813a938e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1024
+      ],
+      "area": 1572864,
+      "dhash": "3919a9dd9cda9298",
+      "sha16": "aed74e467df85eae"
+    }
+  ],
+  "page-66.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1052,
+        700
+      ],
+      "area": 736400,
+      "dhash": "f7d9793a7859b336",
+      "sha16": "2ee3fd25c01a6412"
+    }
+  ],
+  "page-67.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1034,
+        548
+      ],
+      "area": 566632,
+      "dhash": "7b1c9c464c640ac7",
+      "sha16": "7c989105e17987c0"
+    }
+  ],
+  "page-68.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        792,
+        659
+      ],
+      "area": 521928,
+      "dhash": "5555555517373725",
+      "sha16": "7dbaa678d5d3fd40"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        755,
+        659
+      ],
+      "area": 497545,
+      "dhash": "97361017d7163731",
+      "sha16": "6bd4db0b15a0878d"
+    }
+  ],
+  "page-69.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "6e6caccc6d65c3c1",
+      "sha16": "e889bb00567069e8"
+    }
+  ],
+  "page-70.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1404,
+        1536
+      ],
+      "area": 2156544,
+      "dhash": "484c282c888c9825",
+      "sha16": "941c04a6d6ce3197"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "be3aa6cea7ab6c23",
+      "sha16": "11f1b560bd488481"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1141,
+        1536
+      ],
+      "area": 1752576,
+      "dhash": "2128293929095792",
+      "sha16": "0e93a9cbef33730d"
+    }
+  ],
+  "page-71.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        642,
+        415
+      ],
+      "area": 266430,
+      "dhash": "e6e3fb8b68cdd924",
+      "sha16": "e8d189572fe66fe7"
+    }
+  ],
+  "page-72.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1342,
+        1536
+      ],
+      "area": 2061312,
+      "dhash": "31977db8dade3a7f",
+      "sha16": "3131368dbabf835b"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        1058
+      ],
+      "area": 1015680,
+      "dhash": "d3d03cb93db23b21",
+      "sha16": "2a4971feab78d7fe"
+    }
+  ],
+  "page-73.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        960,
+        1536
+      ],
+      "area": 1474560,
+      "dhash": "e478763434714daf",
+      "sha16": "edde857d353b15ce"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        1536
+      ],
+      "area": 1474560,
+      "dhash": "cfcbc3e1e5e4f682",
+      "sha16": "6999ea93c22939cf"
+    }
+  ],
+  "page-74.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "d55a5a6bcbdc4b13",
+      "sha16": "144b14ab120b81f5"
+    }
+  ],
+  "page-75.pdf": [],
+  "page-76.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "fbfbf93d3d590315",
+      "sha16": "64d57e59df20017e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "d8353131b20e3a12",
+      "sha16": "9284079d18daf1c3"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "7dbcece4a6f2e86c",
+      "sha16": "553aae52ed49b562"
+    }
+  ],
+  "page-77.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "3d3b1f3e03989ac6",
+      "sha16": "fbe3306551489473"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        613,
+        690
+      ],
+      "area": 422970,
+      "dhash": "40602021341edbc6",
+      "sha16": "aabff13af333067c"
+    }
+  ],
+  "page-78.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        513,
+        805
+      ],
+      "area": 412965,
+      "dhash": "6f272767666666c8",
+      "sha16": "96475c11475fd1af"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        516,
+        743
+      ],
+      "area": 383388,
+      "dhash": "dcc486a6a78d99c5",
+      "sha16": "4d2f03d984c82508"
+    }
+  ],
+  "page-79.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        1227
+      ],
+      "area": 883440,
+      "dhash": "13680c6c684cdcc7",
+      "sha16": "9ccd82653963acec"
+    }
+  ],
+  "page-80.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        960
+      ],
+      "area": 691200,
+      "dhash": "1c32674d7153ec2c",
+      "sha16": "2c986cc158a39223"
+    }
+  ],
+  "page-81.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        1350
+      ],
+      "area": 1458000,
+      "dhash": "db39ec9cece57cf9",
+      "sha16": "f5505427b2c292c6"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1080,
+        661
+      ],
+      "area": 713880,
+      "dhash": "1f67636a188edbd0",
+      "sha16": "8249354968a621d0"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        720,
+        638
+      ],
+      "area": 459360,
+      "dhash": "326e6130921e5e4b",
+      "sha16": "b1028f2981fd10eb"
+    }
+  ],
+  "page-82.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "197fd6e5c28b293c",
+      "sha16": "3629e89d70172363"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        775,
+        928
+      ],
+      "area": 719200,
+      "dhash": "0f2f0b6b7b712534",
+      "sha16": "0d1dc6c0253650d8"
+    }
+  ],
+  "page-83.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        681
+      ],
+      "area": 1046016,
+      "dhash": "a494969b1bb63c93",
+      "sha16": "d267af3958ff809f"
+    }
+  ],
+  "page-84.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1320,
+        879
+      ],
+      "area": 1160280,
+      "dhash": "403131bbdc0f5ff7",
+      "sha16": "a79807a1552ea77a"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        606,
+        616
+      ],
+      "area": 373296,
+      "dhash": "f3b83c0c1c0c86f1",
+      "sha16": "223864814274c846"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        648,
+        432
+      ],
+      "area": 279936,
+      "dhash": "6f33051c1c8c4d4d",
+      "sha16": "6590a0ac9d16b806"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        648,
+        431
+      ],
+      "area": 279288,
+      "dhash": "3c59cd666e3eb6b7",
+      "sha16": "51e59d99197e58f5"
+    }
+  ],
+  "page-85.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        574
+      ],
+      "area": 881664,
+      "dhash": "a5346a6e6e2f898a",
+      "sha16": "3a897d212320a4fa"
+    }
+  ],
+  "page-86.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1081,
+        675
+      ],
+      "area": 729675,
+      "dhash": "6224b550559992a4",
+      "sha16": "4dba7efa18ea1373"
+    }
+  ],
+  "page-87.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1412,
+        974
+      ],
+      "area": 1375288,
+      "dhash": "7672a9635ab23032",
+      "sha16": "a359b58941ee96f7"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        914,
+        492
+      ],
+      "area": 449688,
+      "dhash": "523626840d8d1d5f",
+      "sha16": "c103c87770b8ec85"
+    }
+  ],
+  "page-88.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1090,
+        1101
+      ],
+      "area": 1200090,
+      "dhash": "e4666c9eb64746e2",
+      "sha16": "27569a6d2684d92e"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1124,
+        906
+      ],
+      "area": 1018344,
+      "dhash": "16d83b39185a4aa1",
+      "sha16": "6e0c6427c61b3c90"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        952,
+        901
+      ],
+      "area": 857752,
+      "dhash": "83dfc96f5ecbed87",
+      "sha16": "9349d4ebda371297"
+    }
+  ],
+  "page-89.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        864
+      ],
+      "area": 1327104,
+      "dhash": "df73e3ecd457db29",
+      "sha16": "123a0ac631001826"
+    }
+  ],
+  "page-90.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1345,
+        906
+      ],
+      "area": 1218570,
+      "dhash": "20a4819005c9d214",
+      "sha16": "1925ee72f839f600"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1314,
+        886
+      ],
+      "area": 1164204,
+      "dhash": "f38b2b2b21793a09",
+      "sha16": "ed8e3fcf7ceb8493"
+    }
+  ],
+  "page-91.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        864
+      ],
+      "area": 1327104,
+      "dhash": "00c1493074b49396",
+      "sha16": "611a8f734f38c92c"
+    }
+  ],
+  "page-93.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        866
+      ],
+      "area": 1330176,
+      "dhash": "b736795ce94ec625",
+      "sha16": "e765860b78629fe7"
+    }
+  ],
+  "page-94.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        870
+      ],
+      "area": 1336320,
+      "dhash": "7471636372126765",
+      "sha16": "cb6ab6de494088d2"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        866
+      ],
+      "area": 1330176,
+      "dhash": "c7c4c1e30f0bd935",
+      "sha16": "c8694abd2d7109e1"
+    }
+  ],
+  "page-95.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        868
+      ],
+      "area": 1333248,
+      "dhash": "fede9ef873542a33",
+      "sha16": "c101f393f73e0a9f"
+    }
+  ],
+  "page-96.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1119,
+        1536
+      ],
+      "area": 1718784,
+      "dhash": "1028a7c7c232e744",
+      "sha16": "9b83fef386d8a94b"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1119,
+        1536
+      ],
+      "area": 1718784,
+      "dhash": "0b06667072b0ff67",
+      "sha16": "27f9b0e15cccec4f"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1119,
+        1536
+      ],
+      "area": 1718784,
+      "dhash": "029e3a333b2f3110",
+      "sha16": "6f3c19e818c19496"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1119,
+        1536
+      ],
+      "area": 1718784,
+      "dhash": "30202151dcb840c1",
+      "sha16": "e53cb5e3bdb57f4f"
+    }
+  ],
+  "page-97.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        998,
+        658
+      ],
+      "area": 656684,
+      "dhash": "d398969686868409",
+      "sha16": "6ac2ba0cb027c9e5"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        574,
+        1020
+      ],
+      "area": 585480,
+      "dhash": "67005c4e4a5c6342",
+      "sha16": "be789e85a55dbe97"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        647,
+        862
+      ],
+      "area": 557714,
+      "dhash": "e8c570b8b8b4166c",
+      "sha16": "01a166a7b8ed496c"
+    }
+  ],
+  "page-98.pdf": [
+    {
+      "name": "Im6.jp2",
+      "size": [
+        634,
+        850
+      ],
+      "area": 538900,
+      "dhash": "731707d74f075b6b",
+      "sha16": "a8609bc3e41b8f3e"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        636,
+        642
+      ],
+      "area": 408312,
+      "dhash": "20e04068f8e4e0e3",
+      "sha16": "d4e413107ef567a5"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        549,
+        607
+      ],
+      "area": 333243,
+      "dhash": "4ec0d1a1e1fa7c60",
+      "sha16": "8c42763a1f8b4359"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        505,
+        514
+      ],
+      "area": 259570,
+      "dhash": "3c64665645df73cf",
+      "sha16": "7454615fff1e0c47"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        418,
+        405
+      ],
+      "area": 169290,
+      "dhash": "683892d3d9591dc8",
+      "sha16": "7ed06692cc0c1cf6"
+    }
+  ],
+  "page-99.pdf": [
+    {
+      "name": "Im6.jp2",
+      "size": [
+        954,
+        581
+      ],
+      "area": 554274,
+      "dhash": "f86c6aeacadadada",
+      "sha16": "26cea6d63a591366"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        706
+      ],
+      "area": 542208,
+      "dhash": "e4f4b4a4e4b8e0fe",
+      "sha16": "4f38771492f7c5e8"
+    },
+    {
+      "name": "Im7.jp2",
+      "size": [
+        900,
+        500
+      ],
+      "area": 450000,
+      "dhash": "21635352d8d7e058",
+      "sha16": "7c850d04097d2380"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        565,
+        668
+      ],
+      "area": 377420,
+      "dhash": "68e8e8e8f16d6f16",
+      "sha16": "18455dc7ec4fab9c"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        548,
+        492
+      ],
+      "area": 269616,
+      "dhash": "c3a4b09494d4cdd4",
+      "sha16": "7126a071bfb315af"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        520,
+        359
+      ],
+      "area": 186680,
+      "dhash": "09a9a9a98929899e",
+      "sha16": "fa775bae074860c4"
+    }
+  ],
+  "page-100.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1049
+      ],
+      "area": 1611264,
+      "dhash": "8187470306266bea",
+      "sha16": "43e25fc149e885cd"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1025
+      ],
+      "area": 1574400,
+      "dhash": "0737276a4f9e6765",
+      "sha16": "089261c04df1281a"
+    }
+  ],
+  "page-101.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1080,
+        788
+      ],
+      "area": 851040,
+      "dhash": "e736dbf9bc296406",
+      "sha16": "9b34400a5233854e"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        739,
+        699
+      ],
+      "area": 516561,
+      "dhash": "b771f9d99819d9d2",
+      "sha16": "d9bf524ebf885fdb"
+    }
+  ],
+  "page-102.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1320,
+        1178
+      ],
+      "area": 1554960,
+      "dhash": "27c7b55c989016d2",
+      "sha16": "0242e1bda668a28e"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        520,
+        619
+      ],
+      "area": 321880,
+      "dhash": "c6d8d0d8d2dacc2f",
+      "sha16": "b3b176460c868fd9"
+    }
+  ],
+  "page-103.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1083,
+        779
+      ],
+      "area": 843657,
+      "dhash": "e1c1703c2424240c",
+      "sha16": "8b2cf1ecd5638089"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        507,
+        422
+      ],
+      "area": 213954,
+      "dhash": "6190c8b0d8c90918",
+      "sha16": "71ad6cd0fb745993"
+    }
+  ],
+  "page-104.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        864
+      ],
+      "area": 1327104,
+      "dhash": "fdf3f2f26e8c2461",
+      "sha16": "8de4e48a7f6c813d"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        805,
+        567
+      ],
+      "area": 456435,
+      "dhash": "0c7cf0b0b1be3c76",
+      "sha16": "c2db2eb5955721ac"
+    }
+  ],
+  "page-105.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1304
+      ],
+      "area": 2002944,
+      "dhash": "239921b3a1c97e6f",
+      "sha16": "c4c62d9eb8a7ab33"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "1a766d3d2d209a6f",
+      "sha16": "c96d5460ded93241"
+    }
+  ],
+  "page-106.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        759,
+        1536
+      ],
+      "area": 1165824,
+      "dhash": "3696ccc6d9d9b87c",
+      "sha16": "e5b853d830992295"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        759,
+        1536
+      ],
+      "area": 1165824,
+      "dhash": "acb474646b6b6070",
+      "sha16": "5245d668db31b629"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        759,
+        1536
+      ],
+      "area": 1165824,
+      "dhash": "8d3d79f3f1d1c97f",
+      "sha16": "21b72f906c9d0562"
+    }
+  ],
+  "page-107.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1017
+      ],
+      "area": 1562112,
+      "dhash": "0c8498737370c6f6",
+      "sha16": "ea2a5a32e6bec49d"
+    }
+  ],
+  "page-108.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1470,
+        1536
+      ],
+      "area": 2257920,
+      "dhash": "25cdc891890d0c0c",
+      "sha16": "b74cb2fcbacd9f33"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1219
+      ],
+      "area": 1872384,
+      "dhash": "9bf86e6eeebae96c",
+      "sha16": "b7056cb529cc4773"
+    }
+  ],
+  "page-109.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1041
+      ],
+      "area": 1598976,
+      "dhash": "1234e684e763da86",
+      "sha16": "810c099a9b801b2b"
+    }
+  ],
+  "page-110.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "f0a4a4a4b5a5a23c",
+      "sha16": "e10af48fb430bdb5"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        452,
+        498
+      ],
+      "area": 225096,
+      "dhash": "6585ae8d0d862f1c",
+      "sha16": "5d5720fd3bb3dd49"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        484,
+        336
+      ],
+      "area": 162624,
+      "dhash": "363626263427252d",
+      "sha16": "4d364d9971a8f975"
+    }
+  ],
+  "page-111.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        407,
+        566
+      ],
+      "area": 230362,
+      "dhash": "0d0efac18d01b816",
+      "sha16": "ab9e0d253bc3132c"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        294,
+        266
+      ],
+      "area": 78204,
+      "dhash": "1979f9b539389c0e",
+      "sha16": "6eab93cd7b2d9d9d"
+    }
+  ],
+  "page-112.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        1024
+      ],
+      "area": 786432,
+      "dhash": "60c0307878383820",
+      "sha16": "6c25372ed2468c69"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        768,
+        1024
+      ],
+      "area": 786432,
+      "dhash": "80c0c1c5edfdfb77",
+      "sha16": "40363ad84aad5bf6"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        768,
+        1024
+      ],
+      "area": 786432,
+      "dhash": "e00f3f7f7f7f7f3f",
+      "sha16": "15352098e8b469b9"
+    }
+  ],
+  "page-113.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "bfbafddecf969999",
+      "sha16": "b1fd31da83017cc5"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        768,
+        1024
+      ],
+      "area": 786432,
+      "dhash": "072f0e0f0f0f0f8d",
+      "sha16": "cdd12c07bdea76f9"
+    }
+  ],
+  "page-114.pdf": [],
+  "page-115.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        864
+      ],
+      "area": 1327104,
+      "dhash": "6059d7c39564664d",
+      "sha16": "9610003105640785"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        864
+      ],
+      "area": 1327104,
+      "dhash": "0829151a4c046303",
+      "sha16": "2c0a9b5f5b0fdcc3"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        720,
+        960
+      ],
+      "area": 691200,
+      "dhash": "c484460709db67c7",
+      "sha16": "dae4f515cfcdab51"
+    }
+  ],
+  "page-116.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1422,
+        970
+      ],
+      "area": 1379340,
+      "dhash": "52c9943733929735",
+      "sha16": "f0401cc2b37b0970"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        869
+      ],
+      "area": 1334784,
+      "dhash": "2b23051333134315",
+      "sha16": "4e8c048296867871"
+    }
+  ],
+  "page-117.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        718,
+        664
+      ],
+      "area": 476752,
+      "dhash": "64623125ab272612",
+      "sha16": "66568267b05c755e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        660,
+        592
+      ],
+      "area": 390720,
+      "dhash": "aa8bb1ad2333aa26",
+      "sha16": "ef600303caec1a68"
+    }
+  ],
+  "page-118.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        732,
+        562
+      ],
+      "area": 411384,
+      "dhash": "b092a626b656d692",
+      "sha16": "1bde7a76c6961c28"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        611,
+        506
+      ],
+      "area": 309166,
+      "dhash": "ca1a62423be29612",
+      "sha16": "effb00a052d15631"
+    }
+  ],
+  "page-119.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        826,
+        660
+      ],
+      "area": 545160,
+      "dhash": "432a99ec6a53d4ee",
+      "sha16": "1f884326ef1763a8"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        820,
+        663
+      ],
+      "area": 543660,
+      "dhash": "537299686e5795ed",
+      "sha16": "12344bd4b3b75bb6"
+    }
+  ],
+  "page-120.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        563
+      ],
+      "area": 864768,
+      "dhash": "08cc85a0a4cdc949",
+      "sha16": "59b210dfaffcbf48"
+    }
+  ],
+  "page-121.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        665
+      ],
+      "area": 1021440,
+      "dhash": "a1b5b3f3d998e890",
+      "sha16": "469bf4fe96d092d5"
+    }
+  ],
+  "page-122.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "68183a337299a68d",
+      "sha16": "d0914cd2954e091f"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        600
+      ],
+      "area": 576000,
+      "dhash": "266a622a9163914d",
+      "sha16": "c19177a865cc9bc1"
+    }
+  ],
+  "page-123.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1425,
+        1536
+      ],
+      "area": 2188800,
+      "dhash": "60d0c2a6931f083b",
+      "sha16": "cc255b078ef2ba4e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "379f9b9cbcccc64c",
+      "sha16": "6d8c92e699e69d78"
+    }
+  ],
+  "page-124.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "674be171b78f9dab",
+      "sha16": "7dfd9d5cdbd3a4bb"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        808,
+        989
+      ],
+      "area": 799112,
+      "dhash": "77d9ec2d29292f8d",
+      "sha16": "33c77f7ec4465802"
+    }
+  ],
+  "page-125.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1505,
+        1536
+      ],
+      "area": 2311680,
+      "dhash": "e742d0e0c0c0987c",
+      "sha16": "281c386e39fe732b"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1456,
+        906
+      ],
+      "area": 1319136,
+      "dhash": "fb6bdfd95b373d77",
+      "sha16": "8ee4abdbe24746e6"
+    }
+  ],
+  "page-126.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "afd7b7f6761c0c96",
+      "sha16": "dad62eb52f8a5aa0"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        164,
+        159
+      ],
+      "area": 26076,
+      "dhash": "98c8c668f0f0c81e",
+      "sha16": "b6887dd7a85fe7d9"
+    }
+  ],
+  "page-127.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1491,
+        1536
+      ],
+      "area": 2290176,
+      "dhash": "fa7808cbcccd5875",
+      "sha16": "0ce1a6bba4f48cee"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1365,
+        1365
+      ],
+      "area": 1863225,
+      "dhash": "22d9d4c49420162f",
+      "sha16": "ba58ad9df34ad901"
+    }
+  ],
+  "page-128.pdf": [],
+  "page-129.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        710
+      ],
+      "area": 1090560,
+      "dhash": "e53777cdd88d5c55",
+      "sha16": "7254009f1eb54100"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        506
+      ],
+      "area": 777216,
+      "dhash": "3a3612022d21637b",
+      "sha16": "69ddda2df850f5cd"
+    }
+  ],
+  "page-130.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1500,
+        1125
+      ],
+      "area": 1687500,
+      "dhash": "0d871ebc6a0d7ffa",
+      "sha16": "74f8a9e29a28d393"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        994,
+        559
+      ],
+      "area": 555646,
+      "dhash": "073e397be78787c7",
+      "sha16": "89750086439a335a"
+    }
+  ],
+  "page-131.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        941
+      ],
+      "area": 1445376,
+      "dhash": "95959717b2a62e38",
+      "sha16": "3c03a90667d3da7e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        938
+      ],
+      "area": 1440768,
+      "dhash": "1131359b93d19a5e",
+      "sha16": "ab92b84555e8935b"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        929
+      ],
+      "area": 1426944,
+      "dhash": "f3616970f0e2a2a3",
+      "sha16": "76b8a39092fb1fd6"
+    }
+  ],
+  "page-132.pdf": [
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1129,
+        592
+      ],
+      "area": 668368,
+      "dhash": "5353a5a8801e24a3",
+      "sha16": "4c5dda9447354d4d"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        842,
+        426
+      ],
+      "area": 358692,
+      "dhash": "363d252129272235",
+      "sha16": "849bd836d194fed1"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        512,
+        343
+      ],
+      "area": 175616,
+      "dhash": "3006c00809250d8f",
+      "sha16": "88a66f3028435ff1"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        516,
+        288
+      ],
+      "area": 148608,
+      "dhash": "0080d83b62682086",
+      "sha16": "1c95fabbc76d521f"
+    }
+  ],
+  "page-133.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        960
+      ],
+      "area": 691200,
+      "dhash": "0f18b01c8098c7e1",
+      "sha16": "8b2a7cd3d08156d0"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        720
+      ],
+      "area": 691200,
+      "dhash": "7f7f3cbc67961259",
+      "sha16": "fe2ee02470a5a325"
+    }
+  ],
+  "page-134.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1000,
+        562
+      ],
+      "area": 562000,
+      "dhash": "4fcf0f6759582d78",
+      "sha16": "c407af69bfa5d6ff"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        984,
+        554
+      ],
+      "area": 545136,
+      "dhash": "200e177188818795",
+      "sha16": "395c4370b2bb0ef7"
+    }
+  ],
+  "page-135.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        874,
+        404
+      ],
+      "area": 353096,
+      "dhash": "cfe73139daf1e327",
+      "sha16": "b1c9fd457fe34e83"
+    }
+  ],
+  "page-136.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        547
+      ],
+      "area": 840192,
+      "dhash": "616373456c9099b9",
+      "sha16": "9feb2d387f53f481"
+    }
+  ],
+  "page-137.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1280,
+        756
+      ],
+      "area": 967680,
+      "dhash": "399a36bed29b7c7d",
+      "sha16": "44d0d962d6536f32"
+    }
+  ],
+  "page-138.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        985,
+        524
+      ],
+      "area": 516140,
+      "dhash": "b2b236f22370f0c0",
+      "sha16": "e3cd22dde8083e2c"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        981,
+        524
+      ],
+      "area": 514044,
+      "dhash": "a4a42eea9a958bf1",
+      "sha16": "41a9500cfa961d31"
+    }
+  ],
+  "page-139.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        960,
+        540
+      ],
+      "area": 518400,
+      "dhash": "bfbff397f3fe7f1f",
+      "sha16": "3b74834911513266"
+    }
+  ],
+  "page-140.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1149
+      ],
+      "area": 1764864,
+      "dhash": "3f0f4fcdc4083764",
+      "sha16": "0285d222dc2e5f2f"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1024
+      ],
+      "area": 1572864,
+      "dhash": "0383050750500101",
+      "sha16": "89dc323203cbab4e"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        748,
+        700
+      ],
+      "area": 523600,
+      "dhash": "c606171d29b13723",
+      "sha16": "b5dd73f18550d9d6"
+    }
+  ],
+  "page-141.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1494,
+        1101
+      ],
+      "area": 1644894,
+      "dhash": "aecb8ba627decece",
+      "sha16": "303edd838cbd389d"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1024
+      ],
+      "area": 1572864,
+      "dhash": "0383050750500101",
+      "sha16": "f9402bd5c3ab883a"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        731,
+        575
+      ],
+      "area": 420325,
+      "dhash": "12d6a4babacdc97c",
+      "sha16": "6dd1808b0a71d5c4"
+    }
+  ],
+  "page-142.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1180,
+        787
+      ],
+      "area": 928660,
+      "dhash": "3925819fd9fc9e8f",
+      "sha16": "d5b4ae6a963da521"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1360,
+        643
+      ],
+      "area": 874480,
+      "dhash": "129302021c397d16",
+      "sha16": "1cfde65602be9183"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        657,
+        447
+      ],
+      "area": 293679,
+      "dhash": "8723381834181b03",
+      "sha16": "7fb0e683ea10ed5d"
+    }
+  ],
+  "page-143.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1054,
+        589
+      ],
+      "area": 620806,
+      "dhash": "f91c7cb17159c9d9",
+      "sha16": "2fbfa49bb090a081"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        973,
+        546
+      ],
+      "area": 531258,
+      "dhash": "f97319191115b3e9",
+      "sha16": "e5806eb13e9caf9c"
+    }
+  ],
+  "page-144.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        680
+      ],
+      "area": 1044480,
+      "dhash": "b89cc0e09b2e2603",
+      "sha16": "c3958534055851e4"
+    }
+  ],
+  "page-145.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        798,
+        534
+      ],
+      "area": 426132,
+      "dhash": "567264955aaeac18",
+      "sha16": "7a2fab339f7f6840"
+    }
+  ],
+  "page-146.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        860,
+        573
+      ],
+      "area": 492780,
+      "dhash": "0007ddacab67251d",
+      "sha16": "0cd93a04cbf5a602"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        801,
+        446
+      ],
+      "area": 357246,
+      "dhash": "a9aaa5abd387b131",
+      "sha16": "90cd227857c21e31"
+    }
+  ],
+  "page-147.pdf": [],
+  "page-148.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        468
+      ],
+      "area": 718848,
+      "dhash": "a5233a347b7e6c65",
+      "sha16": "d9098fbdff6d4eff"
+    }
+  ],
+  "page-149.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1265,
+        768
+      ],
+      "area": 971520,
+      "dhash": "cfcc30163d653236",
+      "sha16": "882857acdb3246f6"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        330,
+        225
+      ],
+      "area": 74250,
+      "dhash": "1e3a72665c34f6ec",
+      "sha16": "ca1b8f00b5980ec3"
+    }
+  ],
+  "page-150.pdf": [],
+  "page-151.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        911,
+        503
+      ],
+      "area": 458233,
+      "dhash": "0a24cd989dddd525",
+      "sha16": "8fe0e485e7cb30db"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        907,
+        504
+      ],
+      "area": 457128,
+      "dhash": "1aa5cd989d95d125",
+      "sha16": "2f830c4acad80e6c"
+    }
+  ],
+  "page-152.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1229,
+        1536
+      ],
+      "area": 1887744,
+      "dhash": "7a23e6c7c3c2cc36",
+      "sha16": "eb05b7471e5b737e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "032123e69e2de63e",
+      "sha16": "6ceadbf3ceaccfd2"
+    }
+  ],
+  "page-153.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1280,
+        960
+      ],
+      "area": 1228800,
+      "dhash": "0313139b9f9f9f9e",
+      "sha16": "b1a0f48e546f35ab"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1280,
+        960
+      ],
+      "area": 1228800,
+      "dhash": "a1e93ef3aa4dedde",
+      "sha16": "0f0a59a18a3477e2"
+    }
+  ],
+  "page-154.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        998
+      ],
+      "area": 1532928,
+      "dhash": "1357d9db9909f313",
+      "sha16": "12806cf9cd358886"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1536,
+        998
+      ],
+      "area": 1532928,
+      "dhash": "2c6549476a6a6336",
+      "sha16": "54189198b7450419"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1440,
+        936
+      ],
+      "area": 1347840,
+      "dhash": "1317163f3b7f7b36",
+      "sha16": "7853e962a2c73b4c"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1440,
+        936
+      ],
+      "area": 1347840,
+      "dhash": "8d8faeb7f98aa44c",
+      "sha16": "a022ed54a1d516e1"
+    }
+  ],
+  "page-155.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        742
+      ],
+      "area": 1139712,
+      "dhash": "78987272e1b1e5e4",
+      "sha16": "8c87cea1d66a6080"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1200,
+        783
+      ],
+      "area": 939600,
+      "dhash": "73498d8f07377332",
+      "sha16": "34ce4e86f7268687"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        960,
+        720
+      ],
+      "area": 691200,
+      "dhash": "c0292ebddbfb2d96",
+      "sha16": "8288a1fb2550616f"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        559
+      ],
+      "area": 536640,
+      "dhash": "9b3b7d78d6149916",
+      "sha16": "5a2e32cc8041ebbe"
+    }
+  ],
+  "page-156.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        929,
+        837
+      ],
+      "area": 777573,
+      "dhash": "5a1313634f6d2b0f",
+      "sha16": "891e9922389b3394"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        827,
+        818
+      ],
+      "area": 676486,
+      "dhash": "5953332386273795",
+      "sha16": "862955b2cff085f5"
+    }
+  ],
+  "page-157.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1231,
+        771
+      ],
+      "area": 949101,
+      "dhash": "9f1f3b28392869c0",
+      "sha16": "2b8547adfaa648cd"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        805,
+        536
+      ],
+      "area": 431480,
+      "dhash": "c733b373d594c21d",
+      "sha16": "2d417deed3671bf4"
+    }
+  ],
+  "page-158.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        800,
+        600
+      ],
+      "area": 480000,
+      "dhash": "030001c7ede97969",
+      "sha16": "b84348164cd17c18"
+    }
+  ],
+  "page-159.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1007,
+        675
+      ],
+      "area": 679725,
+      "dhash": "153777777e693787",
+      "sha16": "7616e81fde96a9b4"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1007,
+        672
+      ],
+      "area": 676704,
+      "dhash": "5317153332766eb4",
+      "sha16": "c9b329298c1ea252"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        997,
+        676
+      ],
+      "area": 673972,
+      "dhash": "252636765e7a2e8e",
+      "sha16": "97f7d52b91fb1dfd"
+    }
+  ],
+  "page-160.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        506,
+        898
+      ],
+      "area": 454388,
+      "dhash": "e76c79f03d7d1841",
+      "sha16": "ce011efd3b6ca0a5"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        479,
+        847
+      ],
+      "area": 405713,
+      "dhash": "eeedb63f3f1e1e07",
+      "sha16": "cc7e576f0d4b226b"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        368,
+        591
+      ],
+      "area": 217488,
+      "dhash": "6cce65fcb776727e",
+      "sha16": "7bc60fe852b24abc"
+    }
+  ],
+  "page-161.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        959,
+        691
+      ],
+      "area": 662669,
+      "dhash": "03031636a7a5393e",
+      "sha16": "230ecbe51f97ded0"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        738,
+        678
+      ],
+      "area": 500364,
+      "dhash": "061efce58d8d8504",
+      "sha16": "008a69e45df5d1ee"
+    }
+  ],
+  "page-162.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "1f87a2221e6945d5",
+      "sha16": "f032394ea7cc7409"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "091835dd99bd7818",
+      "sha16": "7bffa32ddffaf749"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        575,
+        810
+      ],
+      "area": 465750,
+      "dhash": "8707665c430a097b",
+      "sha16": "307120ef6accda0e"
+    }
+  ],
+  "page-163.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        860
+      ],
+      "area": 1320960,
+      "dhash": "410f020322311036",
+      "sha16": "274023652da57e3d"
+    }
+  ],
+  "page-164.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "1331e1a51900c20c",
+      "sha16": "5271216475906e0c"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "d0d8798bb3f4ece3",
+      "sha16": "28621fb217611a8f"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        641,
+        854
+      ],
+      "area": 547414,
+      "dhash": "0d6df3db4b2b5b7f",
+      "sha16": "6775edf9ecf109e9"
+    }
+  ],
+  "page-165.pdf": [
+    {
+      "name": "Im6.jp2",
+      "size": [
+        1023,
+        766
+      ],
+      "area": 783618,
+      "dhash": "c5472909c6b6b3e5",
+      "sha16": "9f71ad0bda6cec6e"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        720,
+        960
+      ],
+      "area": 691200,
+      "dhash": "c6e6fa2e374f8ba0",
+      "sha16": "1aada9ebec3a1a1d"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        540
+      ],
+      "area": 388800,
+      "dhash": "64f0f0f0b890b1f3",
+      "sha16": "938ab164bec315e7"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        692,
+        540
+      ],
+      "area": 373680,
+      "dhash": "1978e2227bd85811",
+      "sha16": "c6d142f0ab31b58b"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        692,
+        540
+      ],
+      "area": 373680,
+      "dhash": "eff6e6b2b2424bcb",
+      "sha16": "095888a2b43d90d5"
+    }
+  ],
+  "page-166.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1438,
+        1350
+      ],
+      "area": 1941300,
+      "dhash": "101a1a497476f8c7",
+      "sha16": "0b6763161a938c15"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        699,
+        1350
+      ],
+      "area": 943650,
+      "dhash": "10304b1812525212",
+      "sha16": "f140210fe5e89d57"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        762,
+        1016
+      ],
+      "area": 774192,
+      "dhash": "00101034602c2486",
+      "sha16": "dc6f7379973def79"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        729,
+        547
+      ],
+      "area": 398763,
+      "dhash": "3b7a693b3b9f7bdd",
+      "sha16": "765247805d72d698"
+    },
+    {
+      "name": "Im6.jp2",
+      "size": [
+        729,
+        447
+      ],
+      "area": 325863,
+      "dhash": "66edeb533c85c048",
+      "sha16": "a1132861a5782766"
+    }
+  ],
+  "page-167.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        944
+      ],
+      "area": 1449984,
+      "dhash": "1f1f3f1a9bb39b03",
+      "sha16": "9b56bb3537843699"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        648,
+        770
+      ],
+      "area": 498960,
+      "dhash": "0f2f2f4d39396526",
+      "sha16": "6153bc45a7ddbb74"
+    }
+  ],
+  "page-168.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        855,
+        480
+      ],
+      "area": 410400,
+      "dhash": "058763313018181d",
+      "sha16": "4a681755d00aeca3"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        720,
+        480
+      ],
+      "area": 345600,
+      "dhash": "1e269480206828dc",
+      "sha16": "0538455806341c0a"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        800,
+        411
+      ],
+      "area": 328800,
+      "dhash": "535b6aa91a58cbea",
+      "sha16": "7fcf76b0ad13d5e7"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        679,
+        480
+      ],
+      "area": 325920,
+      "dhash": "4d8491850cae0858",
+      "sha16": "dc11ff85551d84a0"
+    }
+  ],
+  "page-169.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        960,
+        960
+      ],
+      "area": 921600,
+      "dhash": "0e83830e3331cd95",
+      "sha16": "5ac94e88b173e0f7"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        727,
+        564
+      ],
+      "area": 410028,
+      "dhash": "078d27e119193434",
+      "sha16": "5042537d8c738706"
+    }
+  ],
+  "page-170.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        685,
+        351
+      ],
+      "area": 240435,
+      "dhash": "8c8c8d8cb4b4a5a6",
+      "sha16": "72e4886adf7884a4"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        685,
+        329
+      ],
+      "area": 225365,
+      "dhash": "8c80908d0ecc9999",
+      "sha16": "868eceaf5aa3e365"
+    }
+  ],
+  "page-171.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1227
+      ],
+      "area": 1884672,
+      "dhash": "f773dbd948484c7c",
+      "sha16": "6040232cdec6009a"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1080,
+        810
+      ],
+      "area": 874800,
+      "dhash": "b0b060280a1b2900",
+      "sha16": "f98c7654c7aa6e06"
+    }
+  ],
+  "page-172.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        760
+      ],
+      "area": 1167360,
+      "dhash": "db79d8d97173e3c3",
+      "sha16": "ba68efd6391975ff"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        757
+      ],
+      "area": 1162752,
+      "dhash": "fffefbd9da33774e",
+      "sha16": "0294212e1f61a8bd"
+    }
+  ],
+  "page-173.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1170,
+        585
+      ],
+      "area": 684450,
+      "dhash": "7b6973533b33fb73",
+      "sha16": "14aa00306a6747ca"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1170,
+        585
+      ],
+      "area": 684450,
+      "dhash": "9599b6964dc98c96",
+      "sha16": "066d58c5239b734b"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        569,
+        340
+      ],
+      "area": 193460,
+      "dhash": "5969a0716d138785",
+      "sha16": "7afd189a928229a9"
+    }
+  ],
+  "page-174.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        1080
+      ],
+      "area": 1166400,
+      "dhash": "7c0c0c34694b96d3",
+      "sha16": "925487ec7dfa97f8"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        765,
+        766
+      ],
+      "area": 585990,
+      "dhash": "c88cf27170313131",
+      "sha16": "2b9b4a2852cb94ae"
+    }
+  ],
+  "page-175.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        964,
+        687
+      ],
+      "area": 662268,
+      "dhash": "2123324c686a2709",
+      "sha16": "8977a686f8a9b661"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        964,
+        687
+      ],
+      "area": 662268,
+      "dhash": "34686a26224a6a0e",
+      "sha16": "ce5c22b5ce5c7b40"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        964,
+        686
+      ],
+      "area": 661304,
+      "dhash": "00382d251f949c9c",
+      "sha16": "7135c1030ac19e08"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        964,
+        686
+      ],
+      "area": 661304,
+      "dhash": "6138298fccda5800",
+      "sha16": "efa8f7be679551d9"
+    }
+  ],
+  "page-176.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1152,
+        1536
+      ],
+      "area": 1769472,
+      "dhash": "e6fe3d3534161c4f",
+      "sha16": "579d674c4bb67b32"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        615,
+        724
+      ],
+      "area": 445260,
+      "dhash": "988836364f469455",
+      "sha16": "350d94d4cac084f2"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        411,
+        685
+      ],
+      "area": 281535,
+      "dhash": "fffffb9b8f4fdbdb",
+      "sha16": "1a545eaeac06495c"
+    }
+  ],
+  "page-177.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        395,
+        700
+      ],
+      "area": 276500,
+      "dhash": "f500c4cde942409c",
+      "sha16": "d914262264384b0e"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        396,
+        696
+      ],
+      "area": 275616,
+      "dhash": "289396859a93440e",
+      "sha16": "0ee104d8b9dbede9"
+    }
+  ],
+  "page-178.pdf": [],
+  "page-179.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        538
+      ],
+      "area": 826368,
+      "dhash": "365b3c9ccce47272",
+      "sha16": "727535ab86696529"
+    }
+  ],
+  "page-180.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1024,
+        683
+      ],
+      "area": 699392,
+      "dhash": "2327252672f3dddc",
+      "sha16": "03888a89baadc2db"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1024,
+        683
+      ],
+      "area": 699392,
+      "dhash": "3725252725737373",
+      "sha16": "a15ae204d49ea5a0"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        1024,
+        683
+      ],
+      "area": 699392,
+      "dhash": "112727256565e3f3",
+      "sha16": "6334efbf38ac9209"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        960,
+        640
+      ],
+      "area": 614400,
+      "dhash": "1111111312323331",
+      "sha16": "f3f3ff16660dc5f8"
+    },
+    {
+      "name": "Im6.jp2",
+      "size": [
+        960,
+        640
+      ],
+      "area": 614400,
+      "dhash": "a4646464e2f2f2f2",
+      "sha16": "3c3026b76785df16"
+    },
+    {
+      "name": "Im7.jp2",
+      "size": [
+        960,
+        640
+      ],
+      "area": 614400,
+      "dhash": "25a7a56465f2f2f6",
+      "sha16": "be532ee24078b643"
+    }
+  ],
+  "page-181.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        702,
+        882
+      ],
+      "area": 619164,
+      "dhash": "5113331707b3a71e",
+      "sha16": "1636437a82915c39"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        600,
+        373
+      ],
+      "area": 223800,
+      "dhash": "1513336a6979e96c",
+      "sha16": "ea02d1f2ce7286a7"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        303,
+        325
+      ],
+      "area": 98475,
+      "dhash": "2272327269e9ce0d",
+      "sha16": "20136551b4dd8078"
+    }
+  ],
+  "page-182.pdf": [],
+  "page-183.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        872
+      ],
+      "area": 1339392,
+      "dhash": "7c3d5fbaabe92c35",
+      "sha16": "a8606e379ba6c286"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        868
+      ],
+      "area": 1333248,
+      "dhash": "0c67b11f46968f24",
+      "sha16": "f8c8c80e93550ddb"
+    }
+  ],
+  "page-184.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        531,
+        858
+      ],
+      "area": 455598,
+      "dhash": "3a3f9fc2a1d58d9b",
+      "sha16": "7d67a1ef573e2751"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        542,
+        822
+      ],
+      "area": 445524,
+      "dhash": "5e42f07dfdfc7c06",
+      "sha16": "06f1652d02d965bf"
+    }
+  ],
+  "page-185.pdf": [],
+  "page-186.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        872,
+        792
+      ],
+      "area": 690624,
+      "dhash": "cd8a3b311b87ce42",
+      "sha16": "8b3a319f9f9f89cf"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        679,
+        510
+      ],
+      "area": 346290,
+      "dhash": "9053cd894beb8253",
+      "sha16": "f6e2384ba8e1f41a"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        447,
+        309
+      ],
+      "area": 138123,
+      "dhash": "6aac8e9686e1d564",
+      "sha16": "fe89ce663961edb6"
+    }
+  ],
+  "page-187.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        910,
+        682
+      ],
+      "area": 620620,
+      "dhash": "d3b2d240486c49c8",
+      "sha16": "00c92d43dc282914"
+    }
+  ],
+  "page-188.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        833
+      ],
+      "area": 1279488,
+      "dhash": "7c793d2929290983",
+      "sha16": "2bc8c928d3a4c056"
+    }
+  ],
+  "page-189.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        700,
+        778
+      ],
+      "area": 544600,
+      "dhash": "1b6be6e30a322000",
+      "sha16": "b5e6e830855db350"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        692,
+        744
+      ],
+      "area": 514848,
+      "dhash": "1969ad372ecc0403",
+      "sha16": "3c091fc539ace0c5"
+    }
+  ],
+  "page-190.pdf": [],
+  "page-191.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1536,
+        826
+      ],
+      "area": 1268736,
+      "dhash": "cf979f2f6edb9b59",
+      "sha16": "c1182c2d91124af5"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        907,
+        505
+      ],
+      "area": 458035,
+      "dhash": "b9b9793849291858",
+      "sha16": "0c9a55fcc2b2a9c9"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        903,
+        500
+      ],
+      "area": 451500,
+      "dhash": "a58743270717032a",
+      "sha16": "3463b04556f2f730"
+    }
+  ],
+  "page-192.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        944,
+        630
+      ],
+      "area": 594720,
+      "dhash": "69b1330759133383",
+      "sha16": "e5e4196ff278df30"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        859,
+        614
+      ],
+      "area": 527426,
+      "dhash": "43c14f0783870319",
+      "sha16": "c29af9af007e4a23"
+    }
+  ],
+  "page-193.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        840,
+        564
+      ],
+      "area": 473760,
+      "dhash": "8800342d24843433",
+      "sha16": "ddcc4b292118b6fc"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        604,
+        419
+      ],
+      "area": 253076,
+      "dhash": "1f4fb69d99899f9f",
+      "sha16": "2cfa4b0450680681"
+    }
+  ],
+  "page-194.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        910,
+        336
+      ],
+      "area": 305760,
+      "dhash": "afdfcfcbcac8dedf",
+      "sha16": "f88c7bbd06ac216d"
+    }
+  ],
+  "page-195.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        734
+      ],
+      "area": 792720,
+      "dhash": "6266249cae93b964",
+      "sha16": "5f127da2993a9935"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        736,
+        847
+      ],
+      "area": 623392,
+      "dhash": "613d0f93352e1791",
+      "sha16": "44a698f73e3bada2"
+    }
+  ],
+  "page-196.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1157
+      ],
+      "area": 1777152,
+      "dhash": "000028e9fc6880e0",
+      "sha16": "3a1d639c057ac714"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1536,
+        1157
+      ],
+      "area": 1777152,
+      "dhash": "0000091b9f9b1938",
+      "sha16": "aff1e91a3ed8ccbb"
+    }
+  ],
+  "page-197.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        548,
+        975
+      ],
+      "area": 534300,
+      "dhash": "22068840203636f6",
+      "sha16": "b3406402540a5b57"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        546,
+        968
+      ],
+      "area": 528528,
+      "dhash": "374c596befccceca",
+      "sha16": "34bcb6d61c7426a5"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        542,
+        973
+      ],
+      "area": 527366,
+      "dhash": "02fdff4eef70394c",
+      "sha16": "7cd27cb138d1c817"
+    }
+  ],
+  "page-198.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1334,
+        601
+      ],
+      "area": 801734,
+      "dhash": "3f1f9f9e4f8fab2b",
+      "sha16": "071a1f8a6307fe20"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        556,
+        882
+      ],
+      "area": 490392,
+      "dhash": "87cc006c0f718533",
+      "sha16": "5c4d5e6ed88ae2d1"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        663,
+        635
+      ],
+      "area": 421005,
+      "dhash": "5ac94853cbaead05",
+      "sha16": "ce0f3a3eecd2cb6a"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        496,
+        721
+      ],
+      "area": 357616,
+      "dhash": "cc3e63481e3b3b6f",
+      "sha16": "a810130cd812ad86"
+    }
+  ],
+  "page-199.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1405,
+        912
+      ],
+      "area": 1281360,
+      "dhash": "039e2c13c90fa391",
+      "sha16": "1f3081fda40dfca5"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        1406,
+        911
+      ],
+      "area": 1280866,
+      "dhash": "4cccd4921858cdfd",
+      "sha16": "53f3de684f8f81cc"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1404,
+        901
+      ],
+      "area": 1265004,
+      "dhash": "9d191a9adbc9cdc5",
+      "sha16": "943558a697c30457"
+    }
+  ],
+  "page-200.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1080,
+        1440
+      ],
+      "area": 1555200,
+      "dhash": "3805c0b859780e46",
+      "sha16": "81f9aba86f2e283a"
+    }
+  ],
+  "page-201.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        1080,
+        1440
+      ],
+      "area": 1555200,
+      "dhash": "be080dc1f0c86834",
+      "sha16": "387014f2443105ff"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        752,
+        1020
+      ],
+      "area": 767040,
+      "dhash": "1f1d95585cd5b532",
+      "sha16": "cc96cba00455bf7d"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        887,
+        592
+      ],
+      "area": 525104,
+      "dhash": "e6865b9ab6342c69",
+      "sha16": "9d69c9dead1bf8ed"
+    }
+  ],
+  "page-202.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        677,
+        618
+      ],
+      "area": 418386,
+      "dhash": "5c597a37695a9c06",
+      "sha16": "8f5b6a2528138b81"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        661,
+        622
+      ],
+      "area": 411142,
+      "dhash": "565dfbf36dcbd816",
+      "sha16": "21cce2362b6bb2c6"
+    }
+  ],
+  "page-203.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        1152
+      ],
+      "area": 1769472,
+      "dhash": "a0b04d47ce4098be",
+      "sha16": "68b3d7c873148d36"
+    }
+  ],
+  "page-204.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        684,
+        1200
+      ],
+      "area": 820800,
+      "dhash": "031b1c0f0f224119",
+      "sha16": "4f0471995c0dda20"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        680,
+        1197
+      ],
+      "area": 813960,
+      "dhash": "09441e6940000002",
+      "sha16": "ab97970ab70fcdc6"
+    }
+  ],
+  "page-205.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        877,
+        648
+      ],
+      "area": 568296,
+      "dhash": "222866c7b2c30242",
+      "sha16": "a38bc907c6f93e45"
+    }
+  ],
+  "page-206.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1183,
+        748
+      ],
+      "area": 884884,
+      "dhash": "07cfcf1e0c2d6f7b",
+      "sha16": "eddfeea3088a095a"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        968,
+        644
+      ],
+      "area": 623392,
+      "dhash": "3ddf00a03f1f8d87",
+      "sha16": "afec2e188106cab9"
+    }
+  ],
+  "page-207.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        1536,
+        691
+      ],
+      "area": 1061376,
+      "dhash": "d9d9cecfcf06132b",
+      "sha16": "ac3277587d0f3037"
+    }
+  ],
+  "page-208.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        511
+      ],
+      "area": 392448,
+      "dhash": "834313870c071232",
+      "sha16": "52d9f691391819ce"
+    }
+  ],
+  "page-209.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "6d4c62e3c19f8fe5",
+      "sha16": "2eb7ba63499230c0"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "8b0f6676e8970f49",
+      "sha16": "48069933a5357d66"
+    }
+  ],
+  "page-210.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "a5ed6c4d4d233837",
+      "sha16": "b68d45beb8604779"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "efcfa693c9ece7c1",
+      "sha16": "81ddd08b83aba2a3"
+    }
+  ],
+  "page-211.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "000232e29cb43629",
+      "sha16": "7a927886ff3364aa"
+    }
+  ],
+  "page-212.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        768,
+        512
+      ],
+      "area": 393216,
+      "dhash": "030107b3f1f0f6db",
+      "sha16": "0ad534a05ef4d549"
+    }
+  ],
+  "page-213.pdf": [],
+  "page-214.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        524,
+        928
+      ],
+      "area": 486272,
+      "dhash": "f778b8e50d7df9fb",
+      "sha16": "a343c152fcc51a3b"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        527,
+        470
+      ],
+      "area": 247690,
+      "dhash": "34fc9c3c1ed65e47",
+      "sha16": "a30c487f492373cc"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        527,
+        315
+      ],
+      "area": 166005,
+      "dhash": "a7e7d2f5e1f27e13",
+      "sha16": "728aad2e6f3defad"
+    }
+  ],
+  "page-215.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        529,
+        665
+      ],
+      "area": 351785,
+      "dhash": "0e71f36f6b797973",
+      "sha16": "b57969fad7923e01"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        529,
+        655
+      ],
+      "area": 346495,
+      "dhash": "4d1f4f4004932737",
+      "sha16": "518f3b282bf730da"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        527,
+        533
+      ],
+      "area": 280891,
+      "dhash": "602731337d410d0b",
+      "sha16": "88fb04f2afe7825e"
+    }
+  ],
+  "page-216.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        743,
+        495
+      ],
+      "area": 367785,
+      "dhash": "0c0e0d0d0b091d5b",
+      "sha16": "c3af20608eaff82a"
+    },
+    {
+      "name": "Im7.jp2",
+      "size": [
+        743,
+        495
+      ],
+      "area": 367785,
+      "dhash": "01020d4563273b4f",
+      "sha16": "5265d6da88bc1549"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "f8416bd7b1b1f1f0",
+      "sha16": "fe0e53ca9f2753f3"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "af8f7fbf1e56d634",
+      "sha16": "f82da611f3166395"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "cb290f1d27030084",
+      "sha16": "2098823b2042795b"
+    },
+    {
+      "name": "Im6.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "191b0bce9ba566ce",
+      "sha16": "5ef2ca2d1dc284f1"
+    },
+    {
+      "name": "Im8.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "6b734de73052521a",
+      "sha16": "7417ad023dc06c42"
+    },
+    {
+      "name": "Im9.jp2",
+      "size": [
+        742,
+        495
+      ],
+      "area": 367290,
+      "dhash": "820f15d76b6d57f2",
+      "sha16": "45b982c0f9e29a2a"
+    }
+  ],
+  "page-217.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        720,
+        480
+      ],
+      "area": 345600,
+      "dhash": "2f1b1b070366070f",
+      "sha16": "e64ef7d5f3a62d46"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        720,
+        480
+      ],
+      "area": 345600,
+      "dhash": "2f1b0f2f4b0f2763",
+      "sha16": "6618314c7f5ff70b"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        720,
+        480
+      ],
+      "area": 345600,
+      "dhash": "4b03cf0c0e249307",
+      "sha16": "d715b54812031995"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        720,
+        480
+      ],
+      "area": 345600,
+      "dhash": "2400c8c8cc8c8dcb",
+      "sha16": "5f6dc2a21f0c8b8b"
+    }
+  ],
+  "page-218.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        525,
+        706
+      ],
+      "area": 370650,
+      "dhash": "13082b07e327b331",
+      "sha16": "5b76e79e445641c4"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        295,
+        315
+      ],
+      "area": 92925,
+      "dhash": "0190923ed91868ab",
+      "sha16": "da1b33e5b0821cef"
+    }
+  ],
+  "page-219.pdf": [
+    {
+      "name": "Im3.jp2",
+      "size": [
+        382,
+        581
+      ],
+      "area": 221942,
+      "dhash": "34267d72c2860f0a",
+      "sha16": "fdaf8c0a78b20803"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        376,
+        578
+      ],
+      "area": 217328,
+      "dhash": "7d71939081331743",
+      "sha16": "f34a4ce0bba2cb6b"
+    },
+    {
+      "name": "Im4.jp2",
+      "size": [
+        380,
+        558
+      ],
+      "area": 212040,
+      "dhash": "d35353d74526d989",
+      "sha16": "55519cb583f456ce"
+    }
+  ],
+  "page-220.pdf": [
+    {
+      "name": "Im4.jp2",
+      "size": [
+        459,
+        457
+      ],
+      "area": 209763,
+      "dhash": "ccd8bc9cf0624892",
+      "sha16": "ffa0e83c646aeba1"
+    },
+    {
+      "name": "Im5.jp2",
+      "size": [
+        333,
+        528
+      ],
+      "area": 175824,
+      "dhash": "fd813189e5ed892c",
+      "sha16": "eee91b57e150722d"
+    },
+    {
+      "name": "Im2.jp2",
+      "size": [
+        459,
+        306
+      ],
+      "area": 140454,
+      "dhash": "c8f0e4f271f5c0c8",
+      "sha16": "88b6c95a15b4f5e6"
+    },
+    {
+      "name": "Im3.jp2",
+      "size": [
+        461,
+        304
+      ],
+      "area": 140144,
+      "dhash": "7a4be3f3e9d0013b",
+      "sha16": "5bc202487e6518be"
+    }
+  ],
+  "page-221.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        642,
+        479
+      ],
+      "area": 307518,
+      "dhash": "8a9ecbcfcdc623a3",
+      "sha16": "985bd4a011ff03ac"
+    }
+  ],
+  "page-222.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        483,
+        642
+      ],
+      "area": 310086,
+      "dhash": "3004d2cb8da54627",
+      "sha16": "db50afe53ed3f784"
+    }
+  ],
+  "page-223.pdf": [
+    {
+      "name": "Im2.jp2",
+      "size": [
+        481,
+        483
+      ],
+      "area": 232323,
+      "dhash": "8e1737231f492b8e",
+      "sha16": "05205e7548dcba48"
+    }
+  ]
+}

@@ -1,23 +1,6 @@
-"""Ingestion interfaces and data models for MMI-Gram."""
+"""Input ingestion and normalization for PDFs, photographs, and videos."""
 
-from .social_interface import (
-    SocialPlatform,
-    MediaAttachment,
-    SocialPost,
-    SocialMediaCollectorInterface,
-    DeduplicationInterface,
-)
-from .reddit_connector import RedditEarthquakeConnector, ContentHashDeduplicator
-from .pdf_extractor import PDFExtractor, PDFContentResult
+from .normalizer import detect_media_type_and_mime, normalize_input
+from .pdf_extractor import extract_pdf_content
 
-__all__ = [
-    "SocialPlatform",
-    "MediaAttachment",
-    "SocialPost",
-    "SocialMediaCollectorInterface",
-    "DeduplicationInterface",
-    "RedditEarthquakeConnector",
-    "ContentHashDeduplicator",
-    "PDFExtractor",
-    "PDFContentResult",
-]
+__all__ = ["normalize_input", "detect_media_type_and_mime", "extract_pdf_content"]

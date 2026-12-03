@@ -12,10 +12,10 @@ Verifies:
 """
 
 import unittest
-from mmigram.core.state import Coordinates, LocationContext, MMIEstimationResult, StructuralDamageAssessment
+from mmigram.core.models import EventConfig, EvidenceBundle, ModelAssessment, PreparedObservation
+from mmigram.core.state import Coordinates, LocationContext
 from mmigram.geolocation.validator import compare_coordinates, validate_coordinates
-from mmigram.qc.checker import evaluate_quality
-from mmigram.qc.rules import FLAG_COORDINATES_DISAGREE, FLAG_MODEL_LOCATION_UNAVAILABLE
+from mmigram.validation.validator import finalize_observation
 
 
 class TestLocationComparison(unittest.TestCase):
@@ -98,44 +98,40 @@ class TestLocationComparison(unittest.TestCase):
         self.assertIsNone(dist)
         self.assertIn("Neither document text nor multimodal model", details)
 
-    def test_qc_flags_integration_with_location_context(self):
-        """Verify that evaluate_quality sets appropriate QC flags for location context states."""
-        # 1. Model Location Unavailable
-        loc_unavail = LocationContext(
-            coordinates=Coordinates(latitude=21.8803, longitude=95.9848, is_valid=True),
-            document_coordinates=Coordinates(latitude=21.8803, longitude=95.9848, is_valid=True),
-            model_coordinates=None,
-            comparison_status="MODEL_LOCATION_UNAVAILABLE",
-            coordinates_disagree=False,
+    def test_validation_flags_integration_with_location_discrepancy(self):
+        """Verify that canonical finalize_observation flags coordinate discrepancies for review."""
+        ev = EvidenceBundle(
+            file_path="/tmp/test.pdf",
+            file_name="test.pdf",
+            media_type="pdf",
+            mime_type="application/pdf",
+            sha256="a" * 64,
+            file_size_bytes=123,
         )
-        est = MMIEstimationResult(mmi_value=7.0, confidence=0.85, is_calibrated=False)
-        damage = StructuralDamageAssessment(visual_observations="Cracked walls")
-
-        qc_res1 = evaluate_quality(
-            coordinates=loc_unavail.coordinates,
-            estimation=est,
-            damage=damage,
-            location=loc_unavail,
+        prepared = PreparedObservation(
+            evidence=ev,
+            coordinates={
+                "latitude": 21.8803,
+                "longitude": 95.9848,
+                "is_valid": True,
+                "precision_level": "site_decimal",
+                "confidence": 0.9,
+            },
+            coordinate_provenance="DOCUMENT_PARSED",
         )
-        self.assertIn(FLAG_MODEL_LOCATION_UNAVAILABLE, qc_res1.qc_flags)
-
-        # 2. Coordinates Disagree
-        loc_disagree = LocationContext(
-            coordinates=Coordinates(latitude=21.8803, longitude=95.9848, is_valid=True),
-            document_coordinates=Coordinates(latitude=21.8803, longitude=95.9848, is_valid=True),
-            model_coordinates=Coordinates(latitude=21.9750, longitude=96.0830, is_valid=True),
-            comparison_status="COORDINATES_DISAGREE",
-            coordinates_disagree=True,
-            discrepancy_details="Distance 15km",
+        assessment = ModelAssessment(
+            authenticity_assessment="AUTHENTIC_CANDIDATE",
+            relevance_decision="ESTIMABLE",
+            abstained=False,
+            damage_description="Extensive masonry cracking and fallen plaster walls.",
+            damage_mechanism="shaking",
+            mmi_estimation=7.0,
+            raw_uncalibrated_confidence=0.85,
+            model_inferred_coordinates=[21.9750, 96.0830],
         )
-        qc_res2 = evaluate_quality(
-            coordinates=loc_disagree.coordinates,
-            estimation=est,
-            damage=damage,
-            location=loc_disagree,
-        )
-        self.assertIn(FLAG_COORDINATES_DISAGREE, qc_res2.qc_flags)
-        self.assertEqual(qc_res2.qc_status, "FLAGGED")
+        rec = finalize_observation(prepared, assessment, event=EventConfig.myanmar_2025())
+        self.assertIn("COORDINATE_DISCREPANCY", rec.flags)
+        self.assertEqual(rec.status, "REVIEW_REQUIRED")
 
     def test_original_legacy_null_island_rejection(self):
         """

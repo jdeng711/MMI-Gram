@@ -1,0 +1,251 @@
+{
+  "observation_id": "91ee03ca569fe929",
+  "event_id": "us7000pn9s",
+  "file_name": "page-76.pdf",
+  "sha256": "91ee03ca569fe929444f575282e2147169eec8a7eebd7d6e750a71c0594fc4ea",
+  "media_type": "pdf",
+  "status": "ESTIMATED",
+  "flags": [],
+  "export_eligible": true,
+  "model_identifier": "gemini-3.8-flash",
+  "prepared": {
+    "evidence": {
+      "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/2026_Macroseismic_AI_Myanmar/pages/page-76.pdf",
+      "file_name": "page-76.pdf",
+      "media_type": "pdf",
+      "mime_type": "application/pdf",
+      "sha256": "91ee03ca569fe929444f575282e2147169eec8a7eebd7d6e750a71c0594fc4ea",
+      "file_size_bytes": 693215,
+      "extracted_text": "StEER: Building Resilience through Reconnaissance\nGeolocation \n(Address/Coordinates):\nSource:\nCreated by (VAST Member name):\nShort Description: \n[Insert image(s) here]\n76\nKBZ Bank branch at Pyawbwe (20.589678, 96.05242) \nPosted by Myanmar Now on Facebook  \nYeshey Lotay (via Lalrinpuii Tlau)\n5-story KBZ Bank branch at Pyawbwe collapsed, potentially due to \nsoft story failure at the lower levels.",
+      "page_count": 1,
+      "image_count": 5,
+      "width_px": null,
+      "height_px": null,
+      "case_id": null,
+      "caption": null,
+      "source_url": null,
+      "source_attribution": null,
+      "reported_timestamp": null,
+      "user_latitude": null,
+      "user_longitude": null
+    },
+    "duplicate": {
+      "status": "UNIQUE",
+      "is_unique": true,
+      "duplicate_of": null,
+      "sha256_hash": "91ee03ca569fe929444f575282e2147169eec8a7eebd7d6e750a71c0594fc4ea",
+      "perceptual_hash": "fbfbf93d3d590315",
+      "hamming_distance": null,
+      "reason": "Observation media is unique."
+    },
+    "coordinates": {
+      "latitude": 20.589678,
+      "longitude": 96.05242,
+      "source": "document_parsed",
+      "is_valid": true,
+      "validation_error": null,
+      "confidence": 0.9,
+      "is_authoritative": false,
+      "precision_level": "site_decimal",
+      "is_within_regional_bounds": true,
+      "raw_match": "(20.589678, 96.05242)"
+    },
+    "coordinate_provenance": "DOCUMENT_PARSED",
+    "timestamp": {
+      "status": "UNKNOWN",
+      "observed_timestamp_utc": "2025-09-19T17:38:02+00:00",
+      "timestamp_source": "pdf_creation_metadata",
+      "is_capture_time": false,
+      "event_origin_utc": "2025-03-28T06:20:52+00:00",
+      "reason": "PDF document creation/modification metadata (not original photograph capture time). Treated as UNKNOWN capture time."
+    },
+    "metadata_forensics": {
+      "status": "NO_INDICATORS_DETECTED",
+      "indicators": [],
+      "reason": "File metadata present with no synthetic-generator software indicators detected (does not prove authenticity)."
+    }
+  },
+  "analysis": {
+    "authenticity_assessment": "AUTHENTIC_CANDIDATE",
+    "authenticity_reasoning": "The media contains authentic field reconnaissance photos within an academic reconnaissance briefing slide (StEER). Structural failure mechanisms, including column shear and soft-story pancaking of reinforced concrete elements, are physically plausible and consistent with ground shaking. Signage, lighting, rubble distribution, and bystanders appear natural with no visual artifacts of generative AI or CGI.",
+    "authenticity_indicators": [
+      "Physically coherent reinforced concrete ductile and shear failure patterns with exposed rebar and fractured concrete cores",
+      "Consistent natural daylight illumination and matching shadows across all three perspectives",
+      "Authentic context-specific details, such as legitimate bank signage ('KBZ BANK') and regional structural typologies"
+    ],
+    "relevance_decision": "ESTIMABLE",
+    "relevance_reasoning": "The document displays clear, high-resolution photographic evidence of significant structural failure (soft-story pancake collapse of lower floors) in a 5-story reinforced concrete commercial building, allowing for macroseismic intensity assessment based on structural damage indicators.",
+    "abstained": false,
+    "abstention_reason": null,
+    "damage_description": "A 5-story reinforced concrete building housing a bank branch experienced catastrophic soft-story failure at the ground/lower levels. The lower story columns suffered complete shear and crushing failure, causing the upper floors to drop down and pancake onto the lower levels. Substantial debris from crushed concrete, masonry infill, and interior contents is visible at the perimeter. Adjacent low-rise masonry structures appear to remain upright with less catastrophic damage.",
+    "damage_mechanism": "shaking",
+    "mmi_estimation": 8.5,
+    "raw_uncalibrated_confidence": 0.75,
+    "supporting_evidence": [
+      "Severe partial/soft-story collapse of an ordinary substantial reinforced concrete commercial building",
+      "Pancaked slabs and complete failure of vertical load-bearing RC frame columns at lower stories",
+      "Adjacent low-rise masonry structures remain standing despite heavy local debris, indicating strong shaking concentrated on vulnerable multi-story framing"
+    ],
+    "structural_vulnerabilities": [
+      "Soft-story irregularity at the ground floor (common in commercial banking layouts)",
+      "Inadequate shear reinforcement or lack of ductile detailing in reinforced concrete columns",
+      "Stiffness and strength discontinuity across building height"
+    ],
+    "building_type": "Multi-story reinforced concrete frame building with masonry infill",
+    "building_materials": "Reinforced concrete, clay brick/concrete block masonry infill",
+    "location_clue_text": "KBZ Bank branch at Pyawbwe (20.589678, 96.05242)",
+    "model_inferred_coordinates": [
+      20.589678,
+      96.05242
+    ],
+    "scientific_limitations": [
+      "Assessment is primarily based on one prominent collapsed structure, with limited visibility into broader neighborhood-scale damage distributions",
+      "Pre-existing structural deficiencies (e.g., severe soft-story irregularity) can exacerbate failure, potentially leading to an overestimation of local ground motion intensity if interpreted as representative of well-designed structures",
+      "Underlying ground conditions and foundation performance cannot be fully inspected beneath the debris"
+    ],
+    "reasoning": "The observed damage aligns with MMI VIII to IX on the USGS intensity scale. MMI VIII is characterized by 'considerable damage in ordinary substantial buildings with partial collapse', while MMI IX features 'damage great in substantial buildings, with partial or complete collapse'. Because this multi-story reinforced concrete structure suffered a catastrophic soft-story pancaking collapse at its base, but neighboring single-story structures did not completely collapse, an intensity of MMI 8.5 appropriately reflects the heavy structural damage while accounting for the pronounced structural vulnerability of the soft ground story.",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "execution_mode": "live",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 3051,
+      "candidates_tokens": 869,
+      "thoughts_tokens": 2224,
+      "cached_tokens": 0,
+      "total_tokens": 6144,
+      "estimated_cost_usd": 0.013887,
+      "duration_s": 34.136
+    },
+    "raw_prompt": "You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single unstructured multimedia observation without filename hints.\n\nPerform ALL FOUR scientific assessment steps based strictly on the visual media and supplied metadata:\n\n1. AUTHENTICITY ASSESSMENT (Visual screening; never claim proof):\n   - Inspect for generative AI, CGI, or manipulation artifacts (inconsistent illumination/weather physics,\n     garbled signs/plates, distorted faces/hands, physically implausible fractures/debris).\n   - Set 'authenticity_assessment' to 'AUTHENTIC_CANDIDATE', 'SUSPICIOUS_SYNTHETIC', or 'UNCERTAIN'.\n\n2. RELEVANCE & ESTIMABILITY:\n   - Determine whether the media provides usable physical evidence of earthquake shaking, structural damage,\n     or macroseismic effects vs. title slides, regional ShakeMap/GMPE model contours, unrelated scenes, or\n     synthetic media.\n   - Set 'relevance_decision' to 'ESTIMABLE', 'NOT_ESTIMABLE', or 'REVIEW_REQUIRED'.\n\n3. DAMAGE, VULNERABILITY & MECHANISM INTERPRETATION:\n   - Describe observed structural/non-structural/ground effects objectively.\n   - Identify structural vulnerabilities (e.g., URM, soft-story, unrestrained shelving, poor detailing).\n   - Classify 'damage_mechanism' as 'shaking', 'ground_failure' (liquefaction/landslide), 'surface_faulting',\n     'mixed', 'none', or 'unknown'. Do NOT conflate pure fault rupture or liquefaction with shaking MMI.\n\n4. REFERENCE-GROUNDED MMI ESTIMATION OR EXPLICIT ABSTENTION:\n   - Do NOT assume any specific earthquake event or invent missing coordinates/timestamps.\n   - If evidence is 'SUSPICIOUS_SYNTHETIC', 'NOT_ESTIMABLE', purely regional model contours, or insufficient\n     for macroseismic intensity, YOU MUST ABSTAIN: set 'abstained': true, 'mmi_estimation': null,\n     'raw_uncalibrated_confidence': null, and explain in 'abstention_reason'.\n   - Only when supported by the versioned USGS MMI definitions below, provide a numeric 'mmi_estimation'\n     in [1.0, 10.0] and an explicit uncalibrated 'raw_uncalibrated_confidence' in [0.0, 1.0].\n\nSUPPLIED CONTEXT:\n- Media Modality: pdf (application/pdf)\n- Event ID: us7000pn9s\n- Event Origin UTC: 2025-03-28T06:20:52Z\n- Known Coordinates: 20.589678, 96.05242 (source: DOCUMENT_PARSED)\n- Known Timestamp: 2025-09-19T17:38:02+00:00\n- Source Attribution: UNREPORTED\n- File Metadata Check: NO_INDICATORS_DETECTED\n- Extracted PDF Page Text:\nStEER: Building Resilience through Reconnaissance\nGeolocation \n(Address/Coordinates):\nSource:\nCreated by (VAST Member name):\nShort Description: \n[Insert image(s) here]\n76\nKBZ Bank branch at Pyawbwe (20.589678, 96.05242) \nPosted by Myanmar Now on Facebook  \nYeshey Lotay (via Lalrinpuii Tlau)\n5-story KBZ Bank branch at Pyawbwe collapsed, potentially due to \nsoft story failure at the lower levels.\n\nVERSIONED MMI REFERENCE DEFINITIONS (usgs_10level_v1):\nMMI 1 (I. Not Felt): Not felt except by a very few people under especially favorable conditions. Tremors detected only by sensitive seismographs. No damage to structures.\nStructural Indicators: No structural or non-structural damage.\nGround Indicators: No surface ground deformation.\n\nMMI 2 (II. Weak): Felt only by a few persons at rest, especially on upper floors of buildings. Delicately suspended objects may swing slightly. No structural or content damage.\nStructural Indicators: No structural damage; delicately hanging objects may sway.\nGround Indicators: No ground disturbance.\n\nMMI 3 (III. Slight): Felt noticeably indoors, especially on upper floors of buildings, but many people do not recognize it as an earthquake. Standing motor cars may rock slightly. Vibrations similar to the passing of a light truck.\nStructural Indicators: No structural damage; hanging objects swing noticeably.\nGround Indicators: No ground cracks or displacement.\n\nMMI 4 (IV. Moderate): Felt indoors by many, outdoors by few during the day. At night, some awakened. Dishes, windows, doors disturbed; walls make cracking sounds. Sensation like heavy truck striking building. Standing vehicles rocked noticeably.\nStructural Indicators: Dishes, windows, and doors disturbed; walls make creaking sounds; unanchored light objects moved.\nGround Indicators: No ground cracking.\n\nMMI 5 (V. Rather Strong): Felt by nearly everyone; many awakened. Some dishes, glassware, and windows broken; unanchored objects overturned. Plaster may crack or fall in small amounts. Pendulum clocks may stop. Small trees and poles swayed.\nStructural Indicators: Some dishes, windows broken; cracked plaster; unstable objects overturned; pendulum clocks stop.\nGround Indicators: Small trees and utility poles sway noticeably.\n\nMMI 6 (VI. Strong): Felt by all, many frightened and run outdoors. Some heavy furniture moved or overturned; a few instances of fallen plaster or damaged chimneys. Damage slight to moderate in poorly constructed buildings.\nStructural Indicators: Fallen plaster, cracked or broken chimneys; heavy furniture moved; slight damage to poorly built buildings.\nGround Indicators: Felt by all persons outdoors.\n\nMMI 7 (VII. Very Strong): Difficult to stand. Noticed by drivers of motor cars. Damage negligible in buildings of good design and construction; slight to moderate in well-built ordinary structures; considerable damage in poorly built or badly designed structures. Some chimneys broken.\nStructural Indicators: Considerable damage in poorly built or badly designed structures; partial damage to ordinary substantial buildings; chimneys broken; plaster fallen.\nGround Indicators: Waves on ponds; water turbid with mud; small slides along sand/gravel banks.\n\nMMI 8 (VIII. Destructive): Damage slight in specially designed structures; considerable damage in ordinary substantial buildings with partial collapse; great in poorly built structures. Panel walls thrown out of frame structures. Fall of chimneys, factory stacks, monuments, columns, and walls. Heavy furniture overturned.\nStructural Indicators: Partial collapse in ordinary substantial buildings; heavy damage in poorly constructed masonry; panel walls thrown out of framed structures; fall of chimneys and monuments.\nGround Indicators: Conspicuous ground fractures; sand boils or mud ejected in small amounts; changes in well water levels.\n\nMMI 9 (IX. Violent): General panic. Damage considerable in specially designed structures, well-designed frame structures thrown out of plumb. Damage great in substantial buildings, with partial or complete collapse. Buildings shifted off foundations. Conspicuous ground cracking and pipe rupture.\nStructural Indicators: Partial or complete collapse of substantial buildings; well-designed frame structures thrown out of plumb; buildings shifted off foundations; serious damage to reservoirs.\nGround Indicators: Conspicuous ground cracking; underground pipes broken; liquefaction and sand blows prominent.\n\nMMI 10 (X. Intense / Very Violent): Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Ground badly cracked and fissured. Rails bent. Landslides considerable along river banks and steep slopes. Shifted sand and mud.\nStructural Indicators: Most masonry and frame structures destroyed with foundations; bridges destroyed; catastrophic structural failure widespread.\nGround Indicators: Extensive ground fissures; rails bent; massive landslides along river banks and steep slopes; water splashed over river banks.\n\nRespond ONLY with a single valid JSON object conforming to this schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"authenticity_assessment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"AUTHENTIC_CANDIDATE\",\n        \"SUSPICIOUS_SYNTHETIC\",\n        \"UNCERTAIN\"\n      ]\n    },\n    \"authenticity_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"authenticity_indicators\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"relevance_decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"ESTIMABLE\",\n        \"NOT_ESTIMABLE\",\n        \"REVIEW_REQUIRED\"\n      ]\n    },\n    \"relevance_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"abstained\": {\n      \"type\": \"boolean\"\n    },\n    \"abstention_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"damage_description\": {\n      \"type\": \"string\"\n    },\n    \"damage_mechanism\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"shaking\",\n        \"ground_failure\",\n        \"surface_faulting\",\n        \"mixed\",\n        \"none\",\n        \"unknown\"\n      ]\n    },\n    \"mmi_estimation\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ]\n    },\n    \"raw_uncalibrated_confidence\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ],\n      \"minimum\": 0.0,\n      \"maximum\": 1.0\n    },\n    \"supporting_evidence\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"structural_vulnerabilities\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"building_type\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"building_materials\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"location_clue_text\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"model_inferred_coordinates\": {\n      \"type\": [\n        \"array\",\n        \"null\"\n      ],\n      \"items\": {\n        \"type\": \"number\"\n      }\n    },\n    \"scientific_limitations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"authenticity_assessment\",\n    \"authenticity_reasoning\",\n    \"authenticity_indicators\",\n    \"relevance_decision\",\n    \"relevance_reasoning\",\n    \"abstained\",\n    \"damage_description\",\n    \"damage_mechanism\",\n    \"mmi_estimation\",\n    \"raw_uncalibrated_confidence\",\n    \"supporting_evidence\",\n    \"structural_vulnerabilities\",\n    \"scientific_limitations\",\n    \"reasoning\"\n  ]\n}",
+    "raw_response_text": "{\n  \"authenticity_assessment\": \"AUTHENTIC_CANDIDATE\",\n  \"authenticity_reasoning\": \"The media contains authentic field reconnaissance photos within an academic reconnaissance briefing slide (StEER). Structural failure mechanisms, including column shear and soft-story pancaking of reinforced concrete elements, are physically plausible and consistent with ground shaking. Signage, lighting, rubble distribution, and bystanders appear natural with no visual artifacts of generative AI or CGI.\",\n  \"authenticity_indicators\": [\n    \"Physically coherent reinforced concrete ductile and shear failure patterns with exposed rebar and fractured concrete cores\",\n    \"Consistent natural daylight illumination and matching shadows across all three perspectives\",\n    \"Authentic context-specific details, such as legitimate bank signage ('KBZ BANK') and regional structural typologies\"\n  ],\n  \"relevance_decision\": \"ESTIMABLE\",\n  \"relevance_reasoning\": \"The document displays clear, high-resolution photographic evidence of significant structural failure (soft-story pancake collapse of lower floors) in a 5-story reinforced concrete commercial building, allowing for macroseismic intensity assessment based on structural damage indicators.\",\n  \"abstained\": false,\n  \"abstention_reason\": null,\n  \"damage_description\": \"A 5-story reinforced concrete building housing a bank branch experienced catastrophic soft-story failure at the ground/lower levels. The lower story columns suffered complete shear and crushing failure, causing the upper floors to drop down and pancake onto the lower levels. Substantial debris from crushed concrete, masonry infill, and interior contents is visible at the perimeter. Adjacent low-rise masonry structures appear to remain upright with less catastrophic damage.\",\n  \"damage_mechanism\": \"shaking\",\n  \"mmi_estimation\": 8.5,\n  \"raw_uncalibrated_confidence\": 0.75,\n  \"supporting_evidence\": [\n    \"Severe partial/soft-story collapse of an ordinary substantial reinforced concrete commercial building\",\n    \"Pancaked slabs and complete failure of vertical load-bearing RC frame columns at lower stories\",\n    \"Adjacent low-rise masonry structures remain standing despite heavy local debris, indicating strong shaking concentrated on vulnerable multi-story framing\"\n  ],\n  \"structural_vulnerabilities\": [\n    \"Soft-story irregularity at the ground floor (common in commercial banking layouts)\",\n    \"Inadequate shear reinforcement or lack of ductile detailing in reinforced concrete columns\",\n    \"Stiffness and strength discontinuity across building height\"\n  ],\n  \"building_type\": \"Multi-story reinforced concrete frame building with masonry infill\",\n  \"building_materials\": \"Reinforced concrete, clay brick/concrete block masonry infill\",\n  \"location_clue_text\": \"KBZ Bank branch at Pyawbwe (20.589678, 96.05242)\",\n  \"model_inferred_coordinates\": [\n    20.589678,\n    96.05242\n  ],\n  \"scientific_limitations\": [\n    \"Assessment is primarily based on one prominent collapsed structure, with limited visibility into broader neighborhood-scale damage distributions\",\n    \"Pre-existing structural deficiencies (e.g., severe soft-story irregularity) can exacerbate failure, potentially leading to an overestimation of local ground motion intensity if interpreted as representative of well-designed structures\",\n    \"Underlying ground conditions and foundation performance cannot be fully inspected beneath the debris\"\n  ],\n  \"reasoning\": \"The observed damage aligns with MMI VIII to IX on the USGS intensity scale. MMI VIII is characterized by 'considerable damage in ordinary substantial buildings with partial collapse', while MMI IX features 'damage great in substantial buildings, with partial or complete collapse'. Because this multi-story reinforced concrete structure suffered a catastrophic soft-story pancaking collapse at its base, but neighboring single-story structures did not completely collapse, an intensity of MMI 8.5 appropriately reflects the heavy structural damage while accounting for the pronounced structural vulnerability of the soft ground story.\"\n}"
+  },
+  "seismic_intensity": {
+    "mmi_estimation": 8.5,
+    "confidence": 0.75,
+    "is_calibrated": false,
+    "abstained": false,
+    "abstention_reason": null,
+    "damage_description": "A 5-story reinforced concrete building housing a bank branch experienced catastrophic soft-story failure at the ground/lower levels. The lower story columns suffered complete shear and crushing failure, causing the upper floors to drop down and pancake onto the lower levels. Substantial debris from crushed concrete, masonry infill, and interior contents is visible at the perimeter. Adjacent low-rise masonry structures appear to remain upright with less catastrophic damage.",
+    "damage_mechanism": "shaking",
+    "supporting_evidence": [
+      "Severe partial/soft-story collapse of an ordinary substantial reinforced concrete commercial building",
+      "Pancaked slabs and complete failure of vertical load-bearing RC frame columns at lower stories",
+      "Adjacent low-rise masonry structures remain standing despite heavy local debris, indicating strong shaking concentrated on vulnerable multi-story framing"
+    ],
+    "structural_vulnerabilities": [
+      "Soft-story irregularity at the ground floor (common in commercial banking layouts)",
+      "Inadequate shear reinforcement or lack of ductile detailing in reinforced concrete columns",
+      "Stiffness and strength discontinuity across building height"
+    ],
+    "reasoning": "The observed damage aligns with MMI VIII to IX on the USGS intensity scale. MMI VIII is characterized by 'considerable damage in ordinary substantial buildings with partial collapse', while MMI IX features 'damage great in substantial buildings, with partial or complete collapse'. Because this multi-story reinforced concrete structure suffered a catastrophic soft-story pancaking collapse at its base, but neighboring single-story structures did not completely collapse, an intensity of MMI 8.5 appropriately reflects the heavy structural damage while accounting for the pronounced structural vulnerability of the soft ground story.",
+    "scale_id": "usgs_10level_v1"
+  },
+  "geographic_resolution": {
+    "coordinates": {
+      "latitude": 20.589678,
+      "longitude": 96.05242,
+      "source": "document_parsed",
+      "is_valid": true,
+      "validation_error": null,
+      "confidence": 0.9,
+      "is_authoritative": false,
+      "precision_level": "site_decimal",
+      "is_within_regional_bounds": true
+    },
+    "document_coordinates": {
+      "latitude": 20.589678,
+      "longitude": 96.05242,
+      "source": "document_parsed",
+      "is_valid": true,
+      "validation_error": null,
+      "confidence": 0.9,
+      "is_authoritative": false,
+      "precision_level": "site_decimal",
+      "is_within_regional_bounds": true
+    },
+    "model_coordinates": {
+      "latitude": 20.589678,
+      "longitude": 96.05242,
+      "source": "model_inferred_unverified",
+      "is_valid": true,
+      "validation_error": null,
+      "confidence": 0.5,
+      "is_authoritative": false,
+      "precision_level": "model_visual_guess",
+      "is_within_regional_bounds": true
+    },
+    "coordinate_provenance": "DOCUMENT_PARSED",
+    "comparison_status": "COORDINATES_AGREE",
+    "coordinates_disagree": false,
+    "discrepancy_distance_km": 0.0,
+    "discrepancy_details": "Document coordinates (20.5897, 96.0524) and model coordinates (20.5897, 96.0524) agree within 0.0 km (threshold: 10.0 km). Note: model and document coordinates share the same input and do not constitute independent GIS ground truth.",
+    "precision_level": "site_decimal",
+    "has_exportable_site_coordinates": true,
+    "location_clue_text": "KBZ Bank branch at Pyawbwe (20.589678, 96.05242)",
+    "rrup_km": 1.268,
+    "rtrace_km": null,
+    "repi_km": 158.501,
+    "rhypo_km": 158.816
+  },
+  "distances": {
+    "rrup_km": 1.268,
+    "rtrace_km": null,
+    "repi_km": 158.501,
+    "rhypo_km": 158.816,
+    "primary_distance_km": 1.268,
+    "primary_distance_type": "rrup_km",
+    "distance_source": "finite_fault_mesh",
+    "has_finite_fault": true,
+    "has_fault_trace": false,
+    "triangle_count": 32,
+    "segment_count": 0
+  },
+  "validation": {
+    "status": "ESTIMATED",
+    "flags": [],
+    "warnings": [],
+    "fatal_errors": [],
+    "export_eligible": true
+  },
+  "human_in_the_loop": {
+    "review_required": false,
+    "review_status": "NOT_ENQUEUED",
+    "triggers": []
+  },
+  "provenance": {
+    "sha256": "91ee03ca569fe929444f575282e2147169eec8a7eebd7d6e750a71c0594fc4ea",
+    "event_id": "us7000pn9s",
+    "media_type": "pdf",
+    "mime_type": "application/pdf",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "execution_mode": "live",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 3051,
+      "candidates_tokens": 869,
+      "thoughts_tokens": 2224,
+      "cached_tokens": 0,
+      "total_tokens": 6144,
+      "estimated_cost_usd": 0.013887,
+      "duration_s": 34.136
+    }
+  }
+}

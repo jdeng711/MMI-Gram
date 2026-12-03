@@ -1,128 +1,58 @@
 ---
 name: mmi-gram-workflow
-description: Engineering and architectural guidelines for developing, testing, and extending MMI-Gram (Agentic Earthquake Intensity Estimation). Instructs AI coding agents on project conventions, schema contracts, offline safety, and test procedures.
+description: Concise engineering and scientific-integrity protocol for AI coding agents maintaining or extending MMI-Gram (canonical 3-stage pipeline, reference/prompt locations, invariants, review/export rules, testing, and session archival).
 ---
 
-# 🤖 MMI-Gram Coding Agent Skill & Development Protocol
+# MMI-Gram Coding Agent Protocol
 
-> **IMPORTANT DISTINCTION**: This skill is a developer/coding agent meta-skill intended to instruct AI pair programmers and maintainers working on this codebase. It is NOT invoked at runtime by the LangGraph state machine. Runtime state traversal is governed by LangGraph in `src/mmigram/workflow/`.
-
----
-
-## 1. Architectural Roles & Responsibilities
-
-When developing or extending MMI-Gram, respect the strict separation of concerns across subpackages:
-
-1. **`mmigram.core`**:
-   - Contains immutable Pydantic models and data contracts (`ObservationRecord`, `Coordinates`, `QualityControlResult`, etc.).
-   - All state transitions between pipeline stages must conform to these schemas.
-2. **`mmigram.ingestion`**:
-   - Handles physical data acquisition (PDF parsing, text extraction, checksum calculation).
-   - Must handle corrupted files and image-only scanned PDFs without throwing unhandled exceptions.
-3. **`mmigram.adapters`**:
-   - Isolates external model and API dependencies (e.g. `CRAGAdapter` wrapping Clara's Gemini/Pinecone backend).
-   - Enforces pre-flight credential checks (`check_live_prerequisites`) and gates live network calls behind explicit permission flags.
-4. **`mmigram.geolocation`**:
-   - Deterministic spatial extraction and validation.
-   - Parses DMS / decimal coordinates from text, computes Haversine distances, and detects coordinate discrepancies.
-   - **Crucial Rule**: Always preserve `document_coordinates` and `model_coordinates` separately. Never overwrite one with the other.
-5. **`mmigram.qc`**:
-   - Evaluates multi-rule data quality (Null Island, physical MMI range [1.0, 10.0], confidence thresholds, unestimated intensity).
-   - Produces deterministic statuses: `PASSED`, `FLAGGED`, or `REJECTED`.
-6. **`mmigram.review`**:
-   - Implements the Human-in-the-Loop review queue.
-   - Manages atomic JSON persistence so queued items survive process restarts.
-   - Never auto-approve unverified high-intensity records (MMI >= 9.0).
-7. **`mmigram.workflow`**:
-   - Assembles components into LangGraph state graphs (`SteerOfflinePipeline`, `GeneralSteerPipeline`).
-   - Replays offline fixtures in offline mode and routes live execution through adapters.
-8. **`mmigram.telemetry`**:
-   - Structured logging (`StructuredAgentLogger`) for node start/finish events and execution latencies.
-9. **`mmigram.comparison`**:
-   - Formats and exports benchmark results to standardized JSON and CSV tables.
+> This file guides AI coding agents developing this repository. It is **not** loaded at runtime or sent to Gemini. Detailed scientific methodology lives in `docs/methodology.md`; user installation and CLI usage live in `README.md`.
 
 ---
 
-## 2. Core Data Flow & Schema Contracts
+## 1. Research Objective & Canonical Architecture
 
-```
-[Input Document] 
-       │
-       ▼
-[ingest_pdf] ──> Extracted text, page count, SHA-256 hash
-       │
-       ▼
-[extract_mmi] ──> SeismicIntensity: {mmi_estimation, confidence, is_calibrated, reasoning}
-       │
-       ▼
-[parse_geolocation] ──> GeographicResolution: {document_coordinates, model_coordinates, coordinates_disagree, discrepancy_distance_km}
-       │
-       ▼
-[quality_control] ──> QualityControlResult: {status, flags, score}
-       │
-       ├── (PASSED) ──────────> [Auto-Approved Observation]
-       └── (FLAGGED/REJECTED) ─> [human_review] ──> HumanReviewStatus: {review_required: True, triggers: [...]}
-```
+MMI-Gram estimates Modified Mercalli Intensity (MMI) from unstructured post-earthquake multimedia evidence using Gemini and evaluates its contribution to USGS ShakeMap.
+
+Maintain **one canonical 3-stage pipeline** (`MMIGramPipeline` in `src/mmigram/workflow/pipeline.py`) and **one canonical multimodal estimator** (`CanonicalMMIEstimator` in `src/mmigram/inference/estimator.py`) across all modalities:
+
+1. **Prepare observation** (`mmigram.ingestion.normalizer`, `mmigram.preprocess.*`): Normalize inputs into `EvidenceBundle`, compute SHA-256 + logo-excluded content `dHash`, parse strict coordinates and EXIF `DateTimeOriginal` / TZ-aware UTC timestamps, inspect file metadata software tags.
+2. **Analyze observation** (`mmigram.inference.estimator`, `mmigram.inference.gemini_provider`): Run multimodal Gemini reasoning grounded in packaged local MMI definitions (`usgs_10level_v1`), or SHA-256-keyed offline replay.
+3. **Finalize observation** (`mmigram.validation.validator`, `mmigram.review.queue`, `mmigram.seismology.*`): Validate schema/range/consistency, compute finite-fault distances, assign one status (`ESTIMATED`, `ABSTAINED`, `REVIEW_REQUIRED`, `REJECTED`) + `flags[]`, persist human review, and export to ShakeMap 4.5 GeoJSON.
+
+**Authoritative entry points:** `mmigram.workflow.pipeline.MMIGramPipeline`, `mmigram.workflow.batch_runner.BatchRunner`, and `mmigram.cli` (`mmigram analyze|batch|review|export-shakemap|check-config|test`). Do not introduce parallel inference pipelines, keyword-based pre-inference relevance blockers, extra QC scoring layers, or legacy CRAG/vector-store/web-server infrastructure.
 
 ---
 
-## 3. Strict Offline-First & Scientific Rigor Rules
+## 2. Scientific Reference & Prompt Locations
 
-Any agent modifying this repository MUST adhere to these non-negotiable rules:
-
-1. **Zero Unauthorized API Calls**:
-   - Default execution must ALWAYS be offline (`mode="offline"`).
-   - Never call Vertex AI, Gemini, Pinecone, or GCS without explicit user opt-in (`--live` flag or `allow_live_api=True`).
-   - All tests in `tests/` must run 100% offline without network dependencies.
-2. **Zero Fabricated Model Estimates**:
-   - Never invent or fabricate MMI estimates. If a model output is missing, malformed, or out of range, record `mmi_estimation = None` and flag as `UNESTIMATED_INTENSITY`.
-   - Never fall back to arbitrary default numbers (e.g. do NOT default missing MMI to 5.0).
-3. **No Synthetic Ground Truth**:
-   - Clearly distinguish authentic field documents (`server/test_page1.pdf`) from synthetic test fixtures (`tests/fixtures/synthetic_*.pdf`).
-   - Never present a synthetic fixture output as an authoritative scientific ground truth.
-4. **Preserve Legacy Recorded Baselines**:
-   - Keep the recorded StEER Page 1 baseline (`MMI 9.0`, `confidence 0.90`) intact as an observed software regression baseline.
-   - Keep baseline regression tests strictly separated from scientific accuracy tests.
-5. **Null Island Rejection**:
-   - Coordinates at `(0.0, 0.0)` are invalid and must be flagged with `FLAG_NULL_ISLAND` and rejected.
-6. **Credential Safety**:
-   - Never print, log, or commit API keys or service account JSON files.
-   - All credential paths and keys must be loaded via environment variables or gitignored local files.
+- **Runtime MMI reference definitions:** `src/mmigram/assets/mmi_scale_definitions.json`, loaded via `mmigram.seismology.mmi_reference.LocalMMIReference` (pure stdlib, packaged in wheel, fails loudly if missing/corrupt). Never silently edit definitions.
+- **Canonical inference prompt & schema:** `CanonicalMMIEstimator.build_prompt()` and `CANONICAL_ASSESSMENT_SCHEMA` in `src/mmigram/inference/estimator.py`, versioned via `PROMPT_VERSION`. Bump `PROMPT_VERSION` whenever core scientific instructions or output schema semantics change.
 
 ---
 
-## 4. Test Suite Execution & Verification
+## 3. Adding Future Input Adapters
 
-Run the full offline test suite from the repository root:
-
-```bash
-# Run all tests using unittest discovery:
-python3 -m unittest discover -v -s tests -p "test_*.py"
-
-# Or run using the unified CLI:
-python3 -m mmigram.cli test
-```
-
-### Verification Checklist:
-- All 53 tests must pass (52 passed, 1 skipped for live API opt-in).
-- Test execution time must be under 0.5 seconds.
-- No network requests should be attempted during test runs.
+Future ingestion sources (including social media connectors) must be thin adapters in `src/mmigram/ingestion/` that normalize raw source data into `mmigram.core.models.EvidenceBundle`:
+- Compute exact file `sha256`, `mime_type`, and `media_type`.
+- Preserve unknown coordinates, timestamps, and event IDs strictly as `None` / `"unknown"` (never invent or assume Myanmar).
+- Feed the resulting bundle directly into `MMIGramPipeline` without duplicating prompting, coordinate parsing, validation, or export logic.
 
 ---
 
-## 5. How to Extend the Pipeline for New Data Sources
+## 4. Non-Negotiable Scientific & Engineering Invariants
 
-To integrate a new data source (e.g., social media platforms like Reddit, Twitter/X, or Telegram):
+1. **Deterministic vs. Gemini boundary:** Use deterministic Python for hashing, coordinate/timestamp parsing, finite-fault distance geometry, schema validation, cost accounting, atomic persistence, and ShakeMap export. Use Gemini for relevance, damage/vulnerability/mechanism interpretation, visual synthetic-media screening (never proof), and reference-grounded MMI estimation.
+2. **Abstention & uncalibrated uncertainty:** Never fabricate numeric fallbacks (`5.0`, `0.0`, `0.8`). Offline runs without a matching SHA-256 replay record must emit `status="ABSTAINED"` and `mmi_estimation=None`. Model confidence is always `is_calibrated=False`; reject values outside `[0.0, 1.0]` and contradictory `NOT_ESTIMABLE` + numeric MMI or `abstained=True` + numeric MMI outputs (`status="REJECTED"`).
+3. **Provenance integrity:** Preserve `document_coordinates` and `model_coordinates` separately; reject Null Island `(0, 0)` and out-of-range DMS/decimal truncations; read EXIF capture time strictly from sub-IFD `0x8769` tag `36867` (`DateTimeOriginal`), never IFD0 tag `306` (`ModifyDate`); distinguish 3D finite-fault surface `rrup_km` from 1D `LineString` trace distance `rtrace_km` and `repi_km`, applying `PHYSICS_RRUP_ANOMALY` strictly to 3D finite-fault surface `rrup_km`.
+4. **Paid API authorization, retry ownership & budget accounting:** Default execution is strictly offline. Live calls require explicit authorization (`allow_live_api=True`; CLI `--live --confirm-live-api`). `gemini_provider.generate_content_with_telemetry` executes **one bounded request** (`timeout_seconds`, `max_output_tokens`) and records every attempt (success or failure); `BatchRunner` owns retries, checks budget before every attempt, charges failed live attempts conservatively, and keys checkpoints by `(sha256, event_id, provider, model_id, thinking_level, scale_id, prompt_version, mode, context)`. Single-file live CLI runs use `--budget-limit` + `--budget-ledger`. Never print or commit secrets.
+5. **Human review & scientific ShakeMap export:** `HumanReviewQueue` uses atomic fsync writes, fails loudly on corrupt JSON (`ReviewQueueCorruptionError`), validates MMI `[1.0, 10.0]`/`None` and coordinate overrides, preserves `decision_history`, invalidates active approval whenever scientifically relevant provenance changes, and recomputes or explicitly invalidates dependent distances on coordinate overrides. `ObservationRecord.export_eligible` reflects pre-review technical completeness only; `ShakeMapExporter(..., require_expert_approval=True)` enforces expert approval, `event_id` consistency, and live execution mode (excluding dry-run/simulated/mock/`offline_replay` records).
+6. **Immutable historical research artifacts:** Never overwrite `data/events/us7000pn9s/{full_dataset_results,live_pilot_results,sensitivity_p02,baseline_recon,presentation_corrected}/`, `presentation_assets/social_demo_live/`, or `data/runs/canonical_smoke_2026_12_02/`. `BatchRunner` and `cli.py` guard these directories programmatically.
 
-1. **Implement Collector Interface** in `src/mmigram/ingestion/`:
-   - Inherit from the base collector or social media interface.
-   - Normalize ingested posts into `SocialPost` and `MediaAttachment` schemas (`src/mmigram/core/social_models.py`).
-2. **Offline Fixture First**:
-   - Create realistic, anonymized offline fixtures in `tests/fixtures/` with explicit `_metadata: {is_synthetic: true}` provenance.
-   - Implement an offline replay mode in the connector before connecting any live API.
-3. **Connect to Existing QC & Geolocation**:
-   - Convert `SocialPost` attachments into standard `ObservationRecord` objects.
-   - Pass through the existing `QualityControlEngine` and `GeolocationParser`.
-   - Do NOT duplicate QC or coordinate parsing logic.
-4. **Add Offline Integration Tests**:
-   - Verify post normalization, deduplication, caption coordinate extraction, and QC routing.
+---
+
+## 5. Testing & Research Archival Practices
+
+- Keep all tests in `tests/` 100% offline with zero network calls and verify via bare `pytest` after `pip install -e ".[analysis,dev]"`.
+- Focus tests on scientific invariants, reproduced regressions (`tests/test_audit_regressions.py`), unified modality contracts (`tests/test_canonical_pipeline.py`), and packaging/retired-path integrity (`tests/test_security_and_packaging.py`) — avoid testing obsolete internals or hardcoding brittle test counts in docs.
+- Commit work in coherent, reviewable milestones on feature branches; never merge into `main` without explicit researcher review.
+- Archive major design decisions, live inference runs, and audit responses in `docs/research/antigravity_sessions/` and index significant milestones in `docs/research/INDEX.md`.

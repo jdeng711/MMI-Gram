@@ -160,3 +160,19 @@ class PDFExtractor:
                 extraction_status="CORRUPTED_PDF",
                 error_message=f"pypdf encountered a parsing error: {e}",
             )
+
+
+def extract_pdf_content(file_path: Union[str, Path]) -> Dict[str, Any]:
+    """Convenience wrapper returning PDF extraction dictionary including embedded image count."""
+    extractor = PDFExtractor()
+    result = extractor.extract(file_path).to_dict()
+    image_count = 0
+    if result.get("is_valid_pdf") and PYPDF_AVAILABLE:
+        try:
+            reader = pypdf.PdfReader(str(file_path))
+            for page in reader.pages:
+                image_count += len(list(page.images))
+        except Exception:
+            image_count = 0
+    result["image_count"] = image_count
+    return result

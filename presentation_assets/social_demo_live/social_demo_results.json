@@ -1,0 +1,306 @@
+{
+  "generated_at_utc": "2026-12-02T12:34:10.348789+00:00",
+  "execution_mode": "live",
+  "total_photographs": 2,
+  "estimated_count": 1,
+  "abstained_count": 1,
+  "total_estimated_cost_usd": 0.020803,
+  "results": [
+    {
+      "case_id": "PHOTO-01",
+      "category": "blind_social_media_evaluation",
+      "execution_mode": "live",
+      "is_synthetic_dryrun_fixture": false,
+      "model_identifier": "ai_studio:gemini-3.8-flash [Thinking:HIGH]",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/photo_01.jpeg",
+        "file_name": "photo_01.jpeg",
+        "file_size_bytes": 356792,
+        "mime_type": "image/jpeg",
+        "width_px": 1140,
+        "height_px": 760,
+        "sha256": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+        "perceptual_dhash": "93438d13494b172f",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "UNREPORTED",
+        "caption": "UNREPORTED",
+        "reported_timestamp": "UNREPORTED (not invented)",
+        "event_id": "UNREPORTED",
+        "source_attribution": "UNREPORTED"
+      },
+      "authenticity_assessment": {
+        "deterministic_metadata_status": "NO_INDICATORS_DETECTED",
+        "deterministic_metadata_reason": "No synthetic AI generation indicators detected in document text or metadata (uncalibrated heuristic).",
+        "deterministic_indicators": [],
+        "gemini_visual_status": "AUTHENTIC_CANDIDATE",
+        "gemini_visual_reasoning": "The image exhibits natural optical characteristics, coherent interior fluorescent illumination, crisp reflections on floor tiles, and authentic perspective. Text on product packaging, shelf labels, and the overhead '\u670d\u52d9\u53f0' (service counter) sign is clear, correct Traditional Chinese and Korean, with no generative AI anomalies, distorted anatomies, or digital compositing artifacts.",
+        "gemini_visual_indicators": [
+          "Coherent lighting, shadows, and realistic fluid dynamics of spilled liquid",
+          "Legible and authentic typography on shelf price tags and packaging (Traditional Chinese and Korean)",
+          "Natural human anatomy, posture, and clothing folds of the retail worker",
+          "Consistent architectural perspective and shelf geometry"
+        ]
+      },
+      "screening_provenance": {
+        "deterministic_rules": {
+          "duplicate_gate": {
+            "status": "UNIQUE",
+            "is_unique": true,
+            "duplicate_of": null,
+            "sha256_hash": "afa1d0d24a0cf717900f876261ae5a43a8a69376f07e4ea0756006c83e0e074c",
+            "perceptual_hash": "93438d13494b172f",
+            "hamming_distance": null,
+            "reason": "Observation media is unique."
+          },
+          "authenticity_metadata_gate": {
+            "status": "NO_INDICATORS_DETECTED",
+            "is_authentic_candidate": true,
+            "suspicion_level": "none",
+            "heuristic_score": 0.0,
+            "is_calibrated": false,
+            "reason": "No synthetic AI generation indicators detected in document text or metadata (uncalibrated heuristic).",
+            "indicators_detected": [],
+            "review_required": false
+          },
+          "temporal_gate": {
+            "status": "EVENT_AND_TIME_UNREPORTED",
+            "is_valid": true,
+            "reason": "Event origin time is unreported; no Myanmar or other event origin was assumed."
+          },
+          "coordinate_text_parser": "UNREPORTED"
+        },
+        "gemini_visual_assessment": {
+          "authenticity_assessment": "AUTHENTIC_CANDIDATE",
+          "relevance_decision": "ESTIMABLE",
+          "relevance_reasoning": "The photograph shows contents disturbance in a supermarket aisle where bottles and small packaged goods have fallen from shelves onto the floor, causing breakage and spillage of liquids. This directly reflects non-structural shaking intensity.",
+          "is_earthquake_relevant": true
+        }
+      },
+      "ai_damage_description": "Non-structural contents disturbance: multiple glass bottles and small boxed items have shaken off retail display shelves onto the polished tile floor. Several glass bottles containing dark liquid (e.g., soy sauce or vinegar) have shattered, leaving broken glass and puddles of spilled liquid. The vast majority of stock on the multi-tier shelves remains upright and in place. No structural deformation of the metal gondola shelving, ceiling, walls, or floor is observed.",
+      "mmi_result": {
+        "status": "ESTIMATED",
+        "mmi_estimation": 5.2,
+        "raw_model_mmi_before_gate": 5.2,
+        "abstention_reason": null,
+        "raw_uncalibrated_confidence": 0.78,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [
+        "Unanchored objects (bottles, small packages) overturned and fallen from shelves",
+        "Some glassware/bottles broken upon impact with the floor",
+        "Majority of merchandise remains stably positioned on shelves without widespread collapse",
+        "Metal retail shelving units remain structurally stable and plumb"
+      ],
+      "identified_structural_vulnerabilities": [
+        "Retail display shelving without lip restraints, wire fences, or retaining bars to prevent contents from sliding off during lateral ground acceleration"
+      ],
+      "location_provenance": {
+        "active_coordinates": null,
+        "user_provided_coordinates": null,
+        "caption_parsed_coordinates": null,
+        "model_inferred_coordinates": null,
+        "location_clue_text": "Signage reads '\u670d\u52d9\u53f0' (Service Counter) in Traditional Chinese; price tags display prices in New Taiwan Dollars format; East Asian (Taiwanese) retail setting.",
+        "provenance_status": "UNKNOWN (Not provided and not invented)",
+        "is_authoritative": false,
+        "rrup_km": null,
+        "repi_km": null
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [],
+        "qc_warnings": [
+          "QC: INVALID_COORDINATES",
+          "QC: UNVERIFIED_ESTIMATE",
+          "Reported timestamp is UNREPORTED (not invented; origin attribution requires human check)."
+        ]
+      },
+      "scientific_limitations": [
+        "Single interior vantage point cannot capture exterior structural behavior or building structural system performance",
+        "Vulnerability of retail shelf items depends heavily on shelf height, shelf orientation relative to seismic waves, friction, and packing density",
+        "Exact geolocation and specific earthquake event cannot be uniquely established from visual evidence alone",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "In accordance with USGS MMI criteria, MMI V is characterized by unanchored objects being overturned and some glassware breaking, while MMI VI involves widespread falling of store goods and furniture moving. Here, a limited number of bottles and packages have fallen and broken while the vast majority remain stable, indicating ground shaking intensity at the low-to-mid MMI V range (~5.0 to 5.3).",
+      "token_usage": {
+        "calls": 1,
+        "prompt_tokens": 3409,
+        "candidates_tokens": 789,
+        "thoughts_tokens": 1193,
+        "cached_tokens": 0,
+        "total_tokens": 5391,
+        "estimated_cost_usd": 0.009989,
+        "invocations": [
+          {
+            "model_identifier": "gemini-3.8-flash",
+            "thinking_level": "HIGH",
+            "prompt_tokens": 3409,
+            "candidates_tokens": 789,
+            "thoughts_tokens": 1193,
+            "cached_tokens": 0,
+            "total_tokens": 5391,
+            "input_price_per_m": 0.75,
+            "cached_price_per_m": 0.075,
+            "output_price_per_m": 3.75,
+            "estimated_cost_usd": 0.009989,
+            "duration_s": 23.759
+          }
+        ]
+      },
+      "inference_prompt": "You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single\nmanually supplied social media image without filename or expected classification hints.\n\nPerform ALL FOUR steps strictly based ONLY on the visual content of the image and any explicitly supplied metadata:\n\n1. AUTHENTICITY SCREENING (Mandatory First Check):\n   - Carefully examine the image for signs of generative AI, CGI, digital compositing, or synthetic rendering\n     (e.g., inconsistent illumination/weather physics, cinematic/hyper-symmetrical composition, distorted faces,\n     hands, illegible/garbled store signs or license plates, physically implausible ground fissures or floating debris,\n     or staged/unrealistic disaster tropes).\n   - Set \"authenticity_assessment\" to:\n     * \"SUSPICIOUS_SYNTHETIC\" if generative AI, CGI, or manipulation indicators are visible,\n     * \"UNCERTAIN\" if authenticity cannot be determined reliably,\n     * \"AUTHENTIC_CANDIDATE\" only if it appears consistent with a real camera photograph.\n   - Detail concrete visual indicators in \"authenticity_indicators\" and \"authenticity_reasoning\".\n\n2. RELEVANCE SCREENING:\n   - Determine whether the image depicts genuine earthquake shaking/damage/ground effects vs. unrelated,\n     synthetic, or ambiguous scenes.\n   - Set \"relevance_decision\" to \"ESTIMABLE\", \"NOT_ESTIMABLE\", or \"REVIEW_REQUIRED\" with \"relevance_reasoning\".\n\n3. DAMAGE / MACROSEISMIC INTERPRETATION:\n   - Describe visible structural damage, non-structural/household contents disturbance, or ground effects objectively.\n   - Explicitly identify structural vulnerabilities (e.g., unreinforced masonry, shelving without restraints,\n     soft-story, poor mortar) and distinguish permanent fault displacement / geotechnical failure from shaking.\n\n4. MMI ESTIMATION OR EXPLICIT ABSTENTION:\n   - Do NOT assume any specific event (e.g., do NOT assume Myanmar) unless explicitly stated in metadata.\n   - Do NOT invent missing coordinates, timestamps, or city names; return null for \"model_inferred_coordinates\"\n     if no reliable location evidence exists in the image/metadata.\n   - If the image is \"SUSPICIOUS_SYNTHETIC\", non-earthquake (\"NOT_ESTIMABLE\"), or lacks sufficient macroseismic\n     evidence, you MUST ABSTAIN: set \"abstained\": true, \"mmi_estimation\": null, and state \"abstention_reason\".\n   - Only if authentic AND sufficiently supported by the 10 USGS MMI definitions below, provide a numeric\n     \"mmi_estimation\" (1.0-10.0) alongside \"raw_uncalibrated_confidence\" in [0.0, 1.0].\n\nSUPPLIED METADATA:\n- Event ID: UNREPORTED (do not assume any event)\n- Source Attribution: UNREPORTED\n- Source URL: UNREPORTED\n- Reported Timestamp: UNREPORTED (do not invent)\n- Known Coordinates: UNREPORTED (do not invent)\n- Caption: UNREPORTED\n\nOFFICIAL USGS 10-LEVEL MMI DEFINITIONS (Reference Grounding):\nI. Not Felt: Not felt except by a very few people under especially favorable conditions. Tremors detected only by sensitive seismographs. No damage to structures.\nStructural Indicators: No structural or non-structural damage.\nGround Indicators: No surface ground deformation.\n\nII. Weak: Felt only by a few persons at rest, especially on upper floors of buildings. Delicately suspended objects may swing slightly. No structural or content damage.\nStructural Indicators: No structural damage; delicately hanging objects may sway.\nGround Indicators: No ground disturbance.\n\nIII. Slight: Felt noticeably indoors, especially on upper floors of buildings, but many people do not recognize it as an earthquake. Standing motor cars may rock slightly. Vibrations similar to the passing of a light truck.\nStructural Indicators: No structural damage; hanging objects swing noticeably.\nGround Indicators: No ground cracks or displacement.\n\nIV. Moderate: Felt indoors by many, outdoors by few during the day. At night, some awakened. Dishes, windows, doors disturbed; walls make cracking sounds. Sensation like heavy truck striking building. Standing vehicles rocked noticeably.\nStructural Indicators: Dishes, windows, and doors disturbed; walls make creaking sounds; unanchored light objects moved.\nGround Indicators: No ground cracking.\n\nV. Rather Strong: Felt by nearly everyone; many awakened. Some dishes, glassware, and windows broken; unanchored objects overturned. Plaster may crack or fall in small amounts. Pendulum clocks may stop. Small trees and poles swayed.\nStructural Indicators: Some dishes, windows broken; cracked plaster; unstable objects overturned; pendulum clocks stop.\nGround Indicators: Small trees and utility poles sway noticeably.\n\nVI. Strong: Felt by all, many frightened and run outdoors. Some heavy furniture moved or overturned; a few instances of fallen plaster or damaged chimneys. Damage slight to moderate in poorly constructed buildings.\nStructural Indicators: Fallen plaster, cracked or broken chimneys; heavy furniture moved; slight damage to poorly built buildings.\nGround Indicators: Felt by all persons outdoors.\n\nVII. Very Strong: Difficult to stand. Noticed by drivers of motor cars. Damage negligible in buildings of good design and construction; slight to moderate in well-built ordinary structures; considerable damage in poorly built or badly designed structures. Some chimneys broken.\nStructural Indicators: Considerable damage in poorly built or badly designed structures; partial damage to ordinary substantial buildings; chimneys broken; plaster fallen.\nGround Indicators: Waves on ponds; water turbid with mud; small slides along sand/gravel banks.\n\nVIII. Destructive: Damage slight in specially designed structures; considerable damage in ordinary substantial buildings with partial collapse; great in poorly built structures. Panel walls thrown out of frame structures. Fall of chimneys, factory stacks, monuments, columns, and walls. Heavy furniture overturned.\nStructural Indicators: Partial collapse in ordinary substantial buildings; heavy damage in poorly constructed masonry; panel walls thrown out of framed structures; fall of chimneys and monuments.\nGround Indicators: Conspicuous ground fractures; sand boils or mud ejected in small amounts; changes in well water levels.\n\nIX. Violent: General panic. Damage considerable in specially designed structures, well-designed frame structures thrown out of plumb. Damage great in substantial buildings, with partial or complete collapse. Buildings shifted off foundations. Conspicuous ground cracking and pipe rupture.\nStructural Indicators: Partial or complete collapse of substantial buildings; well-designed frame structures thrown out of plumb; buildings shifted off foundations; serious damage to reservoirs.\nGround Indicators: Conspicuous ground cracking; underground pipes broken; liquefaction and sand blows prominent.\n\nX. Intense / Very Violent: Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Ground badly cracked and fissured. Rails bent. Landslides considerable along river banks and steep slopes. Shifted sand and mud.\nStructural Indicators: Most masonry and frame structures destroyed with foundations; bridges destroyed; catastrophic structural failure widespread.\nGround Indicators: Extensive ground fissures; rails bent; massive landslides along river banks and steep slopes; water splashed over river banks.\n\nRespond ONLY with a valid JSON object matching this exact schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"authenticity_assessment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"AUTHENTIC_CANDIDATE\",\n        \"SUSPICIOUS_SYNTHETIC\",\n        \"UNCERTAIN\"\n      ]\n    },\n    \"authenticity_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"authenticity_indicators\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"relevance_decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"ESTIMABLE\",\n        \"NOT_ESTIMABLE\",\n        \"REVIEW_REQUIRED\"\n      ]\n    },\n    \"relevance_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"is_earthquake_relevant\": {\n      \"type\": \"boolean\"\n    },\n    \"abstained\": {\n      \"type\": \"boolean\"\n    },\n    \"abstention_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"damage_description\": {\n      \"type\": \"string\"\n    },\n    \"mmi_estimation\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ]\n    },\n    \"raw_uncalibrated_confidence\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ],\n      \"minimum\": 0.0,\n      \"maximum\": 1.0\n    },\n    \"supporting_evidence\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"structural_vulnerabilities\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"building_type\": {\n      \"type\": \"string\"\n    },\n    \"building_materials\": {\n      \"type\": \"string\"\n    },\n    \"fault_displacement_or_ground_failure\": {\n      \"type\": \"boolean\"\n    },\n    \"location_clue_text\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"model_inferred_coordinates\": {\n      \"type\": [\n        \"array\",\n        \"null\"\n      ],\n      \"items\": {\n        \"type\": \"number\"\n      }\n    },\n    \"scientific_limitations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"authenticity_assessment\",\n    \"authenticity_reasoning\",\n    \"authenticity_indicators\",\n    \"relevance_decision\",\n    \"relevance_reasoning\",\n    \"is_earthquake_relevant\",\n    \"abstained\",\n    \"damage_description\",\n    \"mmi_estimation\",\n    \"raw_uncalibrated_confidence\",\n    \"supporting_evidence\",\n    \"structural_vulnerabilities\",\n    \"fault_displacement_or_ground_failure\",\n    \"scientific_limitations\",\n    \"reasoning\"\n  ]\n}",
+      "raw_gemini_response": "{\n  \"authenticity_assessment\": \"AUTHENTIC_CANDIDATE\",\n  \"authenticity_reasoning\": \"The image exhibits natural optical characteristics, coherent interior fluorescent illumination, crisp reflections on floor tiles, and authentic perspective. Text on product packaging, shelf labels, and the overhead '\u670d\u52d9\u53f0' (service counter) sign is clear, correct Traditional Chinese and Korean, with no generative AI anomalies, distorted anatomies, or digital compositing artifacts.\",\n  \"authenticity_indicators\": [\n    \"Coherent lighting, shadows, and realistic fluid dynamics of spilled liquid\",\n    \"Legible and authentic typography on shelf price tags and packaging (Traditional Chinese and Korean)\",\n    \"Natural human anatomy, posture, and clothing folds of the retail worker\",\n    \"Consistent architectural perspective and shelf geometry\"\n  ],\n  \"relevance_decision\": \"ESTIMABLE\",\n  \"relevance_reasoning\": \"The photograph shows contents disturbance in a supermarket aisle where bottles and small packaged goods have fallen from shelves onto the floor, causing breakage and spillage of liquids. This directly reflects non-structural shaking intensity.\",\n  \"is_earthquake_relevant\": true,\n  \"abstained\": false,\n  \"abstention_reason\": null,\n  \"damage_description\": \"Non-structural contents disturbance: multiple glass bottles and small boxed items have shaken off retail display shelves onto the polished tile floor. Several glass bottles containing dark liquid (e.g., soy sauce or vinegar) have shattered, leaving broken glass and puddles of spilled liquid. The vast majority of stock on the multi-tier shelves remains upright and in place. No structural deformation of the metal gondola shelving, ceiling, walls, or floor is observed.\",\n  \"mmi_estimation\": 5.2,\n  \"raw_uncalibrated_confidence\": 0.78,\n  \"supporting_evidence\": [\n    \"Unanchored objects (bottles, small packages) overturned and fallen from shelves\",\n    \"Some glassware/bottles broken upon impact with the floor\",\n    \"Majority of merchandise remains stably positioned on shelves without widespread collapse\",\n    \"Metal retail shelving units remain structurally stable and plumb\"\n  ],\n  \"structural_vulnerabilities\": [\n    \"Retail display shelving without lip restraints, wire fences, or retaining bars to prevent contents from sliding off during lateral ground acceleration\"\n  ],\n  \"building_type\": \"Commercial retail supermarket\",\n  \"building_materials\": \"Steel shelving units, ceramic/porcelain floor tiles, concrete/masonry commercial structure (implied interior)\",\n  \"fault_displacement_or_ground_failure\": false,\n  \"location_clue_text\": \"Signage reads '\u670d\u52d9\u53f0' (Service Counter) in Traditional Chinese; price tags display prices in New Taiwan Dollars format; East Asian (Taiwanese) retail setting.\",\n  \"model_inferred_coordinates\": null,\n  \"scientific_limitations\": [\n    \"Single interior vantage point cannot capture exterior structural behavior or building structural system performance\",\n    \"Vulnerability of retail shelf items depends heavily on shelf height, shelf orientation relative to seismic waves, friction, and packing density\",\n    \"Exact geolocation and specific earthquake event cannot be uniquely established from visual evidence alone\"\n  ],\n  \"reasoning\": \"In accordance with USGS MMI criteria, MMI V is characterized by unanchored objects being overturned and some glassware breaking, while MMI VI involves widespread falling of store goods and furniture moving. Here, a limited number of bottles and packages have fallen and broken while the vast majority remain stable, indicating ground shaking intensity at the low-to-mid MMI V range (~5.0 to 5.3).\"\n}"
+    },
+    {
+      "case_id": "PHOTO-02",
+      "category": "blind_social_media_evaluation",
+      "execution_mode": "live",
+      "is_synthetic_dryrun_fixture": false,
+      "model_identifier": "ai_studio:gemini-3.8-flash [Thinking:HIGH]",
+      "reference_grounding": "10 local USGS MMI definitions (10 levels, usgs_10level_v1)",
+      "original_photograph": {
+        "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/MMI-Gram-Clean/data/social_demo/photo_02.jpeg",
+        "file_name": "photo_02.jpeg",
+        "file_size_bytes": 270502,
+        "mime_type": "image/jpeg",
+        "width_px": 800,
+        "height_px": 800,
+        "sha256": "f33e23c55fc84165214002ce4543a8ea8b5b4204c272ac3fb7cfdb7b591fffb5",
+        "perceptual_dhash": "699b872f07b61636",
+        "duplicate_status": "UNIQUE"
+      },
+      "supplied_metadata": {
+        "source_url": "UNREPORTED",
+        "caption": "UNREPORTED",
+        "reported_timestamp": "UNREPORTED (not invented)",
+        "event_id": "UNREPORTED",
+        "source_attribution": "UNREPORTED"
+      },
+      "authenticity_assessment": {
+        "deterministic_metadata_status": "NO_INDICATORS_DETECTED",
+        "deterministic_metadata_reason": "No synthetic AI generation indicators detected in document text or metadata (uncalibrated heuristic).",
+        "deterministic_indicators": [],
+        "gemini_visual_status": "SUSPICIOUS_SYNTHETIC",
+        "gemini_visual_reasoning": "The image displays unmistakable visual hallmarks of generative AI synthesis. These include a physically implausible central road chasm with stylized smoke/dust plumes rising despite an active, heavy rainstorm; severe aerodynamic inconsistencies where background trees are bent double by gale-force winds while foreground pedestrians walk or pose without corresponding wind effects on hair or clothing; stereotypical cinematic composition and melodramatic expressions; garbled, illegible markings and lightbars on background emergency vehicles; and artificially scattered, intact bricks resting neatly on pristine wet pavement.",
+        "gemini_visual_indicators": [
+          "Physically implausible central ground fissure emitting smoke or dust during heavy rainfall",
+          "Inconsistent wind physics: hurricane-level bending of trees juxtaposed with static pedestrian clothing and hair",
+          "Cinematic character poses and facial features characteristic of modern image-generation models",
+          "Garbled, non-functional text, license plates, and emergency vehicle lightbars",
+          "Unrealistically isolated, neatly placed brick debris on wet asphalt without corresponding localized rubble heaps",
+          "Hyper-dramatic atmospheric composition combining multiple conflicting disaster tropes (earthquake chasm, tornado wind, deluge)"
+        ]
+      },
+      "screening_provenance": {
+        "deterministic_rules": {
+          "duplicate_gate": {
+            "status": "UNIQUE",
+            "is_unique": true,
+            "duplicate_of": null,
+            "sha256_hash": "f33e23c55fc84165214002ce4543a8ea8b5b4204c272ac3fb7cfdb7b591fffb5",
+            "perceptual_hash": "699b872f07b61636",
+            "hamming_distance": null,
+            "reason": "Observation media is unique."
+          },
+          "authenticity_metadata_gate": {
+            "status": "NO_INDICATORS_DETECTED",
+            "is_authentic_candidate": true,
+            "suspicion_level": "none",
+            "heuristic_score": 0.0,
+            "is_calibrated": false,
+            "reason": "No synthetic AI generation indicators detected in document text or metadata (uncalibrated heuristic).",
+            "indicators_detected": [],
+            "review_required": false
+          },
+          "temporal_gate": {
+            "status": "EVENT_AND_TIME_UNREPORTED",
+            "is_valid": true,
+            "reason": "Event origin time is unreported; no Myanmar or other event origin was assumed."
+          },
+          "coordinate_text_parser": "UNREPORTED"
+        },
+        "gemini_visual_assessment": {
+          "authenticity_assessment": "SUSPICIOUS_SYNTHETIC",
+          "relevance_decision": "NOT_ESTIMABLE",
+          "relevance_reasoning": "The image is an AI-generated synthetic rendering depicting a fictionalized disaster scene rather than an authentic earthquake event. Synthetic media cannot be used to quantify actual ground shaking or damage.",
+          "is_earthquake_relevant": false
+        }
+      },
+      "ai_damage_description": "The synthetic scene depicts a prominent jagged fissure running down the centerline of an asphalt street, scattered individual bricks, a collapsed storefront canopy/awning on the left, cracked brick facades on multi-story row buildings, and downed tree branches amidst severe weather effects.",
+      "mmi_result": {
+        "status": "ABSTAINED",
+        "mmi_estimation": null,
+        "raw_model_mmi_before_gate": null,
+        "abstention_reason": "The image is determined to be synthetic (generative AI) and does not depict a genuine physical earthquake event. Macroseismic intensity evaluation is strictly abstained to prevent data contamination.",
+        "raw_uncalibrated_confidence": null,
+        "is_calibrated": false
+      },
+      "supporting_evidence": [],
+      "identified_structural_vulnerabilities": [
+        "Unreinforced brick masonry (simulated)",
+        "Unanchored street-facing canopies/parapets (simulated)"
+      ],
+      "location_provenance": {
+        "active_coordinates": null,
+        "user_provided_coordinates": null,
+        "caption_parsed_coordinates": null,
+        "model_inferred_coordinates": null,
+        "location_clue_text": null,
+        "provenance_status": "UNKNOWN (Not provided and not invented)",
+        "is_authoritative": false,
+        "rrup_km": null,
+        "repi_km": null
+      },
+      "physics_and_qc_warnings": {
+        "qc_status": "REJECTED",
+        "physics_warnings": [
+          "Permanent fault displacement or geotechnical ground failure indicated; displacement alone is not an index of vibratory ground shaking."
+        ],
+        "qc_warnings": [
+          "QC: INVALID_COORDINATES",
+          "QC: UNESTIMATED_INTENSITY",
+          "QC: INVALID_MMI_RANGE",
+          "Reported timestamp is UNREPORTED (not invented; origin attribution requires human check).",
+          "Gemini Visual Authenticity warning (SUSPICIOUS_SYNTHETIC): The image displays unmistakable visual hallmarks of generative AI synthesis. These include a physically implausible central road chasm with stylized smoke/dust plumes rising despite an active, heavy rainstorm; severe aerodynamic inconsistencies where background trees are bent double by gale-force winds while foreground pedestrians walk or pose without corresponding wind effects on hair or clothing; stereotypical cinematic composition and melodramatic expressions; garbled, illegible markings and lightbars on background emergency vehicles; and artificially scattered, intact bricks resting neatly on pristine wet pavement."
+        ]
+      },
+      "scientific_limitations": [
+        "Image is entirely synthetic and lacks physical ground truth",
+        "Structural failures and ground fissures depicted reflect generative model tropes rather than empirical geophysical mechanisms",
+        "Cannot be used for macroseismic intensity or seismic hazard assessments",
+        "Single-source social media observation without independent engineering inspection or ShakeMap validation.",
+        "Model confidence is raw and uncalibrated (is_calibrated: false); not an empirical error bar."
+      ],
+      "reasoning": "Visual inspection reveals multiple classic indicators of synthetic image generation, including physically impossible weather/fissure interactions, inconsistent wind dynamics, and characteristic generative AI facial and vehicle rendering artifacts. Because this media is synthetic and does not capture a genuine seismic event, macroseismic estimation cannot be scientifically performed, mandating formal abstention.",
+      "token_usage": {
+        "calls": 1,
+        "prompt_tokens": 3418,
+        "candidates_tokens": 735,
+        "thoughts_tokens": 1465,
+        "cached_tokens": 0,
+        "total_tokens": 5618,
+        "estimated_cost_usd": 0.010814,
+        "invocations": [
+          {
+            "model_identifier": "gemini-3.8-flash",
+            "thinking_level": "HIGH",
+            "prompt_tokens": 3418,
+            "candidates_tokens": 735,
+            "thoughts_tokens": 1465,
+            "cached_tokens": 0,
+            "total_tokens": 5618,
+            "input_price_per_m": 0.75,
+            "cached_price_per_m": 0.075,
+            "output_price_per_m": 3.75,
+            "estimated_cost_usd": 0.010814,
+            "duration_s": 22.123
+          }
+        ]
+      },
+      "inference_prompt": "You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single\nmanually supplied social media image without filename or expected classification hints.\n\nPerform ALL FOUR steps strictly based ONLY on the visual content of the image and any explicitly supplied metadata:\n\n1. AUTHENTICITY SCREENING (Mandatory First Check):\n   - Carefully examine the image for signs of generative AI, CGI, digital compositing, or synthetic rendering\n     (e.g., inconsistent illumination/weather physics, cinematic/hyper-symmetrical composition, distorted faces,\n     hands, illegible/garbled store signs or license plates, physically implausible ground fissures or floating debris,\n     or staged/unrealistic disaster tropes).\n   - Set \"authenticity_assessment\" to:\n     * \"SUSPICIOUS_SYNTHETIC\" if generative AI, CGI, or manipulation indicators are visible,\n     * \"UNCERTAIN\" if authenticity cannot be determined reliably,\n     * \"AUTHENTIC_CANDIDATE\" only if it appears consistent with a real camera photograph.\n   - Detail concrete visual indicators in \"authenticity_indicators\" and \"authenticity_reasoning\".\n\n2. RELEVANCE SCREENING:\n   - Determine whether the image depicts genuine earthquake shaking/damage/ground effects vs. unrelated,\n     synthetic, or ambiguous scenes.\n   - Set \"relevance_decision\" to \"ESTIMABLE\", \"NOT_ESTIMABLE\", or \"REVIEW_REQUIRED\" with \"relevance_reasoning\".\n\n3. DAMAGE / MACROSEISMIC INTERPRETATION:\n   - Describe visible structural damage, non-structural/household contents disturbance, or ground effects objectively.\n   - Explicitly identify structural vulnerabilities (e.g., unreinforced masonry, shelving without restraints,\n     soft-story, poor mortar) and distinguish permanent fault displacement / geotechnical failure from shaking.\n\n4. MMI ESTIMATION OR EXPLICIT ABSTENTION:\n   - Do NOT assume any specific event (e.g., do NOT assume Myanmar) unless explicitly stated in metadata.\n   - Do NOT invent missing coordinates, timestamps, or city names; return null for \"model_inferred_coordinates\"\n     if no reliable location evidence exists in the image/metadata.\n   - If the image is \"SUSPICIOUS_SYNTHETIC\", non-earthquake (\"NOT_ESTIMABLE\"), or lacks sufficient macroseismic\n     evidence, you MUST ABSTAIN: set \"abstained\": true, \"mmi_estimation\": null, and state \"abstention_reason\".\n   - Only if authentic AND sufficiently supported by the 10 USGS MMI definitions below, provide a numeric\n     \"mmi_estimation\" (1.0-10.0) alongside \"raw_uncalibrated_confidence\" in [0.0, 1.0].\n\nSUPPLIED METADATA:\n- Event ID: UNREPORTED (do not assume any event)\n- Source Attribution: UNREPORTED\n- Source URL: UNREPORTED\n- Reported Timestamp: UNREPORTED (do not invent)\n- Known Coordinates: UNREPORTED (do not invent)\n- Caption: UNREPORTED\n\nOFFICIAL USGS 10-LEVEL MMI DEFINITIONS (Reference Grounding):\nI. Not Felt: Not felt except by a very few people under especially favorable conditions. Tremors detected only by sensitive seismographs. No damage to structures.\nStructural Indicators: No structural or non-structural damage.\nGround Indicators: No surface ground deformation.\n\nII. Weak: Felt only by a few persons at rest, especially on upper floors of buildings. Delicately suspended objects may swing slightly. No structural or content damage.\nStructural Indicators: No structural damage; delicately hanging objects may sway.\nGround Indicators: No ground disturbance.\n\nIII. Slight: Felt noticeably indoors, especially on upper floors of buildings, but many people do not recognize it as an earthquake. Standing motor cars may rock slightly. Vibrations similar to the passing of a light truck.\nStructural Indicators: No structural damage; hanging objects swing noticeably.\nGround Indicators: No ground cracks or displacement.\n\nIV. Moderate: Felt indoors by many, outdoors by few during the day. At night, some awakened. Dishes, windows, doors disturbed; walls make cracking sounds. Sensation like heavy truck striking building. Standing vehicles rocked noticeably.\nStructural Indicators: Dishes, windows, and doors disturbed; walls make creaking sounds; unanchored light objects moved.\nGround Indicators: No ground cracking.\n\nV. Rather Strong: Felt by nearly everyone; many awakened. Some dishes, glassware, and windows broken; unanchored objects overturned. Plaster may crack or fall in small amounts. Pendulum clocks may stop. Small trees and poles swayed.\nStructural Indicators: Some dishes, windows broken; cracked plaster; unstable objects overturned; pendulum clocks stop.\nGround Indicators: Small trees and utility poles sway noticeably.\n\nVI. Strong: Felt by all, many frightened and run outdoors. Some heavy furniture moved or overturned; a few instances of fallen plaster or damaged chimneys. Damage slight to moderate in poorly constructed buildings.\nStructural Indicators: Fallen plaster, cracked or broken chimneys; heavy furniture moved; slight damage to poorly built buildings.\nGround Indicators: Felt by all persons outdoors.\n\nVII. Very Strong: Difficult to stand. Noticed by drivers of motor cars. Damage negligible in buildings of good design and construction; slight to moderate in well-built ordinary structures; considerable damage in poorly built or badly designed structures. Some chimneys broken.\nStructural Indicators: Considerable damage in poorly built or badly designed structures; partial damage to ordinary substantial buildings; chimneys broken; plaster fallen.\nGround Indicators: Waves on ponds; water turbid with mud; small slides along sand/gravel banks.\n\nVIII. Destructive: Damage slight in specially designed structures; considerable damage in ordinary substantial buildings with partial collapse; great in poorly built structures. Panel walls thrown out of frame structures. Fall of chimneys, factory stacks, monuments, columns, and walls. Heavy furniture overturned.\nStructural Indicators: Partial collapse in ordinary substantial buildings; heavy damage in poorly constructed masonry; panel walls thrown out of framed structures; fall of chimneys and monuments.\nGround Indicators: Conspicuous ground fractures; sand boils or mud ejected in small amounts; changes in well water levels.\n\nIX. Violent: General panic. Damage considerable in specially designed structures, well-designed frame structures thrown out of plumb. Damage great in substantial buildings, with partial or complete collapse. Buildings shifted off foundations. Conspicuous ground cracking and pipe rupture.\nStructural Indicators: Partial or complete collapse of substantial buildings; well-designed frame structures thrown out of plumb; buildings shifted off foundations; serious damage to reservoirs.\nGround Indicators: Conspicuous ground cracking; underground pipes broken; liquefaction and sand blows prominent.\n\nX. Intense / Very Violent: Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Ground badly cracked and fissured. Rails bent. Landslides considerable along river banks and steep slopes. Shifted sand and mud.\nStructural Indicators: Most masonry and frame structures destroyed with foundations; bridges destroyed; catastrophic structural failure widespread.\nGround Indicators: Extensive ground fissures; rails bent; massive landslides along river banks and steep slopes; water splashed over river banks.\n\nRespond ONLY with a valid JSON object matching this exact schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"authenticity_assessment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"AUTHENTIC_CANDIDATE\",\n        \"SUSPICIOUS_SYNTHETIC\",\n        \"UNCERTAIN\"\n      ]\n    },\n    \"authenticity_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"authenticity_indicators\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"relevance_decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"ESTIMABLE\",\n        \"NOT_ESTIMABLE\",\n        \"REVIEW_REQUIRED\"\n      ]\n    },\n    \"relevance_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"is_earthquake_relevant\": {\n      \"type\": \"boolean\"\n    },\n    \"abstained\": {\n      \"type\": \"boolean\"\n    },\n    \"abstention_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"damage_description\": {\n      \"type\": \"string\"\n    },\n    \"mmi_estimation\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ]\n    },\n    \"raw_uncalibrated_confidence\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ],\n      \"minimum\": 0.0,\n      \"maximum\": 1.0\n    },\n    \"supporting_evidence\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"structural_vulnerabilities\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"building_type\": {\n      \"type\": \"string\"\n    },\n    \"building_materials\": {\n      \"type\": \"string\"\n    },\n    \"fault_displacement_or_ground_failure\": {\n      \"type\": \"boolean\"\n    },\n    \"location_clue_text\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"model_inferred_coordinates\": {\n      \"type\": [\n        \"array\",\n        \"null\"\n      ],\n      \"items\": {\n        \"type\": \"number\"\n      }\n    },\n    \"scientific_limitations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"authenticity_assessment\",\n    \"authenticity_reasoning\",\n    \"authenticity_indicators\",\n    \"relevance_decision\",\n    \"relevance_reasoning\",\n    \"is_earthquake_relevant\",\n    \"abstained\",\n    \"damage_description\",\n    \"mmi_estimation\",\n    \"raw_uncalibrated_confidence\",\n    \"supporting_evidence\",\n    \"structural_vulnerabilities\",\n    \"fault_displacement_or_ground_failure\",\n    \"scientific_limitations\",\n    \"reasoning\"\n  ]\n}",
+      "raw_gemini_response": "{\n  \"authenticity_assessment\": \"SUSPICIOUS_SYNTHETIC\",\n  \"authenticity_reasoning\": \"The image displays unmistakable visual hallmarks of generative AI synthesis. These include a physically implausible central road chasm with stylized smoke/dust plumes rising despite an active, heavy rainstorm; severe aerodynamic inconsistencies where background trees are bent double by gale-force winds while foreground pedestrians walk or pose without corresponding wind effects on hair or clothing; stereotypical cinematic composition and melodramatic expressions; garbled, illegible markings and lightbars on background emergency vehicles; and artificially scattered, intact bricks resting neatly on pristine wet pavement.\",\n  \"authenticity_indicators\": [\n    \"Physically implausible central ground fissure emitting smoke or dust during heavy rainfall\",\n    \"Inconsistent wind physics: hurricane-level bending of trees juxtaposed with static pedestrian clothing and hair\",\n    \"Cinematic character poses and facial features characteristic of modern image-generation models\",\n    \"Garbled, non-functional text, license plates, and emergency vehicle lightbars\",\n    \"Unrealistically isolated, neatly placed brick debris on wet asphalt without corresponding localized rubble heaps\",\n    \"Hyper-dramatic atmospheric composition combining multiple conflicting disaster tropes (earthquake chasm, tornado wind, deluge)\"\n  ],\n  \"relevance_decision\": \"NOT_ESTIMABLE\",\n  \"relevance_reasoning\": \"The image is an AI-generated synthetic rendering depicting a fictionalized disaster scene rather than an authentic earthquake event. Synthetic media cannot be used to quantify actual ground shaking or damage.\",\n  \"is_earthquake_relevant\": false,\n  \"abstained\": true,\n  \"abstention_reason\": \"The image is determined to be synthetic (generative AI) and does not depict a genuine physical earthquake event. Macroseismic intensity evaluation is strictly abstained to prevent data contamination.\",\n  \"damage_description\": \"The synthetic scene depicts a prominent jagged fissure running down the centerline of an asphalt street, scattered individual bricks, a collapsed storefront canopy/awning on the left, cracked brick facades on multi-story row buildings, and downed tree branches amidst severe weather effects.\",\n  \"mmi_estimation\": null,\n  \"raw_uncalibrated_confidence\": null,\n  \"supporting_evidence\": [],\n  \"structural_vulnerabilities\": [\n    \"Unreinforced brick masonry (simulated)\",\n    \"Unanchored street-facing canopies/parapets (simulated)\"\n  ],\n  \"building_type\": \"Multi-story brick commercial and residential urban row buildings (depicted)\",\n  \"building_materials\": \"Brick masonry, concrete, asphalt pavement (depicted)\",\n  \"fault_displacement_or_ground_failure\": true,\n  \"location_clue_text\": null,\n  \"model_inferred_coordinates\": null,\n  \"scientific_limitations\": [\n    \"Image is entirely synthetic and lacks physical ground truth\",\n    \"Structural failures and ground fissures depicted reflect generative model tropes rather than empirical geophysical mechanisms\",\n    \"Cannot be used for macroseismic intensity or seismic hazard assessments\"\n  ],\n  \"reasoning\": \"Visual inspection reveals multiple classic indicators of synthetic image generation, including physically impossible weather/fissure interactions, inconsistent wind dynamics, and characteristic generative AI facial and vehicle rendering artifacts. Because this media is synthetic and does not capture a genuine seismic event, macroseismic estimation cannot be scientifically performed, mandating formal abstention.\"\n}"
+    }
+  ]
+}
