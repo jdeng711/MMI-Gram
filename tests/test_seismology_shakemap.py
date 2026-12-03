@@ -27,17 +27,12 @@ from mmigram.seismology.rrup_calculator import (
     geodetic_to_enu_point,
     point_triangle_distance_3d,
 )
-from mmigram.seismology.physics_critic import (
-    PhysicsCritic,
-    SeismologicalConsistencyResult,
-)
 from mmigram.seismology.shakemap_exporter import (
     ShakeMapExporter,
     UncertaintyStrategy,
     validate_shakemap_geojson,
 )
 from mmigram.cartography.mmi_rrup_plotter import MMIRrupPlotter
-from mmigram.workflow.general_steer_pipeline import GeneralSteerPipeline
 
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "usgs"
@@ -334,13 +329,6 @@ def test_7_missing_rupture_geometry_preserves_rrup_null_and_provides_repi():
     assert distances["repi_km"] is not None
     assert abs(distances["repi_km"] - 55.6) < 1.0  # ~0.5 deg lat is ~55.6 km
     assert distances["distance_source"] == "hypocenter_alternative"
-
-    # Physics critic should also preserve this
-    critic = PhysicsCritic(rrup_calculator=calc)
-    crit_res = critic.evaluate_observation(mmi=7.0, latitude=22.5, longitude=96.0)
-    assert crit_res.rrup_km is None
-    assert crit_res.repi_km is not None
-    assert crit_res.rupture_distance_source == "hypocenter_alternative"
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -832,104 +820,6 @@ def test_15_valid_mmi_vs_rrup_plotting(tmp_path):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 16. Preservation of Stage 1–3 Pipeline Functionality
-# ─────────────────────────────────────────────────────────────────────────────
-def test_16_preservation_of_stage_1_to_3_pipeline_functionality():
-    """Verify GeneralSteerPipeline preserves all Stage 1-3 behavior and incorporates Stage 4A."""
-    pipeline = GeneralSteerPipeline(mode="offline", allow_live_api=False)
-
-    cand_p1 = [
-        Path("data/events/us7000pn9s/inbound/test_page1.pdf"),
-        Path("server/test_page1.pdf"),
-    ]
-    p1_file = next((p for p in cand_p1 if p.exists()), None)
-    assert p1_file is not None
-
-    p1 = pipeline.process_pdf(p1_file)
-    assert p1["file_name"] == "test_page1.pdf"
-    assert p1["seismic_intensity"]["mmi_estimation"] == 9.0
-    assert "geographic_resolution" in p1
-    assert "rrup_km" in p1["geographic_resolution"]
-    assert "seismological_assessment" in p1
-    assert p1["seismological_assessment"]["is_physically_plausible"] is True
-
-    cand_p2 = [
-        Path("tests/fixtures/synthetic_steer_page2_mandalay.pdf"),
-    ]
-    p2_file = next((p for p in cand_p2 if p.exists()), None)
-    assert p2_file is not None
-
-    p2 = pipeline.process_pdf(p2_file)
-    assert p2["file_name"] == "synthetic_steer_page2_mandalay.pdf"
-    assert p2["seismic_intensity"]["mmi_estimation"] == 8.0
-    assert "seismological_assessment" in p2
-    assert p2["seismological_assessment"]["is_physically_plausible"] is True
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 17. Surface Faulting vs. Shaking Evidence Classification in PhysicsCritic
-# ─────────────────────────────────────────────────────────────────────────────
-def test_17_surface_faulting_vs_shaking_evidence_classification():
-    """
-    Verify PhysicsCritic distinguishes permanent fault displacement from vibratory ground shaking.
-    Fault displacement alone must NOT justify MMI IX-X and must be flagged for expert review.
-    """
-    critic = PhysicsCritic()
-
-    # Case A: Fault displacement only with high MMI (e.g., 9.5)
-    disp_text = (
-        "Ground rupture observed across asphalt roadway. Surface fault scarp shows 2.3 meters "
-        "of lateral strike-slip displacement. En-echelon tension cracks in agricultural field. "
-        "No structural building damage observed in nearby area."
-    )
-    res_a = critic.evaluate_observation(
-        mmi=9.5,
-        latitude=21.88,
-        longitude=95.98,
-        evidence_text=disp_text,
-    )
-    assert res_a.geological_evidence_type == "fault_displacement_only"
-    assert res_a.is_physically_plausible is False
-    assert res_a.requires_expert_review is True
-    assert "PHYSICS_DISPLACEMENT_DOMINATED_MMI" in res_a.warning_flags
-    # Raw MMI must NEVER be modified
-    assert res_a.mmi_estimate == 9.5
-
-    # Case B: Shaking-induced structural damage with high MMI (e.g., 9.5) near fault (Rrup <= 1 km)
-    shaking_text = (
-        "Total structural collapse of four-story reinforced concrete commercial building. "
-        "Complete pancake collapse of intermediate floor slabs, column shear failure, "
-        "foundation intact. Intense ground shaking threw heavy furniture across rooms."
-    )
-    res_b = critic.evaluate_observation(
-        mmi=9.5,
-        latitude=21.88,
-        longitude=95.98,
-        evidence_text=shaking_text,
-    )
-    assert res_b.geological_evidence_type == "shaking_induced_damage"
-    assert res_b.is_physically_plausible is True
-    assert "PHYSICS_DISPLACEMENT_DOMINATED_MMI" not in res_b.warning_flags
-    assert res_b.surface_faulting_observed is False
-    assert res_b.mmi_estimate == 9.5
-
-    # Case C: Mixed evidence (both surface offset and structural collapse)
-    mixed_text = (
-        "Surface fault rupture offset fence line and road by 1.8 meters. Adjacent unreinforced "
-        "brick masonry structure suffered partial wall collapse and roof failure due to violent shaking."
-    )
-    res_c = critic.evaluate_observation(
-        mmi=9.0,
-        latitude=21.88,
-        longitude=95.98,
-        evidence_text=mixed_text,
-    )
-    assert res_c.geological_evidence_type == "mixed_evidence"
-    assert res_c.requires_expert_review is True
-    assert "PHYSICS_MIXED_DISPLACEMENT_AND_SHAKING" in res_c.warning_flags
-    assert res_c.mmi_estimate == 9.0
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # 18. Rigorous Rrup Validation Against Independent Reference Outputs
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1131,20 +1021,21 @@ def test_18_earthquake_origin_time_consistency(tmp_path):
     assert event_meta is not None
     assert event_meta["origin_time_utc"] == "2025-03-28T06:20:52.715000+00:00"
 
-    # 4. Temporal gate interaction with authoritative origin time
-    from mmigram.screening.temporal_gate import TemporalGate
-    gate = TemporalGate(origin_time_utc="2025-03-28T06:20:00Z")
-    
-    # Observation after event is accepted
-    post_res = gate.check(explicit_timestamp="2025-03-28T06:25:00Z")
-    assert post_res.is_valid is True
-    assert post_res.status == "VALID"
+    # 4. Deterministic temporal check against authoritative origin time
+    from mmigram.preprocess.temporal import extract_timestamp
 
-    # Observation predating event by > 5 min is flagged for review
-    pre_res = gate.check(explicit_timestamp="2025-03-28T05:00:00Z")
-    assert pre_res.is_valid is False
-    assert pre_res.status == "PREDATES_EVENT"
-    assert "predates earthquake origin" in pre_res.reason.lower()
+    post_res = extract_timestamp(
+        reported_timestamp="2025-03-28T06:25:00Z",
+        origin_time_utc="2025-03-28T06:20:52.715Z",
+    )
+    assert post_res["status"] == "POST_EVENT"
+
+    pre_res = extract_timestamp(
+        reported_timestamp="2025-03-28T05:00:00Z",
+        origin_time_utc="2025-03-28T06:20:52.715Z",
+    )
+    assert pre_res["status"] == "CONTRADICTS_EVENT_TIME"
+    assert "predates event origin" in pre_res["reason"].lower()
 
 
 

@@ -96,19 +96,19 @@ def test_batch_checkpoint_persistence_and_resume(tmp_path):
 
     # Run batch on pdf1
     res1 = runner.process_batch([pdf1], pipeline_factory=None)
-    assert "page-1.pdf" in runner.completed_pages
+    assert runner.is_page_completed(pdf1)
     assert checkpoint_file.exists()
 
     # Load new runner instance with same checkpoint
     runner2 = BatchRunner(config=config, dry_run=True)
-    assert runner2.is_page_completed("page-1.pdf")
-    assert not runner2.is_page_completed("page-2.pdf")
+    assert runner2.is_page_completed(pdf1)
+    assert not runner2.is_page_completed(pdf2)
 
     # Run batch on both; pdf1 must be skipped as cached/resumed
     res2 = runner2.process_batch([pdf1, pdf2], pipeline_factory=None)
     assert len(runner2.completed_pages) == 2
-    assert "page-1.pdf" in res2["documents"]
-    assert "page-2.pdf" in res2["documents"]
+    assert len(res2["documents"]) == 2
+    assert {d["file_name"] for d in res2["documents"].values()} == {"page-1.pdf", "page-2.pdf"}
 
 
 def test_budget_safety_limit_stops_execution(tmp_path):
@@ -141,14 +141,16 @@ def test_budget_guard_with_synthetic_high_token_and_partial_failure(tmp_path):
     checkpoint_file = tmp_path / "checkpoint_high_tok.json"
     out_dir = tmp_path / "results_high_tok"
 
-    # Budget ceiling: $0.05
+    # Budget ceiling: $0.08 (accommodates 2 conservative failed-attempt charges + 1 high-token success)
     config = BatchRunnerConfig(
         run_mode="pilot",
-        budget_limit_usd=0.05,
+        budget_limit_usd=0.08,
         budget_safety_buffer_usd=0.01,
         request_reservation_usd=0.01,
+        failed_request_cost_usd=0.01,
         max_retries=2,
-        backoff_factor=1.0,
+        backoff_factor=0.0,
+        batch_pace_seconds=0.0,
         checkpoint_path=checkpoint_file,
         output_dir=out_dir,
     )
@@ -158,44 +160,45 @@ def test_budget_guard_with_synthetic_high_token_and_partial_failure(tmp_path):
     pdf_fail = tmp_path / "page-fail.pdf"
     pdf_fail.write_bytes(b"%PDF-1.4 simulated failing page")
 
-    # Mock pipeline that fails twice then succeeds with high token count
-    mock_pipeline = unittest.mock.MagicMock()
+    # Mock pipeline that fails twice with transient error then succeeds with high token count
     call_count = 0
 
-    def mock_process(path):
-        nonlocal call_count
-        call_count += 1
-        if call_count <= 2:
-            raise ConnectionError("Simulated transient 503 error")
-        return {
-            "pipeline_status": "ESTIMABLE",
-            "file_name": path.name,
-            "provenance": {
-                "token_usage": {
-                    "calls": 1,
-                    "prompt_tokens": 10000,
-                    "candidates_tokens": 2000,
-                    "thoughts_tokens": 4000,
-                    "cached_tokens": 0,
-                }
-            },
-            "seismic_intensity": {"mmi_estimation": 8.0},
-        }
+    class MockPipeline:
+        def process(self, path):
+            nonlocal call_count
+            call_count += 1
+            if call_count <= 2:
+                raise ConnectionError("Simulated transient 503 error")
+            return {
+                "status": "ESTIMATED",
+                "file_name": path.name,
+                "provenance": {
+                    "token_usage": {
+                        "calls": 1,
+                        "prompt_tokens": 10000,
+                        "candidates_tokens": 2000,
+                        "thoughts_tokens": 4000,
+                        "cached_tokens": 0,
+                    }
+                },
+                "seismic_intensity": {"mmi_estimation": 8.0},
+            }
 
-    mock_pipeline.process_pdf = mock_process
-    res = runner.process_batch([pdf_fail], pipeline_factory=lambda: mock_pipeline)
+    res = runner.process_batch([pdf_fail], pipeline_factory=lambda: MockPipeline())
 
-    assert "page-fail.pdf" in runner.completed_pages
-    # Check that retries were accounted for in API calls
-    assert runner.accounting.api_calls >= 3
-    # Cost: 10,000 * 0.75/1M + 6,000 * 3.75/1M = 0.0075 + 0.0225 = $0.0300
-    assert runner.accounting.estimated_cost_usd == pytest.approx(0.0300, abs=1e-4)
+    assert runner.is_page_completed(pdf_fail)
+    assert len(runner.failed_pages) == 0
+    # 2 failed transient attempts + 1 successful call = 3 total API calls
+    assert runner.accounting.api_calls == 3
+    assert runner.accounting.failed_calls == 2
+    # Cost: 2 * $0.01 (failed attempts) + $0.0300 (10,000*0.75/1M + 6,000*3.75/1M) = $0.0500
+    assert runner.accounting.estimated_cost_usd == pytest.approx(0.0500, abs=1e-4)
 
-    # Next call with high-token reservation of $0.025 would require $0.030 + $0.010 (buffer) + $0.025 (res) = $0.065 > $0.05
+    # Next call with reservation $0.025 requires $0.050 + $0.010 + $0.025 = $0.085 > $0.08
     assert runner.check_budget_ok(estimated_next_call_usd=0.025) is False
 
-    # Simulate near-limit spend: $0.045 spent of $0.05 ceiling with $0.01 buffer
-    runner.accounting.estimated_cost_usd = 0.045
+    # Simulate near-limit spend: $0.075 spent of $0.08 ceiling with $0.01 buffer
+    runner.accounting.estimated_cost_usd = 0.075
     assert runner.check_budget_ok(estimated_next_call_usd=0.002) is False, (
         "Runner must detect budget limit reached when remaining < buffer + reservation"
     )

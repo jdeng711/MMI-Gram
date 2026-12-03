@@ -33,7 +33,11 @@ class DuplicateResult:
 def compute_dhash(img: Image.Image) -> str:
     """Compute 64-bit difference hash (dHash) as a 16-character hex string."""
     resized = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
-    pixels = list(resized.getdata())
+    pixels = (
+        list(resized.get_flattened_data())
+        if hasattr(resized, "get_flattened_data")
+        else list(resized.getdata())
+    )
     decimal_val = 0
     for row in range(8):
         for col in range(8):
