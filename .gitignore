@@ -1,17 +1,29 @@
-# API keys and credentials
+# Credentials & local configuration (never commit)
 .env
 .env.*
 !.env.example
 *.env
-*.json
-!data/events/**/*.json
-!data/synthetic_smoketest/**/*.json
-!tests/fixtures/**/*.json
-!src/mmigram/assets/**/*.json
 service_account.json
 gen-lang-client-*.json
 *.pem
 *.key
+
+# Default JSON exclusion (explicitly allow tracked reference, fixture, and archived research JSONs)
+*.json
+!src/mmigram/assets/**/*.json
+!tests/fixtures/**/*.json
+!data/events/**/*.json
+!data/synthetic_smoketest/**/*.json
+!data/social_demo/**/*.json
+!presentation_assets/**/*.json
+!data/runs/canonical_smoke_2026_12_02/*.json
+
+# Local ad-hoc runs, persistent review queues, and logs
+data/runs/*
+!data/runs/canonical_smoke_2026_12_02/
+data/review_queue.json
+data/events/*/results/
+*.log
 
 # Python virtual environments
 venv/
@@ -21,7 +33,7 @@ venv/
 env/
 ENV/
 
-# Python cache & packaging
+# Python caches & packaging build artifacts
 __pycache__/
 *.py[cod]
 *$py.class
@@ -33,26 +45,22 @@ dist/
 .coverage
 htmlcov/
 
-# macOS
+# OS metadata
 .DS_Store
 ._*
 
-# MMI-Gram local persistent review data & batch results
-data/review_queue.json
-server/mmigram/data/
-data/events/*/results/
-*.log
-
-# Inbound research datasets & authentic reconnaissance reports (preserved locally, excluded from git)
+# Local inbound datasets, downloaded media, and extracted evidence images
 data/events/*/inbound/
 data/events/**/inbound/*
 tests/fixtures/page-8.pdf
-
-# Research evidence images and extracted media (preserved locally, excluded from git per copyright/redistribution rules)
 **/evidence_images/
 docs/research/evidence_images/
 data/events/*/pilot_candidates/evidence_images/
+*.mp4
+*.mov
+*.webm
 
+# Large ShakeMap binary & generated products
 *.hdf
 *.h5
 *.grd
@@ -64,4 +72,3 @@ data/synthetic_smoketest/**/*.csv
 data/events/**/products/
 shakemap_profiles/
 *shakemap_profiles*
-

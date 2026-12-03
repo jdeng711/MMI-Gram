@@ -188,10 +188,13 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     print(f"File:             {payload['file_name']} ({payload['media_type']})")
     print(f"Status:           {payload['status']}")
     print(f"MMI Estimation:   {seis['mmi_estimation']} (abstained={seis['abstained']})")
-    print(f"Raw Confidence:   {seis['confidence']} (calibrated={seis['is_calibrated']})")
+    print(f"Raw Confidence:   {seis['confidence']} (uncalibrated model judgment; calibrated={seis['is_calibrated']})")
     print(f"Coordinates:      {geo['coordinates']}")
     print(f"Flags:            {payload['flags']}")
-    print(f"Export Eligible:  {payload['export_eligible']}")
+    print(
+        f"Export Candidate: {payload['export_eligible']} "
+        "(pre-review technical completeness; scientific ShakeMap export requires expert approval)"
+    )
     return 0
 
 

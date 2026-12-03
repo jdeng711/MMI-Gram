@@ -138,7 +138,15 @@ class ModelAssessment:
 
 @dataclass
 class ObservationRecord:
-    """Stage 3 output: finalized, validated scientific observation ready for review and export."""
+    """
+    Stage 3 output: finalized, validated scientific observation ready for review and export.
+
+    Note on ``export_eligible``:
+      Indicates pre-review technical completeness (valid numeric MMI, site-specific
+      in-bounds coordinates, and no validation flags). It does NOT constitute human
+      expert approval for scientific ShakeMap assimilation; scientific exports still
+      require explicit expert approval in ``HumanReviewQueue`` (``require_expert_approval=True``).
+    """
 
     observation_id: str
     event_id: str
@@ -147,7 +155,7 @@ class ObservationRecord:
     media_type: MediaType
     status: ObservationStatus
     flags: List[str] = field(default_factory=list)
-    export_eligible: bool = False
+    export_eligible: bool = False  # Pre-review technical candidate completeness (NOT expert approval)
     model_identifier: str = "unknown"
 
     prepared: Dict[str, Any] = field(default_factory=dict)

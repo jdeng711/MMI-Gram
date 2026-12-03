@@ -36,6 +36,7 @@ PROTECTED_ARCHIVE_DIRS: Tuple[Path, ...] = (
     (REPO_ROOT / "data" / "events" / "us7000pn9s" / "baseline_recon").resolve(),
     (REPO_ROOT / "data" / "events" / "us7000pn9s" / "presentation_corrected").resolve(),
     (REPO_ROOT / "presentation_assets" / "social_demo_live").resolve(),
+    (REPO_ROOT / "data" / "runs" / "canonical_smoke_2026_12_02").resolve(),
 )
 
 # Official versioned pricing for Gemini 3.8 Flash (USD per 1M tokens)

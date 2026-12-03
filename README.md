@@ -1,57 +1,67 @@
-# MMI-Gram: Macroseismic Intensity Estimation and ShakeMap Integration
+# MMI-Gram
 
-MMI-Gram is a research framework for estimating Modified Mercalli Intensity (MMI) from unstructured post-earthquake multimedia evidence (PDF reconnaissance reports, photographs, and videos) using Gemini, and evaluating its contribution to USGS ShakeMap.
-
-The architecture follows a strict separation of responsibilities:
-
-- **Deterministic Python** handles objectively computable operations: cryptographic and content-image duplicate hashing, strict coordinate and timezone-aware timestamp parsing, finite-fault rupture distance (`Rrup`, `Repi`, `Rhypo`), schema and range validation, per-request token/cost accounting, crash-safe human review persistence, and USGS ShakeMap GeoJSON export.
-- **Multimodal Gemini** handles semantic and visual interpretation: evidence relevance, visual synthetic-media screening (as uncertain screening evidence, never proof), structural damage and vulnerability description, damage mechanism classification (shaking vs. ground failure vs. surface faulting), and reference-grounded MMI estimation with explicit abstention.
-- **Human Seismologists** adjudicate flagged, ambiguous, or high-intensity observations through a persistent review queue whose approved overrides flow directly into ShakeMap export.
+MMI-Gram is a research framework for estimating Modified Mercalli Intensity (MMI) from unstructured post-earthquake multimedia evidence using multimodal Gemini models, and evaluating the contribution of those observations to USGS ShakeMap.
 
 ---
 
-## Canonical 3-Stage Architecture
+## Research Motivation
 
-All supported modalities (PDFs, photographs, and videos) traverse one unified pipeline (`mmigram.workflow.pipeline.MMIGramPipeline`) and one canonical estimator (`mmigram.inference.estimator.CanonicalMMIEstimator`):
+Rapid post-earthquake reconnaissance reports (such as StEER field briefings) and field photographs contain rich macroseismic damage evidence in regions where instrumental stations or "Did You Feel It?" (DYFI) responses are sparse. MMI-Gram investigates whether multimodal foundation models can interpret this unstructured evidence transparently while keeping objectively computable seismological, spatial, and quality-assurance tasks deterministic and preserving human seismologist oversight before ShakeMap assimilation.
+
+---
+
+## Canonical Architecture
+
+All supported inputs traverse one unified three-stage scientific pipeline (`mmigram.workflow.pipeline.MMIGramPipeline`) backed by one canonical multimodal estimator (`mmigram.inference.estimator.CanonicalMMIEstimator`):
 
 ```text
 Input (PDF / Photograph / Video)
-  │
-  ▼
+  |
+  v
 1. Prepare observation (mmigram.ingestion + mmigram.preprocess)
-   - Normalize input bytes, MIME type, SHA-256, image dimensions / PDF text
-   - Compute exact (SHA-256) and logo-excluded content perceptual (dHash) duplicates
-   - Parse coordinates strictly (DMS, directional decimal, labeled pairs, map URLs)
-   - Parse EXIF DateTimeOriginal (sub-IFD 36867) & timezone-aware timestamps to UTC
-   - Inspect EXIF/PNG/PDF software metadata tags (without keyword heuristics)
-  │
-  ▼
+   - Normalize bytes, MIME type, SHA-256, image dimensions / PDF text into EvidenceBundle
+   - Exact SHA-256 and logo-excluded content perceptual hashing (dHash)
+   - Strict coordinate parsing (DMS, directional decimal, labeled pairs, map URLs) & bounds
+   - EXIF DateTimeOriginal (sub-IFD 36867) & timezone-aware UTC timestamp parsing
+   - Deterministic EXIF/PNG/PDF software-tag inspection (no keyword heuristics)
+  |
+  v
 2. Analyze observation (mmigram.inference)
-   - Single CanonicalMMIEstimator grounded in packaged local USGS 10-level MMI JSON
-     (usgs_10level_v1 embedded directly in prompt; zero Pinecone/CRAG/LangGraph required)
-   - Live mode (explicit --live --confirm-live-api) or SHA-256-keyed offline replay
-   - Offline runs without a matching SHA-256 fixture explicitly abstain (mmi=None)
-  │
-  ▼
+   - Single CanonicalMMIEstimator (PROMPT_VERSION="canonical_v1") grounded directly in
+     all 10 packaged local USGS MMI definitions (usgs_10level_v1)
+   - Google AI Studio (gemini-3.8-flash, HIGH thinking) or SHA-256-keyed offline replay
+   - Offline runs without a matching SHA-256 replay record abstain cleanly (mmi=None)
+  |
+  v
 3. Finalize observation (mmigram.validation + mmigram.review + mmigram.seismology)
-   - Validate schema, physical range [1.0, 10.0] or explicit None, Null Island, bounds
-   - Compute finite-fault Rrup (triangulated surfaces + LineString traces), Repi, Rhypo
-   - Emit simple, non-coercive warnings (Rrup-only physics check; never applied to Repi)
-   - Assign one status: ESTIMATED | ABSTAINED | REVIEW_REQUIRED | REJECTED + flags[]
-   - Route flagged items to atomic HumanReviewQueue; apply overrides in ShakeMapExporter
+   - Schema/range/consistency checks (rejects contradictory NOT_ESTIMABLE+MMI or confidence > 1.0)
+   - Finite-fault 3D surface Rrup, 1D LineString trace distance (rtrace_km), Repi, and Rhypo
+   - Single scientific status: ESTIMATED | ABSTAINED | REVIEW_REQUIRED | REJECTED + flags[]
+   - Atomic HumanReviewQueue with provenance invalidation and ShakeMap 4.5 GeoJSON export
 ```
+
+---
+
+## Supported Input Modalities & Validation Status
+
+| Modality | Extensions | Current Status |
+| :--- | :--- | :--- |
+| **Reconnaissance PDFs** | `.pdf` | Supported and live-verified in the canonical 4-file smoke test (`page-76.pdf`, `page-8.pdf`). |
+| **Photographs** | `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.tiff` | Supported and live-verified in the canonical 4-file smoke test (`photo_01.jpeg`, `photo_02.jpeg`). |
+| **Videos** | `.mp4`, `.mov`, `.webm` | Normalized into `EvidenceBundle` and accepted by `CanonicalMMIEstimator`; live video inference and duration budgeting have not yet been benchmarked. |
+| **Automated Social Media Feeds** | N/A | **Not implemented.** Planned as future thin `EvidenceBundle` ingestion adapters after v0.3.0 release consolidation. |
 
 ---
 
 ## Installation
 
-MMI-Gram installs cleanly in both editable and non-editable (wheel) modes, bundling `mmigram/assets/mmi_scale_definitions.json` automatically with zero `langchain`, `langgraph`, or `pinecone` dependencies.
+MMI-Gram installs cleanly in editable or wheel mode with zero `langchain`, `langgraph`, or `pinecone` dependencies, automatically bundling `src/mmigram/assets/mmi_scale_definitions.json`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 
-# Core offline package (PDF/image preprocessing, validation, review queue, Rrup, ShakeMap export)
+# Core offline package
 pip install -e .
 
 # With live Google AI Studio Gemini SDK
@@ -64,59 +74,83 @@ pip install -e ".[analysis,dev]"
 pip install -e ".[live,analysis,dev]"
 ```
 
-For live Gemini inference via Google AI Studio, copy `.env.example` to `.env` and set `GEMINI_API_KEY`. Offline workflows and the entire test suite require zero credentials and make zero network requests.
+### Google AI Studio Configuration
 
----
+Offline execution and the entire test suite require zero credentials. For explicitly authorized live Gemini inference:
 
-## Supported CLI Workflows
+```bash
+cp .env.example .env
+# Edit .env and set GEMINI_API_KEY="your-google-ai-studio-api-key"
+```
 
-Verify packaged MMI definitions and active provider configuration:
+Verify packaged MMI definitions and provider configuration:
 
 ```bash
 mmigram check-config
 ```
 
-Analyze a single PDF, photograph, or video (defaults strictly to offline mode with zero API calls):
+---
+
+## Usage & CLI Workflows
+
+All live API commands require both `--live` and `--confirm-live-api` to prevent accidental spending.
+
+### 1. Single-File Analysis (Offline Default & Authorized Live)
 
 ```bash
-# Offline inspection (abstains cleanly if no live API / SHA-256 replay)
-mmigram analyze data/events/us7000pn9s/inbound/test_page1.pdf --myanmar-event --output out.json
+# Offline execution ($0.00; abstains cleanly without fabricating an MMI estimate)
+mmigram analyze data/events/us7000pn9s/inbound/test_page1.pdf \
+  --myanmar-event --output data/runs/local_offline_test.json
 
-# Authorized live Gemini 3.8 Flash HIGH inference on a photograph or PDF
-mmigram analyze path/to/photo.jpg --live --confirm-live-api --output out.json
+# Authorized live Gemini 3.8 Flash HIGH inference under a shared cumulative budget ledger
+mmigram analyze path/to/observation.pdf \
+  --myanmar-event --rupture data/events/us7000pn9s/usgs/rupture.json \
+  --live --confirm-live-api \
+  --budget-limit 0.50 --budget-ledger data/runs/smoke/budget_ledger.json \
+  --output data/runs/smoke/observation.json
+
+# Blind photograph analysis (preserves unknown event, timestamp, and coordinates)
+mmigram analyze data/social_demo/photo_01.jpeg \
+  --live --confirm-live-api \
+  --budget-limit 0.50 --budget-ledger data/runs/smoke/budget_ledger.json \
+  --output data/runs/smoke/photo_01.json
 ```
 
-Run checkpointed batch processing (dry-run by default; content-keyed by `(sha256, model_id, mode)`):
+### 2. Batch Analysis (Dry-Run Default & Authorized Live)
+
+Checkpoints are keyed by `(sha256, event_id, provider, model_id, thinking_level, scale_id, prompt_version, mode, context)` and refuse to overwrite protected historical archive directories.
 
 ```bash
-# Dry-run simulation ($0.00)
-mmigram batch data/events/us7000pn9s/inbound/ --output-dir data/batch_dryrun
+# Dry-run simulation ($0.00, zero network)
+mmigram batch data/events/us7000pn9s/inbound/ --output-dir data/runs/batch_dryrun
 
-# Authorized live batch with explicit dollar budget ceiling
-mmigram batch path/to/pdfs/ --live --confirm-live-api --budget-limit 3.00 --output-dir data/batch_live
+# Authorized live batch with explicit spending ceiling
+mmigram batch path/to/inputs/ \
+  --myanmar-event --rupture data/events/us7000pn9s/usgs/rupture.json \
+  --live --confirm-live-api --budget-limit 3.00 \
+  --output-dir data/runs/batch_live
 ```
 
-Manage the crash-safe human expert review queue (preserves existing decisions on re-run, validates overrides):
+### 3. Human Review & ShakeMap 4.5 Export
 
 ```bash
+# Inspect and adjudicate queued observations
 mmigram review --queue-file data/review_queue.json list
 mmigram review --queue-file data/review_queue.json approve <item_id> --reviewer <name> --notes "verified"
 mmigram review --queue-file data/review_queue.json override-mmi <item_id> --reviewer <name> --mmi 7.5 --notes "adjusted"
 mmigram review --queue-file data/review_queue.json override-coords <item_id> --reviewer <name> --lat 21.8804 --lon 95.9849 --notes "verified pin"
-```
 
-Export qualified observations (applying approved/overridden review decisions) to USGS ShakeMap 4.5 GeoJSON (`agent_mmi_dat.json`):
-
-```bash
+# Scientific ShakeMap 4.5 export (enforces event_id, live execution mode, and expert approval)
 mmigram export-shakemap \
-  --input out.json \
-  --output-dir data/shakemap_export \
+  --input data/runs/smoke/observation.json \
+  --output-dir data/runs/shakemap_export \
   --event-id us7000pn9s \
+  --rupture data/events/us7000pn9s/usgs/rupture.json \
   --review-queue data/review_queue.json \
   --require-expert-approval
 ```
 
-Run the full offline test suite:
+### 4. Offline Regression Test Suite
 
 ```bash
 pytest
@@ -124,80 +158,38 @@ pytest
 
 ---
 
-## Scientific Integrity & Engineering Safeguards
+## Output Interpretation
 
-1. **Zero Fabricated Outputs:** Missing, malformed, or offline-unmatched observations record explicit abstention (`status="ABSTAINED"`, `mmi_estimation=None`, `confidence=None`). No arbitrary defaults (`5.0`, `0.0`, `0.8`) are ever substituted.
-2. **Epistemic Honesty:** Model confidence values are explicitly labeled uncalibrated (`is_calibrated=False`). Visual synthetic-media assessments and EXIF checks are screening evidence, never proof of authenticity or synthesis.
-3. **Dual Coordinate Preservation & Null Island Rejection:** Document/user coordinates and model-inferred coordinates are stored separately; `(0.0, 0.0)` Null Island is rejected; unknown coordinates remain `None`.
-4. **Finite-Fault Distance Integrity:** `Rrup` is computed only when finite-fault surface triangles or `LineString` fault traces exist. `Repi` is reported separately and never substituted into `Rrup` thresholds.
-5. **Conservative Budget & Checkpoint Isolation:** Live runs never reuse `SIMULATED_SUCCESS` dry-run records, checkpoints are keyed by `(sha256, model_id, mode)`, failed live attempts are charged against the budget, and only transient network/rate-limit errors are retried.
-6. **Immutable Historical Research Artifacts:** Completed Myanmar StEER inference outputs (`data/events/us7000pn9s/full_dataset_results/`), presentation-corrected derived metadata (`data/events/us7000pn9s/presentation_corrected/`), P-02 ShakeMap sensitivity outputs (`data/events/us7000pn9s/sensitivity_p02/`), and the blind two-photo demonstration (`presentation_assets/social_demo_live/`) are preserved intact and never overwritten.
+Each finalized `ObservationRecord` JSON contains:
 
----
-
-## Retired Legacy Components & Git Recovery
-
-To keep the active research package small, secure, and maintainable, several historical prototype components were retired from the active tree while remaining permanently preserved in Git history (commit `10b3714` on `presentation/eps55-final-prep` and `aefb6a0` on `feature/quake-agent-integration`):
-
-- **Legacy FastAPI Server (`server/`) and React Frontend (`src/client/`):** Retired due to unauthenticated file-read/SSRF/CORS/shared-state risks and duplicated CRAG inference logic. Any future web UI should be built as a thin wrapper calling `MMIGramPipeline`.
-- **Legacy CRAG / Pinecone / LangGraph Stack (`adapters/crag_adapter.py`, `server/services/crag.py`, `MMIRetriever.py`):** Retired because the complete 10-level USGS MMI scale (~2 KB JSON) is embedded directly into the canonical Gemini prompt with zero vector-store overhead.
-- **Overengineered Rule-Based Screening Gates (`screening/*`, `qc/*`, `seismology/physics_critic.py`):** Retired in favor of lightweight deterministic preprocessing (`preprocess/`) and multimodal Gemini interpretation (`inference/estimator.py`).
-- **Reddit Connector (`ingestion/reddit_connector.py`, `ingestion/social_interface.py`):** Retired from the active package until automated social media ingestion is explicitly authorized and redesigned around `EvidenceBundle`.
-
-To inspect or recover any historical file from Git without affecting the active branch:
-
-```bash
-# View a historical file (e.g., legacy Reddit connector or FastAPI server)
-git show 10b3714:src/mmigram/ingestion/reddit_connector.py
-git show 10b3714:server/app.py
-
-# Recover a historical directory into a temporary inspection folder
-git archive 10b3714 server src/client | tar -x -C /tmp/mmigram_legacy_archive
-```
+- `status`: One canonical classification (`ESTIMATED`, `ABSTAINED`, `REVIEW_REQUIRED`, or `REJECTED`) paired with an explicit `flags` list (no arbitrary numeric QC score).
+- `seismic_intensity.confidence`: An **uncalibrated model judgment** (`is_calibrated: false`), not an empirical probability or ShakeMap standard deviation.
+- `export_eligible` (`validation.technical_export_candidate`): Indicates **pre-review technical completeness** (valid MMI, site-specific in-bounds coordinates, zero validation flags). It does **not** grant scientific approval for ShakeMap assimilation; `mmigram export-shakemap --require-expert-approval` still blocks unreviewed records until an expert approves or overrides them in `HumanReviewQueue`.
+- `distances`: Distinguishes 3D finite-fault surface distance (`rrup_km`, `finite_fault_mesh`), 1D `LineString` fault trace distance (`rtrace_km`, `fault_trace_linestring`), and epicentral/hypocentral distances (`repi_km`, `rhypo_km`).
 
 ---
 
-## Repository Structure
+## Historical Experiments vs. Canonical Estimator
 
-```text
-src/mmigram/
-├── __init__.py                  # Lightweight package exports
-├── cli.py                       # Unified local CLI
-├── assets/
-│   └── mmi_scale_definitions.json   # Versioned USGS 10-level & classical 12-level scales
-├── core/
-│   ├── models.py                # EventConfig, EvidenceBundle, PreparedObservation, ModelAssessment, ObservationRecord
-│   └── state.py                 # Coordinates and shared state dataclasses
-├── ingestion/
-│   ├── normalizer.py            # PDF, photograph, and video -> EvidenceBundle
-│   └── pdf_extractor.py         # Local pypdf text & image count extraction
-├── preprocess/
-│   ├── hashing.py               # SHA-256 & logo-excluded content perceptual hashing
-│   ├── coordinates.py           # Strict DMS, directional decimal, labeled pair & URL parser
-│   ├── temporal.py              # EXIF DateTimeOriginal (sub-IFD 36867) & TZ-aware UTC parser
-│   └── metadata_forensics.py    # Lightweight EXIF/PNG/PDF software-tag inspection
-├── inference/
-│   ├── gemini_provider.py       # Self-contained Google AI Studio / Vertex AI client & telemetry
-│   └── estimator.py             # Single CanonicalMMIEstimator for PDFs, photos, and videos
-├── validation/
-│   └── validator.py             # Stage 3 schema/range validation, Rrup check, single status
-├── workflow/
-│   ├── pipeline.py              # Canonical 3-stage MMIGramPipeline
-│   └── batch_runner.py          # Content-keyed checkpointing & per-request budget guards
-├── review/
-│   └── queue.py                 # Crash-safe atomic HumanReviewQueue with validated overrides
-├── seismology/
-│   ├── mmi_reference.py         # Zero-LangChain packaged local MMI scale loader
-│   ├── rrup_calculator.py       # Finite-fault 3D triangle + LineString Rrup calculator
-│   ├── shakemap_exporter.py     # USGS ShakeMap 4.5 GeoJSON exporter (applies review overrides)
-│   ├── usgs_products.py         # Local USGS ShakeMap/rupture product loader
-│   ├── shakemap_comparator.py   # ShakeMap grid comparison metrics
-│   ├── sensitivity_runner.py    # Workflow B ShakeMap sensitivity experiment runner
-│   └── station_audit.py         # DYFI/station provenance audit
-├── comparison/
-│   └── comparator.py            # Benchmark record normalization and CSV/JSON export
-├── cartography/
-│   └── mmi_rrup_plotter.py      # MMI vs. Rrup attenuation & spatial plotting
-└── telemetry/
-    └── tracer.py                # Structured logging and credential redaction
-```
+- **Historical 222-Document Myanmar StEER Experiment (`v0.2.0`):** Executed previously under `GeneralSteerPipeline` and legacy CRAG (`data/events/us7000pn9s/full_dataset_results/`, with offline derived metadata corrections in `data/events/us7000pn9s/presentation_corrected/`). These outputs are preserved immutable and are **not** outputs of the new `v0.3.0` canonical estimator.
+- **Canonical 4-File Live Smoke Test (`v0.3.0`):** Executed through the unified `MMIGramPipeline` / `CanonicalMMIEstimator` (`data/runs/canonical_smoke_2026_12_02/`, `$0.040685 USD` across `page-76.pdf`, `page-8.pdf`, `photo_01.jpeg`, and `photo_02.jpeg`).
+
+---
+
+## Current Scientific Limitations
+
+- Model confidence scores are uncalibrated self-reports and do not establish empirical ShakeMap observation variance (`intensity_stddev`).
+- Visual authenticity screening and EXIF metadata inspection provide transparent screening indicators, not forensic proof of authenticity or AI synthesis.
+- Single-structure damage photographs can bias community-scale MMI estimates when structural vulnerability (e.g., soft-story or unreinforced masonry) dominates collapse behavior.
+- Local ENU projection in `RrupCalculator` introduces minor spherical approximation at very long far-field distances (~600+ km).
+- Unapproved AI outputs are experimental research records and must not be assimilated into operational ShakeMap products without expert review.
+
+---
+
+## Detailed Documentation
+
+- [Architecture & Retired Component Recovery](docs/architecture.md)
+- [Scientific Reference, Prompt & Validation Methodology](docs/methodology.md)
+- [Research Experiments & Historical Artifact Index](docs/research/INDEX.md)
+- [Release Notes & Migration Guide (v0.3.0)](docs/release_v0.3.0.md)
+- [Coding Agent Development Protocol](.agents/skills/mmi-gram-workflow/SKILL.md)

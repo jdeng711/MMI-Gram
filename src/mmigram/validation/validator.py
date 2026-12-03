@@ -340,6 +340,8 @@ def finalize_observation(
             "warnings": warnings,
             "fatal_errors": fatal_errors,
             "export_eligible": export_eligible,
+            "technical_export_candidate": export_eligible,
+            "requires_expert_approval_for_scientific_export": True,
         },
         human_in_the_loop={
             "review_required": review_required,
