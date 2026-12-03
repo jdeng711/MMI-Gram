@@ -31,7 +31,7 @@ from .gemini_provider import (
     validate_provider_configuration,
 )
 
-PROMPT_VERSION = "canonical_v1"
+PROMPT_VERSION = "canonical_v1.1"
 
 CANONICAL_ASSESSMENT_SCHEMA: Dict[str, Any] = {
     "type": "object",
@@ -162,10 +162,22 @@ class CanonicalMMIEstimator:
             f"- Event ID: {event_str}",
             f"- Event Origin UTC: {origin_str}",
             f"- Known Coordinates: {coord_str}",
-            f"- Known Timestamp: {ts_str}",
+            f"- Known Capture Timestamp: {ts_str}",
             f"- Source Attribution: {ev.source_attribution or 'UNREPORTED'}",
             f"- File Metadata Check: {(prepared.metadata_forensics or {}).get('status', 'METADATA_ABSENT')}",
         ]
+        if ev.source_platform:
+            modality_context_lines.append(f"- Source Platform: {ev.source_platform}")
+        if ev.published_timestamp:
+            modality_context_lines.append(
+                f"- Source Publication Timestamp (NOT verified capture time; media may be recycled): {ev.published_timestamp}"
+            )
+        if ev.source_language:
+            modality_context_lines.append(f"- Reported Source Language: {ev.source_language}")
+        if ev.location_text:
+            modality_context_lines.append(
+                f"- Unverified Location Text (NOT verified numeric coordinates): {ev.location_text}"
+            )
         if ev.caption:
             modality_context_lines.append(f"- Accompanying Caption: {ev.caption}")
         if ev.media_type == "pdf" and ev.extracted_text:

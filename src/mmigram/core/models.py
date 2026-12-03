@@ -132,6 +132,13 @@ class EvidenceBundle:
     source_url: Optional[str] = None
     source_attribution: Optional[str] = None
     reported_timestamp: Optional[str] = None
+    published_timestamp: Optional[str] = None
+    collected_timestamp: Optional[str] = None
+    source_platform: Optional[str] = None
+    source_record_id: Optional[str] = None
+    source_language: Optional[str] = None
+    location_text: Optional[str] = None
+    license_or_terms: Optional[str] = None
     user_latitude: Optional[float] = None
     user_longitude: Optional[float] = None
 
@@ -183,7 +190,7 @@ class ModelAssessment:
     model_identifier: str = "unknown"
     thinking_level: Optional[str] = None
     scale_id: str = "usgs_10level_v1"
-    prompt_version: str = "canonical_v1"
+    prompt_version: str = "canonical_v1.1"
     execution_mode: str = "offline"  # live | offline_replay | dry_run
     token_usage: Dict[str, Any] = field(default_factory=dict)
     raw_prompt: Optional[str] = None

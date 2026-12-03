@@ -18,9 +18,11 @@ gen-lang-client-*.json
 !presentation_assets/**/*.json
 !data/runs/canonical_smoke_2026_12_02/*.json
 
-# Local ad-hoc runs, persistent review queues, and logs
+# Local ad-hoc runs, social media collections, geocoding caches, review queues, and logs
 data/runs/*
 !data/runs/canonical_smoke_2026_12_02/
+data/collections/
+data/geocoding_cache.json
 data/review_queue.json
 data/events/*/results/
 *.log

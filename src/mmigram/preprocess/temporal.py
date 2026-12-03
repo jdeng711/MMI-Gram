@@ -143,18 +143,26 @@ def extract_timestamp(
     reported_timestamp: Optional[str] = None,
     origin_time_utc: Optional[str] = None,
     clock_drift_minutes: float = 5.0,
+    published_timestamp: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
-    Deterministically extract observation timestamp metadata and compare against
-    ``origin_time_utc`` when both a reliable timestamp and event origin time exist.
+    Deterministically extract observation/capture timestamp metadata and compare against
+    ``origin_time_utc`` while strictly distinguishing publication time from capture time.
 
-    Statuses:
-      - ``POST_EVENT``: Verified capture/reported observation timestamp post-dates T0.
-      - ``CONTRADICTS_EVENT_TIME``: Verified capture/reported observation timestamp predates T0
-        beyond ``clock_drift_minutes``.
-      - ``UNKNOWN``: Timestamp missing, edit-only/PDF-creation-only, or event T0 unspecified.
+    Scientific rules:
+      - EXIF capture time (DateTimeOriginal/DateTimeDigitized) and explicitly reported
+        capture times are preserved separately.
+      - Social media or web ``published_timestamp`` is NEVER promoted to capture time:
+          * Post-event publication without independent capture info -> ``UNKNOWN``.
+          * Reliable pre-event publication (``published < origin - clock_drift``) ->
+            ``CONTRADICTS_EVENT_TIME`` (subject to platform timestamp/record-version uncertainty).
+      - Unknown timestamps remain ``None`` / ``UNKNOWN``; values are never invented.
     """
     obs_dt: Optional[datetime.datetime] = None
+    exif_capture_dt: Optional[datetime.datetime] = None
+    reported_capture_dt: Optional[datetime.datetime] = None
+    pub_dt: Optional[datetime.datetime] = parse_iso_timestamp_utc(published_timestamp) if published_timestamp else None
+
     source = "none"
     is_capture_time = False
     note = "No observation timestamp available."
@@ -166,33 +174,63 @@ def extract_timestamp(
             ext = p.suffix.lower()
             if ext in (".jpg", ".jpeg", ".png", ".webp", ".tiff", ".tif"):
                 obs_dt, source, is_capture_time, note = _extract_image_exif_timestamp(p)
+                if is_capture_time and obs_dt is not None:
+                    exif_capture_dt = obs_dt
             elif ext == ".pdf":
                 obs_dt, source, is_capture_time, note = _extract_pdf_creation_timestamp(p)
 
-    # 2. Explicit structured reported_timestamp (overrides non-capture metadata like modify-only/PDF date)
-    if reported_timestamp and not is_capture_time:
+    # 2. Explicit structured reported capture timestamp (preserved separately from EXIF)
+    if reported_timestamp:
         rep_dt = parse_iso_timestamp_utc(reported_timestamp)
         if rep_dt is not None:
-            obs_dt = rep_dt
-            source = "reported_timestamp"
-            is_capture_time = True
-            note = "Parsed explicit reported observation timestamp (normalized to UTC)."
+            reported_capture_dt = rep_dt
+            if not is_capture_time:
+                obs_dt = rep_dt
+                source = "reported_timestamp"
+                is_capture_time = True
+                note = "Parsed explicit reported observation/capture timestamp (normalized to UTC)."
 
     origin_dt = parse_iso_timestamp_utc(origin_time_utc) if origin_time_utc else None
+    drift = datetime.timedelta(minutes=clock_drift_minutes)
 
     status = "UNKNOWN"
     reason = note
-    if obs_dt is not None and origin_dt is not None and is_capture_time:
-        drift = datetime.timedelta(minutes=clock_drift_minutes)
+
+    # 3. Pre-event publication check (reliable upper bound on capture time)
+    if pub_dt is not None and origin_dt is not None and pub_dt < (origin_dt - drift):
+        status = "CONTRADICTS_EVENT_TIME"
+        if source == "none":
+            source = "published_timestamp_only"
+        reason = (
+            f"Publication timestamp ({pub_dt.isoformat()}) predates event origin "
+            f"({origin_dt.isoformat()}) by more than {clock_drift_minutes:.1f} minutes; "
+            "contradicts attribution to this earthquake (subject to platform timestamp "
+            "and record-version uncertainty)."
+        )
+    elif obs_dt is not None and origin_dt is not None and is_capture_time:
         if obs_dt < (origin_dt - drift):
             status = "CONTRADICTS_EVENT_TIME"
             reason = (
-                f"Observation timestamp ({obs_dt.isoformat()}, source={source}) predates event "
+                f"Observation capture timestamp ({obs_dt.isoformat()}, source={source}) predates event "
                 f"origin ({origin_dt.isoformat()}) by more than {clock_drift_minutes:.1f} minutes."
             )
         else:
             status = "POST_EVENT"
-            reason = f"Observation timestamp ({obs_dt.isoformat()}, source={source}) post-dates event origin."
+            reason = f"Observation capture timestamp ({obs_dt.isoformat()}, source={source}) post-dates event origin."
+    elif pub_dt is not None and not is_capture_time:
+        if source == "none":
+            source = "published_timestamp_only"
+        status = "UNKNOWN"
+        if origin_dt is not None:
+            reason = (
+                f"Publication timestamp ({pub_dt.isoformat()}) post-dates event origin, "
+                "but post-event publication does not establish post-event capture time; treated as UNKNOWN."
+            )
+        else:
+            reason = (
+                f"Only publication timestamp ({pub_dt.isoformat()}) is available; "
+                "capture time and event origin time are UNKNOWN."
+            )
     elif obs_dt is not None and not is_capture_time:
         status = "UNKNOWN"
         reason = f"{note} Treated as UNKNOWN capture time."
@@ -203,6 +241,9 @@ def extract_timestamp(
     return {
         "status": status,
         "observed_timestamp_utc": obs_dt.isoformat() if obs_dt else None,
+        "exif_capture_timestamp_utc": exif_capture_dt.isoformat() if exif_capture_dt else None,
+        "reported_capture_timestamp_utc": reported_capture_dt.isoformat() if reported_capture_dt else None,
+        "published_timestamp_utc": pub_dt.isoformat() if pub_dt else None,
         "timestamp_source": source,
         "is_capture_time": is_capture_time,
         "event_origin_utc": origin_dt.isoformat() if origin_dt else None,

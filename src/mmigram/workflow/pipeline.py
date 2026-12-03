@@ -98,6 +98,13 @@ class MMIGramPipeline:
         source_url: Optional[str] = None,
         source_attribution: Optional[str] = None,
         reported_timestamp: Optional[str] = None,
+        published_timestamp: Optional[str] = None,
+        collected_timestamp: Optional[str] = None,
+        source_platform: Optional[str] = None,
+        source_record_id: Optional[str] = None,
+        source_language: Optional[str] = None,
+        location_text: Optional[str] = None,
+        license_or_terms: Optional[str] = None,
         user_latitude: Optional[float] = None,
         user_longitude: Optional[float] = None,
     ) -> PreparedObservation:
@@ -109,6 +116,13 @@ class MMIGramPipeline:
             source_url=source_url,
             source_attribution=source_attribution,
             reported_timestamp=reported_timestamp,
+            published_timestamp=published_timestamp,
+            collected_timestamp=collected_timestamp,
+            source_platform=source_platform,
+            source_record_id=source_record_id,
+            source_language=source_language,
+            location_text=location_text,
+            license_or_terms=license_or_terms,
             user_latitude=user_latitude,
             user_longitude=user_longitude,
         )
@@ -134,6 +148,7 @@ class MMIGramPipeline:
             file_path=evidence.file_path,
             reported_timestamp=evidence.reported_timestamp,
             origin_time_utc=self.event.origin_time_utc,
+            published_timestamp=evidence.published_timestamp,
         )
 
         meta_forensics = inspect_file_metadata(evidence.file_path)
@@ -186,6 +201,13 @@ class MMIGramPipeline:
         source_url: Optional[str] = None,
         source_attribution: Optional[str] = None,
         reported_timestamp: Optional[str] = None,
+        published_timestamp: Optional[str] = None,
+        collected_timestamp: Optional[str] = None,
+        source_platform: Optional[str] = None,
+        source_record_id: Optional[str] = None,
+        source_language: Optional[str] = None,
+        location_text: Optional[str] = None,
+        license_or_terms: Optional[str] = None,
         user_latitude: Optional[float] = None,
         user_longitude: Optional[float] = None,
     ) -> ObservationRecord:
@@ -197,6 +219,13 @@ class MMIGramPipeline:
             source_url=source_url,
             source_attribution=source_attribution,
             reported_timestamp=reported_timestamp,
+            published_timestamp=published_timestamp,
+            collected_timestamp=collected_timestamp,
+            source_platform=source_platform,
+            source_record_id=source_record_id,
+            source_language=source_language,
+            location_text=location_text,
+            license_or_terms=license_or_terms,
             user_latitude=user_latitude,
             user_longitude=user_longitude,
         )

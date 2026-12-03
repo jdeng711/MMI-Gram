@@ -19,15 +19,15 @@ Input (PDF / Photograph / Video)
   |
   v
 1. Prepare observation (mmigram.ingestion + mmigram.preprocess + mmigram.geolocation)
-   - Normalize bytes, MIME type, SHA-256, image dimensions, PDF text & PDF hyperlink annotations into EvidenceBundle
+   - Normalize bytes, MIME type, SHA-256, image dimensions, PDF text & hyperlink annotations, and optional source provenance fields into EvidenceBundle
    - Exact SHA-256 and logo-excluded content perceptual hashing (dHash)
-   - 5-priority geolocation: explicit coords -> embedded map URLs -> SSRF-safe map-link resolution -> optional cached Google Maps Geocoding API (disabled by default) -> unknown
-   - EXIF DateTimeOriginal (sub-IFD 36867) & timezone-aware UTC timestamp parsing
+   - 5-priority geolocation: explicit coords -> embedded map URLs -> SSRF-safe map-link resolution -> optional cached Google Maps Geocoding API (disabled by default) -> unknown (preserving unverified location_text separately)
+   - EXIF DateTimeOriginal (sub-IFD 36867), explicit capture timestamps, and timezone-aware UTC parsing strictly separated from social publication timestamps
    - Deterministic EXIF/PNG/PDF software-tag inspection (no keyword heuristics)
   |
   v
 2. Analyze observation (mmigram.inference)
-   - Single CanonicalMMIEstimator (PROMPT_VERSION="canonical_v1") grounded directly in
+   - Single CanonicalMMIEstimator (PROMPT_VERSION="canonical_v1.1") grounded directly in
      all 10 packaged local USGS MMI definitions (usgs_10level_v1)
    - Google AI Studio (gemini-3.8-flash, HIGH thinking) or SHA-256-keyed offline replay
    - Offline runs without a matching SHA-256 replay record abstain cleanly (mmi=None)
@@ -49,7 +49,7 @@ Input (PDF / Photograph / Video)
 | **Reconnaissance PDFs** | `.pdf` | Supported and live-verified in the canonical 4-file smoke test (`page-76.pdf`, `page-8.pdf`). |
 | **Photographs** | `.jpg`, `.jpeg`, `.png`, `.webp`, `.bmp`, `.tiff` | Supported and live-verified in the canonical 4-file smoke test (`photo_01.jpeg`, `photo_02.jpeg`). |
 | **Videos** | `.mp4`, `.mov`, `.webm` | Normalized into `EvidenceBundle` and accepted by `CanonicalMMIEstimator`; live video inference and duration budgeting have not yet been benchmarked. |
-| **Automated Social Media Feeds** | N/A | **Not implemented.** Planned as future thin `EvidenceBundle` ingestion adapters after v0.3.0 release consolidation. |
+| **Automated Social Media Feeds** | N/A | **Not implemented.** Phase II research and access planning (Facebook, Instagram, X, TikTok) are underway on `feature/phase2-social-ingestion`; `EvidenceBundle` now supports optional source provenance fields (`published_timestamp`, `collected_timestamp`, `source_platform`, `source_record_id`, `source_language`, `location_text`, `license_or_terms`) while keeping automated connectors unimplemented until access is authorized. |
 
 ---
 

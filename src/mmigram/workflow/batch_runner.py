@@ -129,7 +129,20 @@ def _context_fingerprint(context: Optional[Dict[str, Any]]) -> str:
         return "no_context"
     relevant = {
         k: context.get(k)
-        for k in ("caption", "source_url", "source_attribution", "reported_timestamp", "user_latitude", "user_longitude")
+        for k in (
+            "caption",
+            "source_url",
+            "source_attribution",
+            "reported_timestamp",
+            "published_timestamp",
+            "source_platform",
+            "source_record_id",
+            "source_language",
+            "location_text",
+            "license_or_terms",
+            "user_latitude",
+            "user_longitude",
+        )
         if context.get(k) is not None
     }
     if not relevant:
@@ -147,7 +160,7 @@ def build_item_key(
     provider: str = "ai_studio",
     thinking_level: Optional[str] = "HIGH",
     scale_id: str = "usgs_10level_v1",
-    prompt_version: str = "canonical_v1",
+    prompt_version: str = "canonical_v1.1",
     context: Optional[Dict[str, Any]] = None,
 ) -> str:
     """
@@ -250,7 +263,7 @@ class BatchRunnerConfig:
     model_id: str = "gemini-3.8-flash"
     thinking_level: str = "HIGH"
     scale_id: str = "usgs_10level_v1"
-    prompt_version: str = "canonical_v1"
+    prompt_version: str = "canonical_v1.1"
     budget_limit_usd: float = 3.00
     budget_safety_buffer_usd: float = 0.50
     request_reservation_usd: float = 0.08
