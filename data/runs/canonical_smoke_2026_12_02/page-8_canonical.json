@@ -1,0 +1,196 @@
+{
+  "observation_id": "0477e0daf7e08f35",
+  "event_id": "us7000pn9s",
+  "file_name": "page-8.pdf",
+  "sha256": "0477e0daf7e08f35ff16a7ff6e0f83cc22f4e4d0607412d3d5a0e1219f823269",
+  "media_type": "pdf",
+  "status": "ABSTAINED",
+  "flags": [
+    "UNESTIMATED_INTENSITY",
+    "COORDINATES_UNKNOWN"
+  ],
+  "export_eligible": false,
+  "model_identifier": "gemini-3.8-flash",
+  "prepared": {
+    "evidence": {
+      "file_path": "/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/2026_Macroseismic_AI_Myanmar/pages/page-8.pdf",
+      "file_name": "page-8.pdf",
+      "media_type": "pdf",
+      "mime_type": "application/pdf",
+      "sha256": "0477e0daf7e08f35ff16a7ff6e0f83cc22f4e4d0607412d3d5a0e1219f823269",
+      "file_size_bytes": 236743,
+      "extracted_text": "StEER: Building Resilience through Reconnaissance\nGeolocation \n(Address/Coordinates):\nSource:\nCreated by (VAST Member name):\nShort Description: \n[Insert image(s) here]\n8\nN/A\nUSGS\nHeidi Stenner\nUSGS ShakeMap liquefaction estimate and PGA contours\nInnermost (dark \norange) PGA contour \nis 50%g",
+      "page_count": 1,
+      "image_count": 4,
+      "width_px": null,
+      "height_px": null,
+      "case_id": null,
+      "caption": null,
+      "source_url": null,
+      "source_attribution": null,
+      "reported_timestamp": null,
+      "user_latitude": null,
+      "user_longitude": null
+    },
+    "duplicate": {
+      "status": "UNIQUE",
+      "is_unique": true,
+      "duplicate_of": null,
+      "sha256_hash": "0477e0daf7e08f35ff16a7ff6e0f83cc22f4e4d0607412d3d5a0e1219f823269",
+      "perceptual_hash": "626665232432b311",
+      "hamming_distance": null,
+      "reason": "Observation media is unique."
+    },
+    "coordinates": null,
+    "coordinate_provenance": "UNKNOWN",
+    "timestamp": {
+      "status": "UNKNOWN",
+      "observed_timestamp_utc": "2025-09-19T17:38:02+00:00",
+      "timestamp_source": "pdf_creation_metadata",
+      "is_capture_time": false,
+      "event_origin_utc": "2025-03-28T06:20:52+00:00",
+      "reason": "PDF document creation/modification metadata (not original photograph capture time). Treated as UNKNOWN capture time."
+    },
+    "metadata_forensics": {
+      "status": "NO_INDICATORS_DETECTED",
+      "indicators": [],
+      "reason": "File metadata present with no synthetic-generator software indicators detected (does not prove authenticity)."
+    }
+  },
+  "analysis": {
+    "authenticity_assessment": "AUTHENTIC_CANDIDATE",
+    "authenticity_reasoning": "The media is an authentic digital slide from a StEER (Structural Engineering Extreme Events Reconnaissance) report showing standard USGS ShakeMap liquefaction probability and PGA contours. No generative AI or digital manipulation artifacts are present.",
+    "authenticity_indicators": [
+      "Standard StEER presentation template with NSF logo",
+      "Legitimate USGS ShakeMap liquefaction and PGA cartographic styling",
+      "Clean vector-like rasterization of GIS contour lines and regional topography"
+    ],
+    "relevance_decision": "NOT_ESTIMABLE",
+    "relevance_reasoning": "The image presents regional-scale predictive model outputs (USGS ShakeMap liquefaction probability and PGA contours) rather than empirical observations of structural performance, ground failure, or human macroseismic response.",
+    "abstained": true,
+    "abstention_reason": "The media contains only regional model contours (USGS ShakeMap liquefaction probability and PGA) and lacks any in-situ empirical evidence of structural damage, ground failure, or macroseismic shaking effects.",
+    "damage_description": "No physical ground or structural damage is observed. The slide depicts regional modeled liquefaction susceptibility/probability (>20% in purple core areas) and instrumental ground motion contours (PGA of 5%, 20%, and 50%g).",
+    "damage_mechanism": "none",
+    "mmi_estimation": null,
+    "raw_uncalibrated_confidence": null,
+    "supporting_evidence": [],
+    "structural_vulnerabilities": [],
+    "building_type": null,
+    "building_materials": null,
+    "location_clue_text": "USGS ShakeMap of central Myanmar showing regional features and cities: Yangon, Pathein, Magway, Pyinoolwin, Lashio, Naypyidaw.",
+    "model_inferred_coordinates": null,
+    "scientific_limitations": [
+      "Predictive ShakeMap and liquefaction probability models cannot substitute for field-verified macroseismic observations.",
+      "No site-specific ground displacement or structural performance evidence is provided."
+    ],
+    "reasoning": "Per protocol instructions, regional ShakeMap or GMPE model contours do not constitute estimable evidence for observational MMI assessment. Abstention is required because no empirical physical macroseismic effects are documented.",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "execution_mode": "live",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 2989,
+      "candidates_tokens": 536,
+      "thoughts_tokens": 1122,
+      "cached_tokens": 0,
+      "total_tokens": 4647,
+      "estimated_cost_usd": 0.008459,
+      "duration_s": 18.62
+    },
+    "raw_prompt": "You are a rigorous earthquake reconnaissance analyst and seismologist evaluating a single unstructured multimedia observation without filename hints.\n\nPerform ALL FOUR scientific assessment steps based strictly on the visual media and supplied metadata:\n\n1. AUTHENTICITY ASSESSMENT (Visual screening; never claim proof):\n   - Inspect for generative AI, CGI, or manipulation artifacts (inconsistent illumination/weather physics,\n     garbled signs/plates, distorted faces/hands, physically implausible fractures/debris).\n   - Set 'authenticity_assessment' to 'AUTHENTIC_CANDIDATE', 'SUSPICIOUS_SYNTHETIC', or 'UNCERTAIN'.\n\n2. RELEVANCE & ESTIMABILITY:\n   - Determine whether the media provides usable physical evidence of earthquake shaking, structural damage,\n     or macroseismic effects vs. title slides, regional ShakeMap/GMPE model contours, unrelated scenes, or\n     synthetic media.\n   - Set 'relevance_decision' to 'ESTIMABLE', 'NOT_ESTIMABLE', or 'REVIEW_REQUIRED'.\n\n3. DAMAGE, VULNERABILITY & MECHANISM INTERPRETATION:\n   - Describe observed structural/non-structural/ground effects objectively.\n   - Identify structural vulnerabilities (e.g., URM, soft-story, unrestrained shelving, poor detailing).\n   - Classify 'damage_mechanism' as 'shaking', 'ground_failure' (liquefaction/landslide), 'surface_faulting',\n     'mixed', 'none', or 'unknown'. Do NOT conflate pure fault rupture or liquefaction with shaking MMI.\n\n4. REFERENCE-GROUNDED MMI ESTIMATION OR EXPLICIT ABSTENTION:\n   - Do NOT assume any specific earthquake event or invent missing coordinates/timestamps.\n   - If evidence is 'SUSPICIOUS_SYNTHETIC', 'NOT_ESTIMABLE', purely regional model contours, or insufficient\n     for macroseismic intensity, YOU MUST ABSTAIN: set 'abstained': true, 'mmi_estimation': null,\n     'raw_uncalibrated_confidence': null, and explain in 'abstention_reason'.\n   - Only when supported by the versioned USGS MMI definitions below, provide a numeric 'mmi_estimation'\n     in [1.0, 10.0] and an explicit uncalibrated 'raw_uncalibrated_confidence' in [0.0, 1.0].\n\nSUPPLIED CONTEXT:\n- Media Modality: pdf (application/pdf)\n- Event ID: us7000pn9s\n- Event Origin UTC: 2025-03-28T06:20:52Z\n- Known Coordinates: UNREPORTED (do not invent)\n- Known Timestamp: 2025-09-19T17:38:02+00:00\n- Source Attribution: UNREPORTED\n- File Metadata Check: NO_INDICATORS_DETECTED\n- Extracted PDF Page Text:\nStEER: Building Resilience through Reconnaissance\nGeolocation \n(Address/Coordinates):\nSource:\nCreated by (VAST Member name):\nShort Description: \n[Insert image(s) here]\n8\nN/A\nUSGS\nHeidi Stenner\nUSGS ShakeMap liquefaction estimate and PGA contours\nInnermost (dark \norange) PGA contour \nis 50%g\n\nVERSIONED MMI REFERENCE DEFINITIONS (usgs_10level_v1):\nMMI 1 (I. Not Felt): Not felt except by a very few people under especially favorable conditions. Tremors detected only by sensitive seismographs. No damage to structures.\nStructural Indicators: No structural or non-structural damage.\nGround Indicators: No surface ground deformation.\n\nMMI 2 (II. Weak): Felt only by a few persons at rest, especially on upper floors of buildings. Delicately suspended objects may swing slightly. No structural or content damage.\nStructural Indicators: No structural damage; delicately hanging objects may sway.\nGround Indicators: No ground disturbance.\n\nMMI 3 (III. Slight): Felt noticeably indoors, especially on upper floors of buildings, but many people do not recognize it as an earthquake. Standing motor cars may rock slightly. Vibrations similar to the passing of a light truck.\nStructural Indicators: No structural damage; hanging objects swing noticeably.\nGround Indicators: No ground cracks or displacement.\n\nMMI 4 (IV. Moderate): Felt indoors by many, outdoors by few during the day. At night, some awakened. Dishes, windows, doors disturbed; walls make cracking sounds. Sensation like heavy truck striking building. Standing vehicles rocked noticeably.\nStructural Indicators: Dishes, windows, and doors disturbed; walls make creaking sounds; unanchored light objects moved.\nGround Indicators: No ground cracking.\n\nMMI 5 (V. Rather Strong): Felt by nearly everyone; many awakened. Some dishes, glassware, and windows broken; unanchored objects overturned. Plaster may crack or fall in small amounts. Pendulum clocks may stop. Small trees and poles swayed.\nStructural Indicators: Some dishes, windows broken; cracked plaster; unstable objects overturned; pendulum clocks stop.\nGround Indicators: Small trees and utility poles sway noticeably.\n\nMMI 6 (VI. Strong): Felt by all, many frightened and run outdoors. Some heavy furniture moved or overturned; a few instances of fallen plaster or damaged chimneys. Damage slight to moderate in poorly constructed buildings.\nStructural Indicators: Fallen plaster, cracked or broken chimneys; heavy furniture moved; slight damage to poorly built buildings.\nGround Indicators: Felt by all persons outdoors.\n\nMMI 7 (VII. Very Strong): Difficult to stand. Noticed by drivers of motor cars. Damage negligible in buildings of good design and construction; slight to moderate in well-built ordinary structures; considerable damage in poorly built or badly designed structures. Some chimneys broken.\nStructural Indicators: Considerable damage in poorly built or badly designed structures; partial damage to ordinary substantial buildings; chimneys broken; plaster fallen.\nGround Indicators: Waves on ponds; water turbid with mud; small slides along sand/gravel banks.\n\nMMI 8 (VIII. Destructive): Damage slight in specially designed structures; considerable damage in ordinary substantial buildings with partial collapse; great in poorly built structures. Panel walls thrown out of frame structures. Fall of chimneys, factory stacks, monuments, columns, and walls. Heavy furniture overturned.\nStructural Indicators: Partial collapse in ordinary substantial buildings; heavy damage in poorly constructed masonry; panel walls thrown out of framed structures; fall of chimneys and monuments.\nGround Indicators: Conspicuous ground fractures; sand boils or mud ejected in small amounts; changes in well water levels.\n\nMMI 9 (IX. Violent): General panic. Damage considerable in specially designed structures, well-designed frame structures thrown out of plumb. Damage great in substantial buildings, with partial or complete collapse. Buildings shifted off foundations. Conspicuous ground cracking and pipe rupture.\nStructural Indicators: Partial or complete collapse of substantial buildings; well-designed frame structures thrown out of plumb; buildings shifted off foundations; serious damage to reservoirs.\nGround Indicators: Conspicuous ground cracking; underground pipes broken; liquefaction and sand blows prominent.\n\nMMI 10 (X. Intense / Very Violent): Some well-built wooden structures destroyed; most masonry and frame structures destroyed with foundations. Ground badly cracked and fissured. Rails bent. Landslides considerable along river banks and steep slopes. Shifted sand and mud.\nStructural Indicators: Most masonry and frame structures destroyed with foundations; bridges destroyed; catastrophic structural failure widespread.\nGround Indicators: Extensive ground fissures; rails bent; massive landslides along river banks and steep slopes; water splashed over river banks.\n\nRespond ONLY with a single valid JSON object conforming to this schema:\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"authenticity_assessment\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"AUTHENTIC_CANDIDATE\",\n        \"SUSPICIOUS_SYNTHETIC\",\n        \"UNCERTAIN\"\n      ]\n    },\n    \"authenticity_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"authenticity_indicators\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"relevance_decision\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"ESTIMABLE\",\n        \"NOT_ESTIMABLE\",\n        \"REVIEW_REQUIRED\"\n      ]\n    },\n    \"relevance_reasoning\": {\n      \"type\": \"string\"\n    },\n    \"abstained\": {\n      \"type\": \"boolean\"\n    },\n    \"abstention_reason\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"damage_description\": {\n      \"type\": \"string\"\n    },\n    \"damage_mechanism\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"shaking\",\n        \"ground_failure\",\n        \"surface_faulting\",\n        \"mixed\",\n        \"none\",\n        \"unknown\"\n      ]\n    },\n    \"mmi_estimation\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ]\n    },\n    \"raw_uncalibrated_confidence\": {\n      \"type\": [\n        \"number\",\n        \"null\"\n      ],\n      \"minimum\": 0.0,\n      \"maximum\": 1.0\n    },\n    \"supporting_evidence\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"structural_vulnerabilities\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"building_type\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"building_materials\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"location_clue_text\": {\n      \"type\": [\n        \"string\",\n        \"null\"\n      ]\n    },\n    \"model_inferred_coordinates\": {\n      \"type\": [\n        \"array\",\n        \"null\"\n      ],\n      \"items\": {\n        \"type\": \"number\"\n      }\n    },\n    \"scientific_limitations\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"reasoning\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"authenticity_assessment\",\n    \"authenticity_reasoning\",\n    \"authenticity_indicators\",\n    \"relevance_decision\",\n    \"relevance_reasoning\",\n    \"abstained\",\n    \"damage_description\",\n    \"damage_mechanism\",\n    \"mmi_estimation\",\n    \"raw_uncalibrated_confidence\",\n    \"supporting_evidence\",\n    \"structural_vulnerabilities\",\n    \"scientific_limitations\",\n    \"reasoning\"\n  ]\n}",
+    "raw_response_text": "{\n  \"authenticity_assessment\": \"AUTHENTIC_CANDIDATE\",\n  \"authenticity_reasoning\": \"The media is an authentic digital slide from a StEER (Structural Engineering Extreme Events Reconnaissance) report showing standard USGS ShakeMap liquefaction probability and PGA contours. No generative AI or digital manipulation artifacts are present.\",\n  \"authenticity_indicators\": [\n    \"Standard StEER presentation template with NSF logo\",\n    \"Legitimate USGS ShakeMap liquefaction and PGA cartographic styling\",\n    \"Clean vector-like rasterization of GIS contour lines and regional topography\"\n  ],\n  \"relevance_decision\": \"NOT_ESTIMABLE\",\n  \"relevance_reasoning\": \"The image presents regional-scale predictive model outputs (USGS ShakeMap liquefaction probability and PGA contours) rather than empirical observations of structural performance, ground failure, or human macroseismic response.\",\n  \"abstained\": true,\n  \"abstention_reason\": \"The media contains only regional model contours (USGS ShakeMap liquefaction probability and PGA) and lacks any in-situ empirical evidence of structural damage, ground failure, or macroseismic shaking effects.\",\n  \"damage_description\": \"No physical ground or structural damage is observed. The slide depicts regional modeled liquefaction susceptibility/probability (>20% in purple core areas) and instrumental ground motion contours (PGA of 5%, 20%, and 50%g).\",\n  \"damage_mechanism\": \"none\",\n  \"mmi_estimation\": null,\n  \"raw_uncalibrated_confidence\": null,\n  \"supporting_evidence\": [],\n  \"structural_vulnerabilities\": [],\n  \"building_type\": null,\n  \"building_materials\": null,\n  \"location_clue_text\": \"USGS ShakeMap of central Myanmar showing regional features and cities: Yangon, Pathein, Magway, Pyinoolwin, Lashio, Naypyidaw.\",\n  \"model_inferred_coordinates\": null,\n  \"scientific_limitations\": [\n    \"Predictive ShakeMap and liquefaction probability models cannot substitute for field-verified macroseismic observations.\",\n    \"No site-specific ground displacement or structural performance evidence is provided.\"\n  ],\n  \"reasoning\": \"Per protocol instructions, regional ShakeMap or GMPE model contours do not constitute estimable evidence for observational MMI assessment. Abstention is required because no empirical physical macroseismic effects are documented.\"\n}"
+  },
+  "seismic_intensity": {
+    "mmi_estimation": null,
+    "confidence": null,
+    "is_calibrated": false,
+    "abstained": true,
+    "abstention_reason": "The media contains only regional model contours (USGS ShakeMap liquefaction probability and PGA) and lacks any in-situ empirical evidence of structural damage, ground failure, or macroseismic shaking effects.",
+    "damage_description": "No physical ground or structural damage is observed. The slide depicts regional modeled liquefaction susceptibility/probability (>20% in purple core areas) and instrumental ground motion contours (PGA of 5%, 20%, and 50%g).",
+    "damage_mechanism": "none",
+    "supporting_evidence": [],
+    "structural_vulnerabilities": [],
+    "reasoning": "Per protocol instructions, regional ShakeMap or GMPE model contours do not constitute estimable evidence for observational MMI assessment. Abstention is required because no empirical physical macroseismic effects are documented.",
+    "scale_id": "usgs_10level_v1"
+  },
+  "geographic_resolution": {
+    "coordinates": null,
+    "document_coordinates": null,
+    "model_coordinates": null,
+    "coordinate_provenance": "UNKNOWN",
+    "comparison_status": "BOTH_LOCATIONS_UNAVAILABLE",
+    "coordinates_disagree": false,
+    "discrepancy_distance_km": null,
+    "discrepancy_details": "Neither document text nor multimodal model established geographic coordinates.",
+    "precision_level": "unknown",
+    "has_exportable_site_coordinates": false,
+    "location_clue_text": "USGS ShakeMap of central Myanmar showing regional features and cities: Yangon, Pathein, Magway, Pyinoolwin, Lashio, Naypyidaw.",
+    "rrup_km": null,
+    "rtrace_km": null,
+    "repi_km": null,
+    "rhypo_km": null
+  },
+  "distances": {
+    "rrup_km": null,
+    "rtrace_km": null,
+    "repi_km": null,
+    "rhypo_km": null,
+    "primary_distance_km": null,
+    "primary_distance_type": "none",
+    "distance_source": "unavailable",
+    "has_finite_fault": true,
+    "has_fault_trace": false,
+    "triangle_count": 32,
+    "segment_count": 0
+  },
+  "validation": {
+    "status": "ABSTAINED",
+    "flags": [
+      "UNESTIMATED_INTENSITY",
+      "COORDINATES_UNKNOWN"
+    ],
+    "warnings": [],
+    "fatal_errors": [],
+    "export_eligible": false
+  },
+  "human_in_the_loop": {
+    "review_required": false,
+    "review_status": "NOT_ENQUEUED",
+    "triggers": []
+  },
+  "provenance": {
+    "sha256": "0477e0daf7e08f35ff16a7ff6e0f83cc22f4e4d0607412d3d5a0e1219f823269",
+    "event_id": "us7000pn9s",
+    "media_type": "pdf",
+    "mime_type": "application/pdf",
+    "provider": "ai_studio",
+    "model_identifier": "gemini-3.8-flash",
+    "thinking_level": "HIGH",
+    "execution_mode": "live",
+    "scale_id": "usgs_10level_v1",
+    "prompt_version": "canonical_v1",
+    "token_usage": {
+      "calls": 1,
+      "status": "success",
+      "provider": "ai_studio",
+      "model_identifier": "gemini-3.8-flash",
+      "thinking_level": "HIGH",
+      "max_output_tokens": 8192,
+      "prompt_tokens": 2989,
+      "candidates_tokens": 536,
+      "thoughts_tokens": 1122,
+      "cached_tokens": 0,
+      "total_tokens": 4647,
+      "estimated_cost_usd": 0.008459,
+      "duration_s": 18.62
+    }
+  }
+}

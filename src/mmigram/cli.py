@@ -25,12 +25,18 @@ from mmigram.inference.gemini_provider import (
     DEFAULT_MODEL,
     DEFAULT_PROVIDER,
     DEFAULT_THINKING_LEVEL,
+    get_session_telemetry,
+    reset_session_telemetry,
     validate_provider_configuration,
 )
 from mmigram.review.queue import DEFAULT_PERSISTENCE_PATH, HumanReviewQueue
 from mmigram.seismology.mmi_reference import LocalMMIReference, validate_scale_completeness
 from mmigram.seismology.shakemap_exporter import ShakeMapExporter
-from mmigram.workflow.batch_runner import BatchRunner, BatchRunnerConfig
+from mmigram.workflow.batch_runner import (
+    BatchRunner,
+    BatchRunnerConfig,
+    _assert_not_protected_archive,
+)
 from mmigram.workflow.pipeline import MMIGramPipeline
 
 
@@ -45,6 +51,42 @@ def _build_event_config(args: argparse.Namespace) -> EventConfig:
     )
 
 
+def _load_budget_ledger(ledger_path: Path) -> Dict[str, Any]:
+    if not ledger_path.exists():
+        return {
+            "total_calls": 0,
+            "failed_calls": 0,
+            "total_prompt_tokens": 0,
+            "total_candidates_tokens": 0,
+            "total_thoughts_tokens": 0,
+            "total_cached_tokens": 0,
+            "total_tokens": 0,
+            "cumulative_cost_usd": 0.0,
+            "entries": [],
+        }
+    return json.loads(ledger_path.read_text(encoding="utf-8"))
+
+
+def _save_budget_ledger(ledger_path: Path, ledger: Dict[str, Any]) -> None:
+    import os
+    import tempfile
+
+    _assert_not_protected_archive(ledger_path, "budget_ledger")
+    ledger_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(dir=str(ledger_path.parent), prefix=f".{ledger_path.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(ledger, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, ledger_path)
+    except Exception:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
 def cmd_analyze(args: argparse.Namespace) -> int:
     if args.live and not args.confirm_live_api:
         print(
@@ -54,28 +96,85 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         )
         return 2
 
+    if args.output:
+        _assert_not_protected_archive(Path(args.output), "output")
+
+    is_live = bool(args.live and args.confirm_live_api)
+    budget_limit = float(getattr(args, "budget_limit", 0.50))
+    request_reservation = float(getattr(args, "request_reservation", 0.05))
+    ledger_path = Path(args.budget_ledger) if getattr(args, "budget_ledger", None) else None
+
+    ledger: Optional[Dict[str, Any]] = None
+    if is_live:
+        if ledger_path is not None:
+            _assert_not_protected_archive(ledger_path, "budget_ledger")
+            ledger = _load_budget_ledger(ledger_path)
+            spent = float(ledger.get("cumulative_cost_usd", 0.0))
+        else:
+            spent = 0.0
+        remaining = budget_limit - spent
+        if remaining < request_reservation:
+            print(
+                f"ERROR: Budget ceiling reached before request. Cumulative spend ${spent:.6f} USD "
+                f"vs limit ${budget_limit:.2f} USD (required reservation ${request_reservation:.2f} USD).",
+                file=sys.stderr,
+            )
+            return 3
+
     event = _build_event_config(args)
     review_queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
 
     pipeline = MMIGramPipeline(
         event=event,
-        allow_live_api=bool(args.live and args.confirm_live_api),
+        allow_live_api=is_live,
         model_name=args.model,
         thinking_level=args.thinking_level,
         provider=args.provider,
         review_queue=review_queue,
     )
 
-    record = pipeline.process(
-        args.input_file,
-        caption=args.caption,
-        source_url=args.source_url,
-        source_attribution=args.source_attribution,
-        reported_timestamp=args.timestamp,
-        user_latitude=args.lat,
-        user_longitude=args.lon,
-    )
-    payload = record.to_dict()
+    if is_live:
+        reset_session_telemetry()
+
+    try:
+        record = pipeline.process(
+            args.input_file,
+            caption=args.caption,
+            source_url=args.source_url,
+            source_attribution=args.source_attribution,
+            reported_timestamp=args.timestamp,
+            user_latitude=args.lat,
+            user_longitude=args.lon,
+        )
+        payload = record.to_dict()
+    finally:
+        if is_live and ledger_path is not None and ledger is not None:
+            tel = get_session_telemetry()
+            calls = int(tel.get("calls", 0))
+            failed_calls = int(tel.get("failed_calls", 0))
+            actual_cost = float(tel.get("estimated_cost_usd", 0.0))
+            # Conservative floor if an attempt failed without usage metadata
+            charged_cost = round(max(actual_cost, 0.01 * failed_calls), 6) if failed_calls else round(actual_cost, 6)
+            ledger["total_calls"] = int(ledger.get("total_calls", 0)) + calls
+            ledger["failed_calls"] = int(ledger.get("failed_calls", 0)) + failed_calls
+            ledger["total_prompt_tokens"] = int(ledger.get("total_prompt_tokens", 0)) + int(tel.get("prompt_tokens", 0))
+            ledger["total_candidates_tokens"] = int(ledger.get("total_candidates_tokens", 0)) + int(tel.get("candidates_tokens", 0))
+            ledger["total_thoughts_tokens"] = int(ledger.get("total_thoughts_tokens", 0)) + int(tel.get("thoughts_tokens", 0))
+            ledger["total_cached_tokens"] = int(ledger.get("total_cached_tokens", 0)) + int(tel.get("cached_tokens", 0))
+            ledger["total_tokens"] = int(ledger.get("total_tokens", 0)) + int(tel.get("total_tokens", 0))
+            ledger["cumulative_cost_usd"] = round(float(ledger.get("cumulative_cost_usd", 0.0)) + charged_cost, 6)
+            ledger["budget_limit_usd"] = budget_limit
+            ledger.setdefault("entries", []).append(
+                {
+                    "input_file": str(Path(args.input_file).name),
+                    "event_id": event.event_id,
+                    "calls": calls,
+                    "failed_calls": failed_calls,
+                    "charged_cost_usd": charged_cost,
+                    "invocations": tel.get("invocations", []),
+                }
+            )
+            _save_budget_ledger(ledger_path, ledger)
 
     if args.output:
         out_path = Path(args.output)
@@ -281,6 +380,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_an.add_argument("--lon", type=float, default=None)
     p_an.add_argument("--review-queue", default=None, help="Optional review queue JSON path.")
     p_an.add_argument("--output", default=None, help="Optional path to write JSON observation record.")
+    p_an.add_argument("--budget-limit", type=float, default=0.50, help="Cumulative USD spending ceiling for live calls.")
+    p_an.add_argument("--request-reservation", type=float, default=0.05, help="Conservative USD reservation per live request.")
+    p_an.add_argument("--budget-ledger", default=None, help="Optional JSON ledger tracking cumulative live spend across CLI runs.")
     p_an.set_defaults(func=cmd_analyze)
 
     # batch

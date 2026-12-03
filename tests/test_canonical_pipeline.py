@@ -233,3 +233,17 @@ def test_cli_offline_end_to_end_workflows(tmp_path):
     assert exported["metadata"]["dataset_type"] == "exploratory_non_live_artifact"
     assert exported["features"][0]["properties"]["intensity"] == 6.5
     assert exported["features"][0]["properties"]["scientific_use_allowed"] is False
+
+    # Single-file CLI shared budget ledger blocks live request when ceiling is reached
+    ledger_path = tmp_path / "budget_ledger.json"
+    ledger_path.write_text(json.dumps({"cumulative_cost_usd": 0.48}), encoding="utf-8")
+    rc_budget = cli_main([
+        "analyze",
+        str(photo),
+        "--live",
+        "--confirm-live-api",
+        "--budget-limit", "0.50",
+        "--request-reservation", "0.05",
+        "--budget-ledger", str(ledger_path),
+    ])
+    assert rc_budget == 3

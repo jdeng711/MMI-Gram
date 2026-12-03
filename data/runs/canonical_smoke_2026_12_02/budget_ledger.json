@@ -1,0 +1,109 @@
+{
+  "total_calls": 4,
+  "failed_calls": 0,
+  "total_prompt_tokens": 12887,
+  "total_candidates_tokens": 2719,
+  "total_thoughts_tokens": 5553,
+  "total_cached_tokens": 0,
+  "total_tokens": 21159,
+  "cumulative_cost_usd": 0.040685,
+  "entries": [
+    {
+      "input_file": "page-76.pdf",
+      "event_id": "us7000pn9s",
+      "calls": 1,
+      "failed_calls": 0,
+      "charged_cost_usd": 0.013887,
+      "invocations": [
+        {
+          "calls": 1,
+          "status": "success",
+          "provider": "ai_studio",
+          "model_identifier": "gemini-3.8-flash",
+          "thinking_level": "HIGH",
+          "max_output_tokens": 8192,
+          "prompt_tokens": 3051,
+          "candidates_tokens": 869,
+          "thoughts_tokens": 2224,
+          "cached_tokens": 0,
+          "total_tokens": 6144,
+          "estimated_cost_usd": 0.013887,
+          "duration_s": 34.136
+        }
+      ]
+    },
+    {
+      "input_file": "page-8.pdf",
+      "event_id": "us7000pn9s",
+      "calls": 1,
+      "failed_calls": 0,
+      "charged_cost_usd": 0.008459,
+      "invocations": [
+        {
+          "calls": 1,
+          "status": "success",
+          "provider": "ai_studio",
+          "model_identifier": "gemini-3.8-flash",
+          "thinking_level": "HIGH",
+          "max_output_tokens": 8192,
+          "prompt_tokens": 2989,
+          "candidates_tokens": 536,
+          "thoughts_tokens": 1122,
+          "cached_tokens": 0,
+          "total_tokens": 4647,
+          "estimated_cost_usd": 0.008459,
+          "duration_s": 18.62
+        }
+      ]
+    },
+    {
+      "input_file": "photo_01.jpeg",
+      "event_id": "unknown",
+      "calls": 1,
+      "failed_calls": 0,
+      "charged_cost_usd": 0.009813,
+      "invocations": [
+        {
+          "calls": 1,
+          "status": "success",
+          "provider": "ai_studio",
+          "model_identifier": "gemini-3.8-flash",
+          "thinking_level": "HIGH",
+          "max_output_tokens": 8192,
+          "prompt_tokens": 3419,
+          "candidates_tokens": 707,
+          "thoughts_tokens": 1226,
+          "cached_tokens": 0,
+          "total_tokens": 5352,
+          "estimated_cost_usd": 0.009813,
+          "duration_s": 24.287
+        }
+      ]
+    },
+    {
+      "input_file": "photo_02.jpeg",
+      "event_id": "unknown",
+      "calls": 1,
+      "failed_calls": 0,
+      "charged_cost_usd": 0.008526,
+      "invocations": [
+        {
+          "calls": 1,
+          "status": "success",
+          "provider": "ai_studio",
+          "model_identifier": "gemini-3.8-flash",
+          "thinking_level": "HIGH",
+          "max_output_tokens": 8192,
+          "prompt_tokens": 3428,
+          "candidates_tokens": 607,
+          "thoughts_tokens": 981,
+          "cached_tokens": 0,
+          "total_tokens": 5016,
+          "estimated_cost_usd": 0.008526,
+          "duration_s": 20.98
+        }
+      ]
+    }
+  ],
+  "budget_limit_usd": 0.5
+}
