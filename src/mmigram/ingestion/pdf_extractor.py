@@ -10,7 +10,7 @@ import os
 import hashlib
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Union
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 
 try:
     import pypdf
@@ -31,6 +31,7 @@ class PDFContentResult:
     has_extractable_text: bool = False
     sha256_hash: Optional[str] = None
     file_size_bytes: int = 0
+    extracted_links: List[str] = field(default_factory=list)
     error_message: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
@@ -109,6 +110,8 @@ class PDFExtractor:
             reader = pypdf.PdfReader(str(path))
             page_count = len(reader.pages)
             pages_text: List[str] = []
+            extracted_links: List[str] = []
+            seen_links: set[str] = set()
 
             for i, page in enumerate(reader.pages):
                 try:
@@ -116,6 +119,34 @@ class PDFExtractor:
                     pages_text.append(text.strip())
                 except Exception:
                     pages_text.append("")
+
+                # Extract URI hyperlink annotations (/Annots -> /A -> /URI)
+                try:
+                    annots = page.get("/Annots")
+                    if annots is not None:
+                        annot_list = annots.get_object() if hasattr(annots, "get_object") else annots
+                        if isinstance(annot_list, list):
+                            for annot_ref in annot_list:
+                                try:
+                                    annot = annot_ref.get_object() if hasattr(annot_ref, "get_object") else annot_ref
+                                    if not hasattr(annot, "get"):
+                                        continue
+                                    action = annot.get("/A")
+                                    if action is None:
+                                        continue
+                                    action_obj = action.get_object() if hasattr(action, "get_object") else action
+                                    if not hasattr(action_obj, "get"):
+                                        continue
+                                    uri = action_obj.get("/URI")
+                                    if uri:
+                                        uri_str = str(uri).strip()
+                                        if uri_str and uri_str not in seen_links:
+                                            seen_links.add(uri_str)
+                                            extracted_links.append(uri_str)
+                                except Exception:
+                                    continue
+                except Exception:
+                    pass
 
             combined_text = "\n\n".join(t for t in pages_text if t).strip()
             total_chars = len(combined_text)
@@ -132,6 +163,7 @@ class PDFExtractor:
                     has_extractable_text=False,
                     file_size_bytes=file_size,
                     sha256_hash=sha256,
+                    extracted_links=extracted_links,
                     error_message=(
                         f"PDF contains {page_count} page(s) but no extractable text layer was detected. "
                         "The document is likely scanned or image-based. Retaining candidate status for future OCR/vision node."
@@ -148,6 +180,7 @@ class PDFExtractor:
                 has_extractable_text=True,
                 file_size_bytes=file_size,
                 sha256_hash=sha256,
+                extracted_links=extracted_links,
             )
 
         except Exception as e:

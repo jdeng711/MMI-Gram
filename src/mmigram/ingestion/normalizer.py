@@ -77,6 +77,7 @@ def normalize_input(
     media_type, mime_type = detect_media_type_and_mime(p)
 
     extracted_text = ""
+    extracted_links: list[str] = []
     page_count = 1
     image_count = 0
     width_px: Optional[int] = None
@@ -85,6 +86,7 @@ def normalize_input(
     if media_type == "pdf":
         pdf_info = extract_pdf_content(p)
         extracted_text = pdf_info.get("extracted_text", "") or ""
+        extracted_links = list(pdf_info.get("extracted_links") or [])
         page_count = int(pdf_info.get("page_count", 1) or 1)
         image_count = int(pdf_info.get("image_count", 0) or 0)
     elif media_type == "image":
@@ -105,6 +107,7 @@ def normalize_input(
         sha256=sha256,
         file_size_bytes=len(raw_bytes),
         extracted_text=extracted_text,
+        extracted_links=extracted_links,
         page_count=page_count,
         image_count=image_count,
         width_px=width_px,

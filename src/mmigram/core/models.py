@@ -39,6 +39,62 @@ class EventConfig:
         return None
 
     @classmethod
+    def from_usgs(
+        cls,
+        event_id: str,
+        *,
+        cache_dir: Optional[Path] = None,
+        allow_live_download: bool = False,
+        rupture_path: Optional[Path] = None,
+        origin_time_utc: Optional[str] = None,
+        region_bounds: Optional[Dict[str, float]] = None,
+        region_margin_deg: float = 5.0,
+        provider: Optional[Any] = None,
+    ) -> EventConfig:
+        """
+        Hydrate an event-independent EventConfig from cached (or explicitly authorized)
+        USGS ComCat event metadata and ShakeMap rupture geometry.
+        Defaults strictly to offline cache lookup (allow_live_download=False).
+        """
+        from ..seismology.usgs_products import USGSProductProvider
+
+        usgs = provider or USGSProductProvider(
+            cache_dir=cache_dir,
+            allow_live_download=allow_live_download,
+        )
+        meta = usgs.get_event_metadata(event_id)
+        resolved_origin = origin_time_utc or (meta.get("origin_time_utc") if meta else None)
+        epicenter: Optional[Tuple[float, float, Optional[float]]] = None
+        derived_bounds = region_bounds
+
+        if meta and meta.get("latitude") is not None and meta.get("longitude") is not None:
+            lat0 = float(meta["latitude"])
+            lon0 = float(meta["longitude"])
+            depth0 = float(meta["depth_km"]) if meta.get("depth_km") is not None else None
+            epicenter = (lat0, lon0, depth0)
+            if derived_bounds is None:
+                derived_bounds = {
+                    "lat_min": max(-90.0, round(lat0 - region_margin_deg, 4)),
+                    "lat_max": min(90.0, round(lat0 + region_margin_deg, 4)),
+                    "lon_min": max(-180.0, round(lon0 - region_margin_deg, 4)),
+                    "lon_max": min(180.0, round(lon0 + region_margin_deg, 4)),
+                }
+
+        resolved_rupture_path: Optional[Path] = Path(rupture_path) if rupture_path else None
+        if resolved_rupture_path is None:
+            cached_rup = usgs.get_product_path(event_id, "rupture.json")
+            if cached_rup is not None and cached_rup.exists():
+                resolved_rupture_path = cached_rup
+
+        return cls(
+            event_id=event_id,
+            origin_time_utc=resolved_origin,
+            region_bounds=derived_bounds,
+            epicenter=epicenter,
+            rupture_path=resolved_rupture_path,
+        )
+
+    @classmethod
     def myanmar_2025(cls, rupture_path: Optional[Path] = None) -> EventConfig:
         """Explicit opt-in configuration for the 2025-03-28 M7.7 Myanmar earthquake (us7000pn9s)."""
         return cls(
@@ -66,6 +122,7 @@ class EvidenceBundle:
     sha256: str
     file_size_bytes: int
     extracted_text: str = ""
+    extracted_links: List[str] = field(default_factory=list)
     page_count: int = 1
     image_count: int = 0
     width_px: Optional[int] = None

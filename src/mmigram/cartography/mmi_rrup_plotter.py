@@ -61,12 +61,17 @@ class MMIRrupPlotter:
 
     def __init__(
         self,
-        event_id: str = "us7000pn9s",
-        event_name: str = "2025 Mw 7.7 Mandalay, Myanmar Earthquake",
+        event_id: str = "unknown",
+        event_name: Optional[str] = None,
         output_dir: Optional[Union[str, Path]] = None,
     ):
         self.event_id = event_id
-        self.event_name = event_name
+        if event_name is not None:
+            self.event_name = event_name
+        elif event_id == "us7000pn9s":
+            self.event_name = "2025 Mw 7.7 Mandalay, Myanmar Earthquake"
+        else:
+            self.event_name = f"Earthquake Event {event_id}"
         self.default_output_dir = Path(output_dir) if output_dir else None
 
     def plot(
@@ -107,23 +112,39 @@ class MMIRrupPlotter:
         for obs in observations:
             seis = obs.get("seismic_intensity", {})
             geo = obs.get("geographic_resolution", {})
+            distances = obs.get("distances", {})
+            validation = obs.get("validation", {})
+            analysis = obs.get("analysis", {})
             hitl = obs.get("human_in_the_loop", {})
             screening = obs.get("screening", {})
 
             mmi = seis.get("mmi_estimation")
             coords = geo.get("coordinates")
             rrup = geo.get("rrup_km")
+            if rrup is None:
+                rrup = distances.get("rrup_km")
             file_name = obs.get("file_name", "unknown")
             conf = seis.get("confidence")
 
             if mmi is None or rrup is None:
                 continue
 
-            can_export = geo.get("can_export_to_shakemap", False)
-            review_required = hitl.get("review_required", False)
+            can_export = bool(
+                obs.get("export_eligible", False)
+                or validation.get("export_eligible", False)
+                or geo.get("can_export_to_shakemap", False)
+            )
             review_status = hitl.get("review_status", "NOT_ENQUEUED")
+            if review_status == "REJECTED":
+                status = "REVIEW_REQUIRED"
+            else:
+                status = "ACCEPTED" if (can_export or review_status in ("APPROVED", "OVERRIDDEN")) else "REVIEW_REQUIRED"
 
-            status = "ACCEPTED" if (can_export or review_status == "APPROVED") else "REVIEW_REQUIRED"
+            relevance_decision = (
+                screening.get("relevance_decision")
+                or analysis.get("relevance_decision")
+                or "UNKNOWN"
+            )
 
             row = {
                 "file_name": file_name,
@@ -134,7 +155,7 @@ class MMIRrupPlotter:
                 "rrup_km": float(rrup),
                 "status": status,
                 "precision_level": geo.get("precision_level", "unknown"),
-                "relevance_decision": screening.get("relevance_decision", "UNKNOWN"),
+                "relevance_decision": relevance_decision,
             }
             all_export_rows.append(row)
 
@@ -228,9 +249,9 @@ class MMIRrupPlotter:
                 zorder=3,
             )
 
-        # Plot Review-Required AI Observations
+        # Plot Review-Required AI Observations (clamp 0 km surface-rupture points to 0.1 km for log axis)
         if review_points:
-            r_rrup = [p["rrup_km"] for p in review_points]
+            r_rrup = [max(p["rrup_km"], 0.1) for p in review_points]
             r_mmi = [p["mmi_estimation"] for p in review_points]
             ax.scatter(
                 r_rrup,
@@ -247,7 +268,7 @@ class MMIRrupPlotter:
 
         # Plot Accepted & Qualified AI Observations
         if accepted_points:
-            a_rrup = [p["rrup_km"] for p in accepted_points]
+            a_rrup = [max(p["rrup_km"], 0.1) for p in accepted_points]
             a_mmi = [p["mmi_estimation"] for p in accepted_points]
             ax.scatter(
                 a_rrup,

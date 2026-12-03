@@ -314,7 +314,9 @@ class ShakeMapExporter:
 
             if lat is not None and lon is not None:
                 obs_sha256 = (
-                    obs.get("document_extraction", {}).get("sha256_hash")
+                    obs.get("sha256")
+                    or prov.get("sha256")
+                    or obs.get("document_extraction", {}).get("sha256_hash")
                     or obs.get("screening", {}).get("sha256_hash")
                     or obs.get("sha256_hash")
                     or obs.get("content_sha256")
