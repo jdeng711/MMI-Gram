@@ -30,9 +30,8 @@ import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
-sys.path.insert(0, str(REPO_ROOT / "server"))
 
-from mmigram.screening.recycled_gate import hamming_distance
+from mmigram.preprocess.hashing import hamming_distance
 
 # Preserve originals (read-only)
 ORIG_RESULTS_DIR = REPO_ROOT / "data" / "events" / "us7000pn9s" / "full_dataset_results"
@@ -68,10 +67,10 @@ def load_content_dhash_map(sorted_page_keys: List[str]) -> Dict[str, List[Dict[s
         with open(LOCAL_DHASH_ARCHIVE, "r", encoding="utf-8") as f:
             return json.load(f)
 
-    # Fallback: run RecycledMediaGate directly if cache missing
-    from mmigram.screening.recycled_gate import RecycledMediaGate
+    # Fallback: run DuplicateTracker directly if cache missing
+    from mmigram.preprocess.hashing import DuplicateTracker
     pages_dir = Path("/Users/jasondeng/Downloads/Files/Harvard/F26/EPS 55/Final Project/2026_Macroseismic_AI_Myanmar/pages")
-    gate = RecycledMediaGate()
+    gate = DuplicateTracker()
     dhash_map: Dict[str, List[Dict[str, Any]]] = {}
     for fname in sorted_page_keys:
         p = pages_dir / fname

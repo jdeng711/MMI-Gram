@@ -1,0 +1,48 @@
+"""Canonical multimodal inference layer for Stage 2 (Analyze observation)."""
+
+from .estimator import CANONICAL_ASSESSMENT_SCHEMA, CanonicalMMIEstimator
+from .gemini_provider import (
+    DEFAULT_MODEL,
+    DEFAULT_PROVIDER,
+    DEFAULT_THINKING_LEVEL,
+    SUPPORTED_PROVIDERS,
+    SUPPORTED_THINKING_LEVELS_38,
+    build_generation_config,
+    create_genai_client,
+    detect_mime_type,
+    generate_content_with_telemetry,
+    get_active_provider,
+    get_gemini_api_key,
+    get_genai_client,
+    get_last_telemetry,
+    get_session_telemetry,
+    load_local_media_part,
+    reset_session_telemetry,
+    set_active_provider,
+    set_genai_client,
+    validate_provider_configuration,
+)
+
+__all__ = [
+    "CANONICAL_ASSESSMENT_SCHEMA",
+    "CanonicalMMIEstimator",
+    "DEFAULT_MODEL",
+    "DEFAULT_PROVIDER",
+    "DEFAULT_THINKING_LEVEL",
+    "SUPPORTED_PROVIDERS",
+    "SUPPORTED_THINKING_LEVELS_38",
+    "build_generation_config",
+    "create_genai_client",
+    "detect_mime_type",
+    "generate_content_with_telemetry",
+    "get_active_provider",
+    "get_gemini_api_key",
+    "get_genai_client",
+    "get_last_telemetry",
+    "get_session_telemetry",
+    "load_local_media_part",
+    "reset_session_telemetry",
+    "set_active_provider",
+    "set_genai_client",
+    "validate_provider_configuration",
+]

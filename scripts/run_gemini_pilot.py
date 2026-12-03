@@ -25,16 +25,12 @@ import sys
 from pathlib import Path
 from typing import Dict, Any, List
 
-# Ensure repo root is on sys.path
+# Ensure src directory is on sys.path when invoked directly
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "src"))
-sys.path.insert(0, str(REPO_ROOT / "server"))
 
-clean_venv_site = REPO_ROOT / ".clean_venv" / "lib" / "python3.13" / "site-packages"
-if clean_venv_site.exists():
-    sys.path.insert(0, str(clean_venv_site))
-
-from mmigram.adapters.gemini_provider import (
+from mmigram.core.models import EventConfig
+from mmigram.inference.gemini_provider import (
     validate_provider_configuration,
     set_active_provider,
     get_gemini_api_key,
@@ -45,7 +41,7 @@ from mmigram.workflow.batch_runner import (
     calculate_cost_usd,
     GEMINI_38_FLASH_PRICING,
 )
-from mmigram.workflow.general_steer_pipeline import GeneralSteerPipeline
+from mmigram.workflow.pipeline import MMIGramPipeline
 
 
 # Five authoritative pilot cases selected for diverse seismic & geotechnical phenomena
@@ -425,22 +421,25 @@ def main():
             sys.exit(1)
 
         key = get_gemini_api_key()
-        masked_key = f"{key[:6]}...{key[-4:]}" if key and len(key) > 10 else "***"
-        print(f"[Preflight OK] Active Provider: ai_studio, Model: gemini-3.8-flash, Key: {masked_key}")
+        key_status = "CONFIGURED" if key else "MISSING"
+        print(f"[Preflight OK] Active Provider: ai_studio, Model: gemini-3.8-flash, Key: {key_status}")
 
         # Ensure live geocoding remains explicitly disabled
         os.environ["ENABLE_LIVE_GEOCODING"] = "false"
 
-    # Pipeline factory
+    # Pipeline factory (canonical unified pipeline)
+    rupture_path = REPO_ROOT / "data" / "events" / "us7000pn9s" / "usgs" / "rupture.json"
+    myanmar_event = EventConfig.myanmar_2025(
+        rupture_path=rupture_path if rupture_path.exists() else None
+    )
+
     def create_pipeline():
-        return GeneralSteerPipeline(
-            mode="live",
+        return MMIGramPipeline(
+            event=myanmar_event,
+            allow_live_api=True,
             provider="ai_studio",
             model_name="gemini-3.8-flash",
             thinking_level="HIGH",
-            allow_live_api=True,
-            allow_live_geocoding=False,
-            origin_time_utc="2025-03-28T06:20:52.715Z",
         )
 
     # Execute batch

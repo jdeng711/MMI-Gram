@@ -137,9 +137,9 @@ class ShakeMapExporter:
 
     @classmethod
     def generate_observation_code(cls, item_id: str, lat: float, lon: float) -> str:
-        """Generate a deterministic 8-character observation code."""
-        key = f"{item_id}_{lat:.4f}_{lon:.4f}"
-        return hashlib.sha256(key.encode("utf-8")).hexdigest()[:8]
+        """Generate a deterministic 16-character (64-bit) observation code."""
+        key = f"{item_id}_{lat:.6f}_{lon:.6f}"
+        return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
 
     def export_observations(
         self,
@@ -148,6 +148,7 @@ class ShakeMapExporter:
         filename: str = "agent_mmi_dat.json",
         allow_unreviewed_approved: bool = True,
         require_expert_approval: bool = False,
+        review_queue: Optional[Any] = None,
     ) -> Dict[str, Any]:
         """
         Process observation records, export qualified records to *_dat.json,
@@ -181,25 +182,39 @@ class ShakeMapExporter:
         clusters: Dict[str, List[str]] = {}
         cluster_counter = 0
 
-        for obs in observations:
+        for raw_obs in observations:
+            obs = (
+                review_queue.apply_to_observation(raw_obs)
+                if review_queue is not None and hasattr(review_queue, "apply_to_observation")
+                else raw_obs
+            )
             file_name = obs.get("file_name", "unknown")
             seis = obs.get("seismic_intensity", {})
             geo = obs.get("geographic_resolution", {})
             qc = obs.get("quality_control", {})
+            validation = obs.get("validation", {})
             hitl = obs.get("human_in_the_loop", {})
             screening = obs.get("screening", {})
 
             rejection_reasons: List[str] = []
 
-            # 1. Check Screening Status
-            relevance = screening.get("relevance_decision", "UNKNOWN")
-            if relevance in ("NOT_ESTIMABLE", "SCREENED_OUT"):
-                rejection_reasons.append(f"Pre-MMI screening classified document as {relevance}")
+            # 0. Explicit expert rejection always excludes the observation
+            review_status = hitl.get("review_status", "NOT_ENQUEUED")
+            if review_status == "REJECTED":
+                rejection_reasons.append(
+                    f"Observation explicitly REJECTED by human expert ({hitl.get('reviewer_notes') or 'no notes'})."
+                )
 
-            # 2. Check MMI validity
+            # 1. Check Screening / Canonical Status (unless expert explicitly overrode)
+            is_expert_cleared = review_status in ("APPROVED", "OVERRIDDEN")
+            relevance = screening.get("relevance_decision") or (obs.get("analysis") or {}).get("relevance_decision", "UNKNOWN")
+            if relevance in ("NOT_ESTIMABLE", "SCREENED_OUT") and not is_expert_cleared:
+                rejection_reasons.append(f"Observation classified as {relevance}")
+
+            # 2. Check MMI validity (operational USGS 10-level scale [1.0, 10.0], allowing historical <=12.0 if non-canonical)
             mmi = seis.get("mmi_estimation")
-            if mmi is None or not (1.0 <= mmi <= 12.0):
-                rejection_reasons.append("Missing or out-of-range MMI estimate (requires 1.0 <= MMI <= 12.0)")
+            if mmi is None or not (1.0 <= float(mmi) <= 12.0):
+                rejection_reasons.append("Missing or out-of-range MMI estimate (requires valid numeric MMI)")
 
             # 3. Check Coordinates
             coords = geo.get("coordinates")
@@ -210,6 +225,8 @@ class ShakeMapExporter:
             else:
                 lat = float(coords["latitude"])
                 lon = float(coords["longitude"])
+                if abs(lat) < 1e-5 and abs(lon) < 1e-5:
+                    rejection_reasons.append("Invalid Null Island (0, 0) coordinates")
 
             # 4. Check Coordinate Conflict
             if geo.get("coordinates_disagree", False):
@@ -221,22 +238,23 @@ class ShakeMapExporter:
             if not has_site_coords:
                 rejection_reasons.append(f"Ineligible coordinate precision level '{prec}' (requires verified site-specific coordinates)")
 
-            # 6. Check QC Status
-            qc_status = qc.get("status", "UNKNOWN")
-            if qc_status in ("REJECTED", "SCREENED_OUT"):
-                rejection_reasons.append(f"Quality control status is {qc_status} (Flags: {qc.get('flags')})")
+            # 6. Check Validation / QC Status (unless expert explicitly cleared/overrode)
+            qc_status = validation.get("status") or obs.get("status") or qc.get("status", "UNKNOWN")
+            if qc_status in ("REJECTED", "SCREENED_OUT", "ABSTAINED") and not is_expert_cleared:
+                rejection_reasons.append(
+                    f"Validation/QC status is {qc_status} (Flags: {validation.get('flags') or qc.get('flags')})"
+                )
 
             # 7. Check Human Review Status
             review_required = hitl.get("review_required", False)
-            review_status = hitl.get("review_status", "NOT_ENQUEUED")
 
             if require_expert_approval:
-                if review_status != "APPROVED":
+                if not is_expert_cleared:
                     rejection_reasons.append(
                         f"Observation requires scientific expert approval before ShakeMap export (Status: '{review_status}')"
                     )
             else:
-                is_cleared = (not review_required) or (allow_unreviewed_approved and review_status == "APPROVED")
+                is_cleared = (not review_required) or (allow_unreviewed_approved and is_expert_cleared)
                 if not is_cleared:
                     rejection_reasons.append(
                         f"Observation requires expert human review (Status: {review_status}, Triggers: {hitl.get('triggers')})"
@@ -332,7 +350,8 @@ class ShakeMapExporter:
                 clusters[matched_cluster_id].append(code)
 
             conf = seis.get("confidence")
-            stddev = self.compute_stddev(conf)
+            custom_stddev = obs.get("custom_stddev") if obs.get("custom_stddev") is not None else seis.get("custom_stddev")
+            stddev = self.compute_stddev(conf, custom_stddev=custom_stddev)
             rrup = geo.get("rrup_km")
 
             props = {
@@ -360,9 +379,10 @@ class ShakeMapExporter:
                 "precision_level": prec,
                 "cluster_flag": cluster_flag,
                 "cluster_id": matched_cluster_id,
-                "expert_approved": (review_status == "APPROVED"),
+                "expert_approved": is_expert_cleared,
+                "expert_overridden": bool(hitl.get("override_applied", False)),
                 "review_status": review_status,
-                "scientific_use_allowed": (review_status == "APPROVED"),
+                "scientific_use_allowed": is_expert_cleared,
             }
 
             accepted_records.append({

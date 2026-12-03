@@ -1,40 +1,37 @@
 """
-MMI-Gram: Agentic AI System for Earthquake Intensity Estimation.
+MMI-Gram: Canonical Framework for Earthquake Macroseismic Intensity (MMI) Estimation
+and USGS ShakeMap Integration.
+
+Lightweight package exports — zero eager cloud SDK or plotting imports.
 """
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __author__ = "Jason Deng"
 
-from .core.state import (
-    Coordinates,
-    LocationContext,
-    MMIEstimationResult,
-    StructuralDamageAssessment,
-    EvidenceMetadata,
-    QualityControlRecord,
-    HumanReviewRecord,
-    MMIGramState,
+from .core.models import (
+    EventConfig,
+    EvidenceBundle,
+    ModelAssessment,
+    ObservationRecord,
+    PreparedObservation,
 )
-from .geolocation.validator import validate_coordinates, haversine_distance_km
-from .qc.checker import evaluate_quality
-from .review.queue import HumanReviewQueue, ReviewItem
-from .workflow.general_steer_pipeline import GeneralSteerPipeline
-from .workflow.steer_offline_pipeline import SteerOfflinePipeline
+from .core.state import Coordinates
+from .geolocation.validator import haversine_distance_km, validate_coordinates
+from .review.queue import HumanReviewQueue, ReviewItem, ReviewQueueCorruptionError
+from .workflow.pipeline import MMIGramPipeline
 
 __all__ = [
+    "__version__",
     "Coordinates",
-    "LocationContext",
-    "MMIEstimationResult",
-    "StructuralDamageAssessment",
-    "EvidenceMetadata",
-    "QualityControlRecord",
-    "HumanReviewRecord",
-    "MMIGramState",
-    "validate_coordinates",
-    "haversine_distance_km",
-    "evaluate_quality",
+    "EventConfig",
+    "EvidenceBundle",
+    "PreparedObservation",
+    "ModelAssessment",
+    "ObservationRecord",
+    "MMIGramPipeline",
     "HumanReviewQueue",
     "ReviewItem",
-    "GeneralSteerPipeline",
-    "SteerOfflinePipeline",
+    "ReviewQueueCorruptionError",
+    "validate_coordinates",
+    "haversine_distance_km",
 ]

@@ -1,28 +1,27 @@
-"""
-Seismological modules and MMI reference scales for MMI-Gram.
-"""
+"""Seismological reference definitions, finite-fault distance, and ShakeMap integration."""
 
-from .mmi_reference import LocalMMIReference, validate_scale_completeness
-from .usgs_products import USGSProductProvider
-from .rrup_calculator import RrupCalculator
-from .physics_critic import PhysicsCritic, SeismologicalConsistencyResult
-from .shakemap_exporter import ShakeMapExporter, UncertaintyStrategy
-from .shakemap_comparator import (
-    ShakeMapGrid,
-    GridComparisonResult,
-    ShakeMapGridComparator,
+from .mmi_reference import LocalMMIReference, MMIReferenceDocument, validate_scale_completeness
+from .rrup_calculator import (
+    RrupCalculator,
+    extract_rupture_geometry,
+    extract_rupture_mesh_triangles,
+    point_segment_distance_3d,
+    point_triangle_distance_3d,
 )
+from .shakemap_exporter import ShakeMapExporter, UncertaintyStrategy, validate_shakemap_geojson
+from .usgs_products import USGSProductProvider
 
 __all__ = [
     "LocalMMIReference",
+    "MMIReferenceDocument",
     "validate_scale_completeness",
-    "USGSProductProvider",
     "RrupCalculator",
-    "PhysicsCritic",
-    "SeismologicalConsistencyResult",
+    "extract_rupture_geometry",
+    "extract_rupture_mesh_triangles",
+    "point_segment_distance_3d",
+    "point_triangle_distance_3d",
     "ShakeMapExporter",
     "UncertaintyStrategy",
-    "ShakeMapGrid",
-    "GridComparisonResult",
-    "ShakeMapGridComparator",
+    "validate_shakemap_geojson",
+    "USGSProductProvider",
 ]
