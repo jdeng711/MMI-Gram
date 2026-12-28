@@ -91,93 +91,182 @@ mmigram check-config
 
 ---
 
-## Usage & CLI Workflows
+## Complete Researcher Workflow (End-to-End)
 
-All live API commands require explicit confirmation (`--live --confirm-live-api` for Gemini, `--enable-geocoding --confirm-live-geocoding` for Google Maps Geocoding, and `--allow-network` for USGS ComCat downloads).
+All commands below have been verified against the canonical CLI. Every step explicitly indicates whether it is **offline (\$0.00)**, **free network (USGS ComCat)**, or **paid Gemini API** (requiring explicit `--live --confirm-live-api`).
 
-### 0. Event-Independent USGS Product Retrieval (Cached, Offline by Default)
+### 1. Installation and Configuration (Offline)
 
-Retrieve official USGS ComCat origin metadata, finite-fault `rupture.json`, `stationlist.json`, `attenuation_curves.json`, `info.json`, and `grid.xml` for any USGS earthquake event ID:
+Install MMI-Gram (see [Installation](#installation) above), configure `GEMINI_API_KEY` in `.env` if running live inference, and verify configuration offline:
 
 ```bash
-# Authorize live retrieval and cache locally under data/events/<event_id>/usgs/
-mmigram fetch-usgs us6000jllz --allow-network
-
-# Inspect locally cached products offline (zero network calls)
-mmigram fetch-usgs us6000jllz
+mmigram check-config
 ```
 
-Once cached, passing `--event-id <event_id>` to `mmigram analyze`, `mmigram batch`, `mmigram export-shakemap`, or `mmigram plot-mmi-rrup` automatically loads the cached event metadata, epicenter, regional bounds, and `rupture.json` offline without hardcoding Myanmar metadata (local `--rupture` overrides remain supported).
+### 2. Retrieve Authoritative USGS Event Products (Free Network -> Cached Offline)
 
-### 1. Single-File Analysis (Offline Default & Authorized Live)
+Fetch official USGS ComCat origin metadata, finite-fault `rupture.json`, `stationlist.json`, `attenuation_curves.json`, `info.json`, and `grid.xml` for any USGS earthquake event ID:
 
 ```bash
-# Offline execution ($0.00; abstains cleanly without fabricating an MMI estimate)
+# Myanmar Mw 7.7 earthquake (March 28, 2025)
+mmigram fetch-usgs us7000pn9s --allow-network
+
+# Venezuela Mw 7.5 earthquake (June 2026)
+mmigram fetch-usgs us6000t7zp --allow-network
+
+# Inspect locally cached event products offline (zero network calls)
+mmigram fetch-usgs us6000t7zp
+```
+
+Once cached under `data/events/<event_id>/usgs/`, passing `--event-id <event_id>` to `analyze`, `batch`, `plot-mmi-rrup`, or `export-shakemap` automatically loads event metadata, epicenter, regional bounds, and `rupture.json` offline without hardcoding Myanmar metadata. Local `--rupture` overrides remain supported.
+
+### 3. Single-Document or Batch Inference (Offline Dry-Run Default; Paid Gemini Only When Authorized)
+
+```bash
+# Offline single-file test ($0.00; abstains cleanly without fabricating an MMI estimate)
 mmigram analyze data/events/us7000pn9s/inbound/test_page1.pdf \
-  --myanmar-event --output data/runs/local_offline_test.json
+  --event-id us7000pn9s --output data/runs/local_offline_test.json
 
-# Authorized live Gemini 3.8 Flash HIGH inference under a shared cumulative budget ledger
+# Authorized live single-file inference (PAID GEMINI API)
 mmigram analyze path/to/observation.pdf \
-  --myanmar-event --rupture data/events/us7000pn9s/usgs/rupture.json \
+  --event-id us6000t7zp \
   --live --confirm-live-api \
-  --budget-limit 0.50 --budget-ledger data/runs/smoke/budget_ledger.json \
-  --output data/runs/smoke/observation.json
+  --budget-limit 0.50 --budget-ledger data/runs/us6000t7zp/budget_ledger.json \
+  --output data/runs/us6000t7zp/observation.json
 
-# Blind photograph analysis (preserves unknown event, timestamp, and coordinates)
+# Blind photograph inference (PAID GEMINI API; preserves unknown event, timestamp, and coordinates)
 mmigram analyze data/social_demo/photo_01.jpeg \
   --live --confirm-live-api \
   --budget-limit 0.50 --budget-ledger data/runs/smoke/budget_ledger.json \
   --output data/runs/smoke/photo_01.json
-```
 
-### 2. Batch Analysis (Dry-Run Default & Authorized Live)
+# Offline batch dry-run ($0.00; verifies inputs, hashes, and checkpoint setup)
+mmigram batch data/events/us7000pn9s/inbound/ --event-id us7000pn9s --output-dir data/runs/batch_dryrun
 
-Checkpoints are keyed by `(sha256, event_id, provider, model_id, thinking_level, scale_id, prompt_version, mode, context)` and refuse to overwrite protected historical archive directories.
-
-```bash
-# Dry-run simulation ($0.00, zero network)
-mmigram batch data/events/us7000pn9s/inbound/ --output-dir data/runs/batch_dryrun
-
-# Authorized live batch with explicit spending ceiling
-mmigram batch path/to/inputs/ \
-  --myanmar-event --rupture data/events/us7000pn9s/usgs/rupture.json \
-  --live --confirm-live-api --budget-limit 3.00 \
-  --output-dir data/runs/batch_live
-```
-
-### 3. Human Review & ShakeMap 4.5 Export
-
-```bash
-# Inspect and adjudicate queued observations
-mmigram review --queue-file data/review_queue.json list
-mmigram review --queue-file data/review_queue.json approve <item_id> --reviewer <name> --notes "verified"
-mmigram review --queue-file data/review_queue.json override-mmi <item_id> --reviewer <name> --mmi 7.5 --notes "adjusted"
-mmigram review --queue-file data/review_queue.json override-coords <item_id> --reviewer <name> --lat 21.8804 --lon 95.9849 --notes "verified pin"
-
-# Scientific ShakeMap 4.5 export (enforces event_id, live execution mode, and expert approval)
-mmigram export-shakemap \
-  --input data/runs/smoke/observation.json \
-  --output-dir data/runs/shakemap_export \
+# Authorized live batch run for Myanmar (PAID GEMINI API)
+mmigram batch path/to/myanmar_pdfs/ \
   --event-id us7000pn9s \
-  --rupture data/events/us7000pn9s/usgs/rupture.json \
-  --review-queue data/review_queue.json \
+  --live --confirm-live-api --budget-limit 4.00 \
+  --output-dir data/runs/us7000pn9s/batch_live
+
+# Authorized live batch run for Venezuela (PAID GEMINI API)
+mmigram batch path/to/venezuela_pdfs/ \
+  --event-id us6000t7zp \
+  --live --confirm-live-api --budget-limit 4.00 \
+  --output-dir data/runs/us6000t7zp/batch_live
+```
+
+Live batch runs automatically create or update `<output-dir>/review_queue.json` (configurable via `--review-queue`) and print the exact review, plotting, export, and retry commands on completion. Checkpoints are keyed by `(sha256, event_id, provider, model_id, thinking_level, scale_id, prompt_version, mode, context)` and refuse to overwrite protected historical archive directories.
+
+### 4. Resume an Interrupted Batch (Paid Gemini Only for Remaining Unprocessed Pages)
+
+If a batch stops early (for example, due to a budget ceiling, prepaid balance depletion, or network interruption), re-run the exact same command pointing to the same `--output-dir`. Already-completed pages in `batch_checkpoint_pilot_live.json` are reused from cache at \$0.00:
+
+```bash
+mmigram batch path/to/myanmar_pdfs/ \
+  --event-id us7000pn9s \
+  --live --confirm-live-api --budget-limit 4.00 \
+  --output-dir data/runs/us7000pn9s/batch_live
+```
+
+### 5. Reprocess Failed Pages Only (Paid Gemini Only for Previously Failed Pages)
+
+To reprocess only pages recorded under `failed_pages` in the checkpoint (for example, after resolving transient API or structured-output errors) without rerunning already-completed pages:
+
+```bash
+# Myanmar failed pages only
+mmigram batch path/to/myanmar_pdfs/ \
+  --event-id us7000pn9s \
+  --live --confirm-live-api --retry-failed --budget-limit 1.00 \
+  --output-dir data/runs/us7000pn9s/batch_live
+
+# Venezuela failed pages only
+mmigram batch path/to/venezuela_pdfs/ \
+  --event-id us6000t7zp \
+  --live --confirm-live-api --retry-failed --budget-limit 1.00 \
+  --output-dir data/runs/us6000t7zp/batch_live
+```
+
+### 6. Construct or Combine a Human Review Queue from Existing Batch Results (Offline, \$0.00)
+
+Reconstruct a review queue from one or more existing batch directories (including multiple partial runs, such as two separate Myanmar batches) without making any Gemini API calls. Existing expert decisions are preserved unless underlying observation provenance changes, and unresolved processing failures are recorded visibly as `PROCESSING_FAILED` (never fabricated into MMI estimates):
+
+```bash
+# Combine two completed Myanmar batch directories into one review queue (offline)
+mmigram review --queue-file data/runs/us7000pn9s/review_queue.json \
+  import-batch data/runs/us7000pn9s/batch_live_part1 data/runs/us7000pn9s/batch_live_part2 \
+  --event-id us7000pn9s
+
+# Build a review queue from a single Venezuela batch directory (offline)
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json \
+  import-batch data/runs/us6000t7zp/batch_live \
+  --event-id us6000t7zp
+```
+
+### 7. Review Observations (Offline, \$0.00)
+
+```bash
+# List all queued observations and any processing failures
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list --status UNREVIEWED
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list --status PROCESSING_FAILED
+
+# Adjudicate individual observations (PROCESSING_FAILED items cannot be approved or overridden)
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json approve <item_id> --reviewer <name> --notes "verified structural damage"
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json reject <item_id> --reviewer <name> --notes "non-seismic damage"
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json override-mmi <item_id> --reviewer <name> --mmi 7.5 --notes "adjusted for URM vulnerability"
+mmigram review --queue-file data/runs/us6000t7zp/review_queue.json override-coords <item_id> --reviewer <name> --lat 10.6500 --lon -62.5500 --notes "verified field pin"
+```
+
+### 8. Aggregate and Plot Batch Observations on MMI vs. Rrup (Offline, \$0.00)
+
+Both `plot-mmi-rrup` and `export-shakemap` share one canonical observation loader accepting a single JSON file, a batch directory, multiple batch directories, or an aggregated JSON collection while automatically excluding checkpoints, execution inventories, review queues, budget ledgers, and unrelated JSON files:
+
+```bash
+# Plot combined Myanmar batches against cached USGS DYFI & GMPE curves
+mmigram plot-mmi-rrup \
+  --input data/runs/us7000pn9s/batch_live_part1 data/runs/us7000pn9s/batch_live_part2 \
+  --output-dir data/runs/us7000pn9s/plots \
+  --event-id us7000pn9s
+
+# Plot Venezuela batch against cached USGS products
+mmigram plot-mmi-rrup \
+  --input data/runs/us6000t7zp/batch_live \
+  --output-dir data/runs/us6000t7zp/plots \
+  --event-id us6000t7zp
+```
+
+### 9. Export Expert-Approved Batch Observations for ShakeMap 4.5 (Offline, \$0.00)
+
+Export all expert-approved, live, site-specific observations from one or more batch directories into a single ShakeMap 4.5 `agent_mmi_dat.json` (plus `excluded_observations.json` audit log):
+
+```bash
+# Myanmar combined multi-batch ShakeMap export
+mmigram export-shakemap \
+  --input data/runs/us7000pn9s/batch_live_part1 data/runs/us7000pn9s/batch_live_part2 \
+  --output-dir data/runs/us7000pn9s/shakemap_export \
+  --event-id us7000pn9s \
+  --review-queue data/runs/us7000pn9s/review_queue.json \
   --require-expert-approval
 
-# Plot canonical observations on MMI vs. Rrup with optional cached USGS DYFI & GMPE overlays
-mmigram plot-mmi-rrup \
-  --input data/runs/smoke/observation.json \
-  --output-dir data/runs/plots \
-  --event-id us7000pn9s
+# Venezuela batch ShakeMap export
+mmigram export-shakemap \
+  --input data/runs/us6000t7zp/batch_live \
+  --output-dir data/runs/us6000t7zp/shakemap_export \
+  --event-id us6000t7zp \
+  --review-queue data/runs/us6000t7zp/review_queue.json \
+  --require-expert-approval
 ```
 
-### 4. ShakeMap v4.5 Comparison, Station Audit & Sensitivity Tools
+### 10. Run Augmented ShakeMap 4.5 and Inspect Difference Maps (Offline, \$0.00)
 
-Retained seismological evaluation utilities remain available in `mmigram.seismology` and `scripts/`:
-- `mmigram.seismology.shakemap_comparator.ShakeMapGridComparator` — baseline vs. augmented ShakeMap `grid.xml` / `shake_result.hdf` difference maps and $\Delta\text{MMI}$ metrics.
-- `mmigram.seismology.station_audit` — USGS DYFI vs. instrumental station auditing and nearest-assimilated distance reconciliation.
-- `mmigram.seismology.sensitivity_runner` & `scripts/run_p02_sensitivity_experiment.py` — reproducible isolated ShakeMap 4.5 single-observation sensitivity experiments.
+Copy the exported `agent_mmi_dat.json` into a local ShakeMap 4.5 event `current/` directory alongside the baseline USGS event inputs, run `shake <event_id> assemble model mapping`, and compare the resulting `grid.xml` / `shake_result.hdf` against the baseline using the retained seismological evaluation utilities:
 
-### 4. Offline Regression Test Suite
+- `mmigram.seismology.shakemap_comparator.ShakeMapGridComparator` -- baseline vs. augmented ShakeMap `grid.xml` / `shake_result.hdf` difference maps and $\Delta\text{MMI}$ spatial metrics.
+- `mmigram.seismology.station_audit` -- USGS DYFI vs. instrumental station auditing and nearest-assimilated distance reconciliation.
+- `mmigram.seismology.sensitivity_runner` and `scripts/run_p02_sensitivity_experiment.py` -- reproducible isolated ShakeMap 4.5 single-observation sensitivity experiments.
+
+### Offline Regression Test Suite
 
 ```bash
 pytest
@@ -218,6 +307,7 @@ Each finalized `ObservationRecord` JSON contains:
 - [Architecture & Retired Component Recovery](docs/architecture.md)
 - [Scientific Reference, Prompt & Validation Methodology](docs/methodology.md)
 - [Research Experiments & Historical Artifact Index](docs/research/INDEX.md)
+- [Proposed Release Notes (v0.3.2)](docs/release_v0.3.2.md)
 - [Release Notes (v0.3.1)](docs/release_v0.3.1.md)
 - [Release Notes & Migration Guide (v0.3.0)](docs/release_v0.3.0.md)
 - [Coding Agent Development Protocol](.agents/skills/mmi-gram-workflow/SKILL.md)

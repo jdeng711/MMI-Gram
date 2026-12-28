@@ -364,5 +364,6 @@ def finalize_observation(
             "scale_id": assessment.scale_id,
             "prompt_version": assessment.prompt_version,
             "token_usage": assessment.token_usage,
+            "inference_config": assessment.inference_config,
         },
     )

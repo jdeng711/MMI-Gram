@@ -41,6 +41,7 @@ from mmigram.workflow.batch_runner import (
     BatchRunnerConfig,
     _assert_not_protected_archive,
 )
+from mmigram.workflow.observation_loader import ObservationLoadResult, load_observations
 from mmigram.workflow.pipeline import MMIGramPipeline
 
 
@@ -68,17 +69,28 @@ def _build_event_config(args: argparse.Namespace) -> EventConfig:
     )
 
 
-def _load_observations_json(in_path: Path) -> List[Dict[str, Any]]:
-    raw = json.loads(in_path.read_text(encoding="utf-8"))
-    if isinstance(raw, list):
-        return raw
-    if isinstance(raw, dict) and isinstance(raw.get("documents"), dict):
-        return list(raw["documents"].values())
-    if isinstance(raw, dict) and isinstance(raw.get("completed_pages"), dict):
-        return list(raw["completed_pages"].values())
-    if isinstance(raw, dict):
-        return [raw]
-    raise ValueError("Unsupported observations JSON structure.")
+def _print_load_summary(load_res: ObservationLoadResult) -> None:
+    s = load_res.summary()
+    print(
+        f"Loaded {s['loaded_count']} canonical observation(s) "
+        f"[events={s['event_ids_found'] or ['unknown']}, "
+        f"duplicates={s['duplicate_count']}, conflicts={s['conflict_count']}, "
+        f"failed={s['failed_record_count']}, excluded_files={s['excluded_file_count']}, "
+        f"malformed_files={s['malformed_file_count']}]",
+        file=sys.stderr,
+    )
+    for conflict in load_res.conflicts:
+        print(
+            f"  WARNING (version conflict): {conflict.get('file_name')} ({conflict.get('dedupe_id')}) "
+            f"first={conflict.get('first_source')} (MMI={conflict.get('first_mmi')}) vs "
+            f"conflicting={conflict.get('conflicting_source')} (MMI={conflict.get('conflicting_mmi')})",
+            file=sys.stderr,
+        )
+    for bad in load_res.malformed_files:
+        print(
+            f"  WARNING (malformed JSON): {bad.get('file')} -> {bad.get('error')}",
+            file=sys.stderr,
+        )
 
 
 def _build_geocoding_adapter(args: argparse.Namespace) -> tuple[Optional[GoogleMapsGeocodingAdapter], bool]:
@@ -296,6 +308,18 @@ def cmd_batch(args: argparse.Namespace) -> int:
         return int(exc.code or 2)
     allow_url_expansion = bool(getattr(args, "allow_url_expansion", False))
 
+    out_dir = Path(args.output_dir)
+    review_queue_path = (
+        Path(args.review_queue)
+        if getattr(args, "review_queue", None)
+        else (out_dir / "review_queue.json")
+    )
+    review_queue: Optional[HumanReviewQueue] = None
+    if not dry_run:
+        _assert_not_protected_archive(review_queue_path, "review_queue")
+        review_queue = HumanReviewQueue(review_queue_path)
+
+    effective_buffer = min(0.50, round(float(args.budget_limit) * 0.10, 4))
     cfg = BatchRunnerConfig(
         run_mode=args.run_mode,
         event_id=event.event_id,
@@ -303,8 +327,9 @@ def cmd_batch(args: argparse.Namespace) -> int:
         model_id=args.model,
         thinking_level=args.thinking_level,
         budget_limit_usd=args.budget_limit,
+        budget_safety_buffer_usd=effective_buffer,
         checkpoint_path=Path(args.checkpoint) if args.checkpoint else None,
-        output_dir=Path(args.output_dir),
+        output_dir=out_dir,
     )
     runner = BatchRunner(config=cfg, dry_run=dry_run)
 
@@ -315,26 +340,88 @@ def cmd_batch(args: argparse.Namespace) -> int:
             model_name=args.model,
             thinking_level=args.thinking_level,
             provider=args.provider,
+            review_queue=review_queue,
             geocoding_adapter=geocoding_adapter,
             allow_live_geocoding=allow_live_geo,
             allow_url_expansion=allow_url_expansion,
         )
 
-    runner.process_batch(input_paths, pipeline_factory=_factory)
+    runner.process_batch(
+        input_paths,
+        pipeline_factory=_factory,
+        retry_failed_only=bool(getattr(args, "retry_failed", False)),
+    )
+
+    if not dry_run and review_queue is not None:
+        # Sync any completed pages from prior/current runs + failed pages into the review queue
+        for comp in runner.completed_pages.values():
+            if not isinstance(comp, dict) or comp.get("dry_run"):
+                continue
+            status = str(comp.get("status") or "").upper()
+            hitl = comp.get("human_in_the_loop") if isinstance(comp.get("human_in_the_loop"), dict) else {}
+            if status == "ESTIMATED" or hitl.get("review_required"):
+                obs_id = str(comp.get("observation_id") or str(comp.get("sha256") or "")[:16] or comp.get("file_name"))
+                review_queue.check_and_enqueue(item_id=obs_id, state=comp, force=True)
+        for fail in runner.failed_pages.values():
+            f_sha = str(fail.get("sha256") or "")
+            f_id = f_sha[:16] if f_sha else str(fail.get("item_key") or fail.get("file_name") or "failed")
+            review_queue.record_processing_failure(f_id, fail)
+        review_queue._save()
+
+        print(f"[Review Queue]     {review_queue_path} ({len(review_queue.items)} items; "
+              f"{len(review_queue.get_pending())} pending, {len(review_queue.get_processing_failures())} failed)")
+        print("Next commands:")
+        print(f"  mmigram review --queue-file {review_queue_path} list")
+        print(f"  mmigram plot-mmi-rrup --input {out_dir} --output-dir {out_dir / 'plots'} --event-id {event.event_id}")
+        print(
+            f"  mmigram export-shakemap --input {out_dir} --output-dir {out_dir / 'shakemap_export'} "
+            f"--event-id {event.event_id} --review-queue {review_queue_path} --require-expert-approval"
+        )
+        if runner.failed_pages:
+            print(
+                f"  # Reprocess {len(runner.failed_pages)} failed page(s) only: re-run 'mmigram batch ... --retry-failed'"
+            )
     return 0
 
 
 def cmd_review(args: argparse.Namespace) -> int:
     queue = HumanReviewQueue(args.queue_file)
 
+    if args.review_action == "import-batch":
+        try:
+            summary = queue.import_batch(
+                args.inputs,
+                event_id=getattr(args, "event_id", None),
+                include_abstained=bool(getattr(args, "include_abstained", False)),
+                allow_mixed_events=bool(getattr(args, "allow_mixed_events", False)),
+            )
+        except (FileNotFoundError, ValueError) as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(summary, indent=2))
+        return 0
+
     if args.review_action == "list":
+        status_filter = getattr(args, "status", None)
         items = list(queue.items.values())
+        if status_filter:
+            target_s = status_filter.strip().upper()
+            items = [it for it in items if it.status.upper() == target_s]
         if not items:
             print(f"Review queue is empty ({args.queue_file}).")
             return 0
+        counts: Dict[str, int] = {}
+        for it in queue.items.values():
+            counts[it.status] = counts.get(it.status, 0) + 1
+        print(f"Review Queue: {args.queue_file} | Totals: {counts}")
         for item in items:
+            fname = item.data.get("file_name") if isinstance(item.data, dict) else None
+            seis = item.data.get("seismic_intensity") if isinstance(item.data, dict) else None
+            mmi = seis.get("mmi_estimation") if isinstance(seis, dict) else None
+            obs_status = item.data.get("status") if isinstance(item.data, dict) else None
             print(
-                f"- {item.item_id} | status={item.status} | reviewer={item.reviewer_id} "
+                f"- {item.item_id} | file={fname} | obs_status={obs_status} | mmi={mmi} "
+                f"| review_status={item.status} | reviewer={item.reviewer_id} "
                 f"| overridden_mmi={item.overridden_mmi} | triggers={len(item.triggers)}"
             )
         return 0
@@ -394,18 +481,22 @@ def cmd_fetch_usgs(args: argparse.Namespace) -> int:
 def cmd_plot_mmi_rrup(args: argparse.Namespace) -> int:
     from mmigram.cartography.mmi_rrup_plotter import MMIRrupPlotter
 
-    in_path = Path(args.input)
-    if not in_path.exists():
-        print(f"ERROR: Observations JSON not found: {in_path}", file=sys.stderr)
-        return 1
-
     try:
-        observations = _load_observations_json(in_path)
-    except ValueError as exc:
+        load_res = load_observations(
+            args.input,
+            event_id=args.event_id if args.event_id != "unknown" else None,
+            allow_mixed_events=bool(getattr(args, "allow_mixed_events", False)),
+        )
+    except (FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
+    _print_load_summary(load_res)
+    observations = load_res.observations
+
     event_id = args.event_id
+    if event_id == "unknown" and len(load_res.event_ids_found) == 1:
+        event_id = load_res.event_ids_found[0]
     event_name = args.event_name
     stationlist = None
     attenuation_curves = None
@@ -438,21 +529,24 @@ def cmd_plot_mmi_rrup(args: argparse.Namespace) -> int:
         official_stationlist=stationlist,
         attenuation_curves=attenuation_curves,
     )
+    outputs["load_summary"] = load_res.summary()
     print(json.dumps(outputs, indent=2))
     return 0
 
 
 def cmd_export_shakemap(args: argparse.Namespace) -> int:
-    in_path = Path(args.input)
-    if not in_path.exists():
-        print(f"ERROR: Observations JSON not found: {in_path}", file=sys.stderr)
-        return 1
-
     try:
-        observations = _load_observations_json(in_path)
-    except ValueError as exc:
+        load_res = load_observations(
+            args.input,
+            event_id=args.event_id if args.event_id != "unknown" else None,
+            allow_mixed_events=bool(getattr(args, "allow_mixed_events", False)),
+        )
+    except (FileNotFoundError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+
+    _print_load_summary(load_res)
+    observations = load_res.observations
 
     queue = HumanReviewQueue(args.review_queue) if args.review_queue else None
     rrup_calc = None
@@ -578,6 +672,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_ba.add_argument("--budget-limit", type=float, default=3.00)
     p_ba.add_argument("--output-dir", default="data/runs/batch")
     p_ba.add_argument("--checkpoint", default=None)
+    p_ba.add_argument(
+        "--review-queue",
+        default=None,
+        help="Human review queue JSON path (defaults to <output-dir>/review_queue.json on live runs).",
+    )
+    p_ba.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="Reprocess ONLY pages recorded as failed in the checkpoint, skipping already-completed pages.",
+    )
     p_ba.add_argument("--event-id", default="unknown")
     p_ba.add_argument("--origin-time", default=None)
     p_ba.add_argument("--rupture", default=None)
@@ -594,7 +698,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_rv.add_argument("--queue-file", default=str(DEFAULT_PERSISTENCE_PATH))
     rv_sub = p_rv.add_subparsers(dest="review_action", required=True)
 
-    rv_sub.add_parser("list", help="List review queue items.")
+    p_ls = rv_sub.add_parser("list", help="List review queue items and processing failures.")
+    p_ls.add_argument("--status", default=None, help="Optional status filter (e.g., UNREVIEWED, APPROVED, PROCESSING_FAILED).")
+
+    p_ib = rv_sub.add_parser(
+        "import-batch",
+        help="Build or update a review queue offline from completed batch directory(ies) or JSON files.",
+    )
+    p_ib.add_argument("inputs", nargs="+", help="One or more batch output directories or observation JSON files.")
+    p_ib.add_argument("--event-id", default=None, help="Optional USGS event ID consistency check.")
+    p_ib.add_argument(
+        "--include-abstained",
+        action="store_true",
+        help="Also enqueue cleanly ABSTAINED observations (otherwise only ESTIMATED, REVIEW_REQUIRED, REJECTED, and failed records).",
+    )
+    p_ib.add_argument("--allow-mixed-events", action="store_true", help="Allow importing observations from multiple event IDs.")
 
     p_ap = rv_sub.add_parser("approve", help="Approve an observation.")
     p_ap.add_argument("item_id")
@@ -623,7 +741,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     # export-shakemap
     p_ex = sub.add_parser("export-shakemap", help="Export observations to ShakeMap 4.5 GeoJSON.")
-    p_ex.add_argument("--input", required=True, help="JSON file of observation records or batch checkpoint.")
+    p_ex.add_argument(
+        "--input",
+        nargs="+",
+        required=True,
+        help="One or more observation JSON files, completed batch directories, or aggregated JSON collections.",
+    )
     p_ex.add_argument("--output-dir", required=True)
     p_ex.add_argument("--filename", default="agent_mmi_dat.json")
     p_ex.add_argument("--event-id", default="unknown")
@@ -632,6 +755,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_ex.add_argument("--rupture", default=None, help="Optional rupture.json to recompute distances after coordinate overrides.")
     p_ex.add_argument("--usgs-cache-dir", default="data/events", help="Local USGS event cache directory.")
     p_ex.add_argument("--require-expert-approval", action="store_true")
+    p_ex.add_argument("--allow-mixed-events", action="store_true", help="Allow loading observations from multiple event IDs.")
     p_ex.add_argument(
         "--allow-non-live-exploratory",
         action="store_true",
@@ -644,7 +768,12 @@ def build_parser() -> argparse.ArgumentParser:
         "plot-mmi-rrup",
         help="Plot canonical MMI vs. Rrup with optional USGS DYFI & GMPE overlays.",
     )
-    p_pl.add_argument("--input", required=True, help="JSON file of observation records or batch checkpoint.")
+    p_pl.add_argument(
+        "--input",
+        nargs="+",
+        required=True,
+        help="One or more observation JSON files, completed batch directories, or aggregated JSON collections.",
+    )
     p_pl.add_argument("--output-dir", required=True, help="Directory for PDF, PNG, CSV, and JSON outputs.")
     p_pl.add_argument("--event-id", default="unknown", help="USGS earthquake event ID.")
     p_pl.add_argument("--event-name", default=None, help="Optional plot title event name (auto-hydrated from USGS cache if available).")
@@ -652,6 +781,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pl.add_argument("--stationlist", default=None, help="Optional explicit local USGS stationlist.json path.")
     p_pl.add_argument("--attenuation-curves", default=None, help="Optional explicit local USGS attenuation_curves.json path.")
     p_pl.add_argument("--basename", default="mmi_vs_rrup", help="Output filename stem.")
+    p_pl.add_argument("--allow-mixed-events", action="store_true", help="Allow loading observations from multiple event IDs.")
     p_pl.set_defaults(func=cmd_plot_mmi_rrup)
 
     # check-config

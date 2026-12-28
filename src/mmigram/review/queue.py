@@ -292,9 +292,112 @@ class HumanReviewQueue:
 
         return None
 
+    def record_processing_failure(self, item_id: str, failure_record: Dict[str, Any]) -> ReviewItem:
+        """
+        Record a failed inference/processing item visibly in the review queue without
+        fabricating an MMI estimate. Never overwrites an already-completed observation.
+        """
+        existing = self.items.get(item_id)
+        if existing is not None and existing.status != "PROCESSING_FAILED":
+            return existing
+
+        err_msg = str(failure_record.get("error") or "Unknown processing error")
+        err_type = str(failure_record.get("error_type") or "Error")
+        reason_code = failure_record.get("reason_code")
+        trigger = (
+            f"Processing failure [{reason_code}] ({err_type}): {err_msg}"
+            if reason_code
+            else f"Processing failure ({err_type}): {err_msg}"
+        )
+        sanitized = sanitize_payload(dict(failure_record))
+        sanitized["record_type"] = "PROCESSING_FAILURE"
+        item = ReviewItem(
+            item_id=item_id,
+            data=sanitized,
+            triggers=[trigger],
+            status="PROCESSING_FAILED",
+            provenance_fingerprint=None,
+            provenance_summary={"event_id": str(failure_record.get("event_id") or "unknown")},
+        )
+        self.items[item_id] = item
+        self._save()
+        return item
+
+    def import_batch(
+        self,
+        inputs: Any,
+        *,
+        event_id: Optional[str] = None,
+        include_abstained: bool = False,
+        allow_mixed_events: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Populate or update this review queue offline from one or more completed batch
+        directories, single observation JSON files, or aggregated JSON collections.
+        Preserves existing expert decisions unless underlying observation provenance changes.
+        """
+        from ..workflow.observation_loader import load_observations
+
+        load_res = load_observations(
+            inputs,
+            event_id=event_id,
+            allow_mixed_events=allow_mixed_events,
+        )
+
+        enqueued = 0
+        preserved = 0
+        skipped_abstained = 0
+        failures_recorded = 0
+
+        for obs in load_res.observations:
+            status = str(obs.get("status") or "").upper()
+            hitl = obs.get("human_in_the_loop") if isinstance(obs.get("human_in_the_loop"), dict) else {}
+            review_req = bool(hitl.get("review_required", False))
+            if status == "ABSTAINED" and not include_abstained and not review_req:
+                skipped_abstained += 1
+                continue
+
+            prov = obs.get("provenance") if isinstance(obs.get("provenance"), dict) else {}
+            sha = str(obs.get("sha256") or prov.get("sha256") or "")
+            item_id = str(obs.get("observation_id") or (sha[:16] if sha else obs.get("file_name") or "unknown"))
+
+            prev = self.items.get(item_id)
+            prev_reviewed = prev is not None and prev.status in REVIEWED_STATUSES
+            prev_fp = prev.provenance_fingerprint if prev is not None else None
+
+            item = self.check_and_enqueue(item_id=item_id, state=obs, force=True)
+            if item is not None:
+                if prev_reviewed and item.status in REVIEWED_STATUSES and item.provenance_fingerprint == prev_fp:
+                    preserved += 1
+                else:
+                    enqueued += 1
+
+        for fail in load_res.failed_records:
+            f_sha = str(fail.get("sha256") or "")
+            f_id = (f_sha[:16] if f_sha else str(fail.get("item_key") or fail.get("file_name") or "failed"))
+            prev = self.items.get(f_id)
+            if prev is not None and prev.status != "PROCESSING_FAILED":
+                continue
+            self.record_processing_failure(f_id, fail)
+            failures_recorded += 1
+
+        return {
+            "queue_file": str(self.persistence_file) if self.persistence_file else ":memory:",
+            "enqueued_or_updated": enqueued,
+            "preserved_expert_decisions": preserved,
+            "skipped_abstained": skipped_abstained,
+            "processing_failures_recorded": failures_recorded,
+            "total_queue_items": len(self.items),
+            "loader_summary": load_res.summary(),
+        }
+
     def get_pending(self) -> List[ReviewItem]:
         """Return all items awaiting review."""
         return [item for item in self.items.values() if item.status == "UNREVIEWED"]
+
+    def get_processing_failures(self) -> List[ReviewItem]:
+        """Return all failed processing items recorded in the queue."""
+        return [item for item in self.items.values() if item.status == "PROCESSING_FAILED"]
 
     def get_item(self, item_id: str) -> Optional[ReviewItem]:
         return self.items.get(item_id)
@@ -302,6 +405,11 @@ class HumanReviewQueue:
     def approve(self, item_id: str, reviewer_id: str, notes: str = "") -> ReviewItem:
         """Approve an observation as scientifically acceptable."""
         item = self._require_item(item_id)
+        if item.status == "PROCESSING_FAILED":
+            raise ValueError(
+                f"Cannot approve '{item_id}': item is a PROCESSING_FAILED record without an observation. "
+                "Reprocess the source input first (e.g., 'mmigram batch --retry-failed')."
+            )
         item.status = "APPROVED"
         item.reviewer_id = reviewer_id
         item.reviewer_notes = notes
@@ -345,6 +453,10 @@ class HumanReviewQueue:
             validated_mmi = None
 
         item = self._require_item(item_id)
+        if item.status == "PROCESSING_FAILED":
+            raise ValueError(
+                f"Cannot override MMI on '{item_id}': item is a PROCESSING_FAILED record without an observation."
+            )
         item.status = "OVERRIDDEN"
         item.reviewer_id = reviewer_id
         item.overridden_mmi = validated_mmi
@@ -390,6 +502,10 @@ class HumanReviewQueue:
             raise ValueError(f"Invalid coordinate override ({lat}, {lon}): {checked.validation_error}")
 
         item = self._require_item(item_id)
+        if item.status == "PROCESSING_FAILED":
+            raise ValueError(
+                f"Cannot override coordinates on '{item_id}': item is a PROCESSING_FAILED record without an observation."
+            )
         item.status = "OVERRIDDEN"
         item.reviewer_id = reviewer_id
         item.overridden_coordinates = {
@@ -446,14 +562,18 @@ class HumanReviewQueue:
         obs_prov = extract_review_provenance(updated)
         rev_prov = review_item.provenance_summary or {}
 
-        # Detect event/evidence/inference provenance mismatch before applying approval
+        # Detect event/evidence/inference/estimate provenance mismatch before applying approval
         mismatches = [
             k
-            for k in ("event_id", "sha256", "model_identifier", "prompt_version")
+            for k in ("event_id", "sha256", "model_identifier", "prompt_version", "mmi_estimation", "coordinates")
             if rev_prov.get(k) is not None
             and obs_prov.get(k) is not None
             and rev_prov.get(k) != obs_prov.get(k)
         ]
+        # Also detect when MMI or coordinates appeared or disappeared since review
+        for k in ("mmi_estimation", "coordinates"):
+            if (rev_prov.get(k) is None) != (obs_prov.get(k) is None) and k not in mismatches:
+                mismatches.append(k)
         if mismatches and review_item.status in REVIEWED_STATUSES:
             hitl = updated.setdefault("human_in_the_loop", {})
             hitl["review_status"] = "INVALIDATED_PROVENANCE_MISMATCH"

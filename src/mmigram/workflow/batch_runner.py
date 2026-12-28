@@ -64,15 +64,40 @@ PERMANENT_EXCEPTIONS = (
 
 
 def is_transient_error(exc: Exception) -> bool:
-    """Return True only for transient network, timeout, quota/429, or 5xx errors."""
+    """
+    Return True for transient network/timeout/quota/5xx errors or explicitly recoverable
+    model output formatting/truncation errors (``ModelOutputParseError.recoverable``).
+    Genuine permanent client/provider/auth errors return False.
+    """
     if isinstance(exc, PERMANENT_EXCEPTIONS):
         return False
+    recoverable_attr = getattr(exc, "recoverable", None)
+    if isinstance(recoverable_attr, bool):
+        return recoverable_attr
     if isinstance(exc, (TimeoutError, ConnectionError)):
         return True
+    msg = str(exc).lower()
+    permanent_markers = (
+        "400 ",
+        "401 ",
+        "402 ",
+        "403 ",
+        "404 ",
+        "invalid_argument",
+        "permission_denied",
+        "unauthenticated",
+        "api_key_invalid",
+        "api key not valid",
+        "billing",
+        "prepayment credits are depleted",
+        "insufficient balance",
+        "credit balance",
+    )
+    if any(m in msg for m in permanent_markers):
+        return False
     cls_name = type(exc).__name__.lower()
     if any(tok in cls_name for tok in ("resourceexhausted", "toomanyrequests", "serviceunavailable", "deadlineexceeded", "timeout")):
         return True
-    msg = str(exc).lower()
     transient_markers = (
         "429",
         "resource_exhausted",
@@ -547,9 +572,21 @@ class BatchRunner:
         file_paths: List[Path],
         pipeline_factory: Any,
         context_by_path: Optional[Dict[Path, Dict[str, Any]]] = None,
+        retry_failed_only: bool = False,
     ) -> Dict[str, Any]:
         """Execute checkpointed batch processing over the provided input paths."""
         results: Dict[str, Any] = {}
+        if retry_failed_only:
+            filtered_paths: List[Path] = []
+            for raw_path in file_paths:
+                p = Path(raw_path)
+                ctx = (context_by_path or {}).get(p) or (context_by_path or {}).get(raw_path)
+                k, _sha = self.item_key_for_path(p, context=ctx)
+                if k in self.failed_pages and not self.is_page_completed(k):
+                    filtered_paths.append(p)
+                elif self.is_page_completed(k):
+                    results[k] = self.completed_pages[k]
+            file_paths = filtered_paths
         total_target = len(file_paths)
 
         print("\n" + "=" * 80)
@@ -735,6 +772,7 @@ class BatchRunner:
                         reason = "permanent error (not retried)" if not transient else f"exhausted {self.config.max_retries} retries"
                         print(f"[FAILED: {reason}] Error: {exc}")
                         fail_record = {
+                            "record_type": "PROCESSING_FAILURE",
                             "item_key": item_key,
                             "sha256": sha256,
                             "file_name": file_name,
@@ -742,6 +780,18 @@ class BatchRunner:
                             "event_id": self.config.event_id,
                             "error": last_err,
                             "error_type": type(exc).__name__,
+                            "reason_code": getattr(exc, "reason_code", None),
+                            "finish_reason": getattr(exc, "finish_reason", None),
+                            "block_reason": getattr(exc, "block_reason", None),
+                            "raw_response_excerpt": getattr(exc, "raw_response_excerpt", None),
+                            "token_usage": {
+                                "prompt_tokens": int(failed_tokens.get("prompt_tokens", 0)),
+                                "candidates_tokens": int(failed_tokens.get("candidates_tokens", 0)),
+                                "thoughts_tokens": int(failed_tokens.get("thoughts_tokens", 0)),
+                                "cached_tokens": int(failed_tokens.get("cached_tokens", 0)),
+                                "total_tokens": int(failed_tokens.get("total_tokens", 0)),
+                                "estimated_cost_usd": float(failed_tokens.get("estimated_cost_usd", 0.0)),
+                            },
                             "transient": transient,
                             "attempts": attempt,
                             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
