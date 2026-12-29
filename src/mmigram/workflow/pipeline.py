@@ -180,7 +180,9 @@ class MMIGramPipeline:
             event=self.event,
             rrup_calculator=self.rrup_calculator,
         )
-        if self.review_queue is not None and record.human_in_the_loop.get("review_required"):
+        if self.review_queue is not None and (
+            record.human_in_the_loop.get("review_required") or record.status == "ESTIMATED"
+        ):
             item = self.review_queue.check_and_enqueue(
                 item_id=record.observation_id,
                 state=record.to_dict(),

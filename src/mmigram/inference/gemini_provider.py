@@ -34,7 +34,9 @@ SUPPORTED_PROVIDERS = ("ai_studio", "vertex_ai")
 DEFAULT_PROVIDER = "ai_studio"
 DEFAULT_MODEL = "gemini-3.8-flash"
 DEFAULT_THINKING_LEVEL = "HIGH"
-DEFAULT_MAX_OUTPUT_TOKENS = 8192
+# Shared budget across thoughts + structured JSON output on Gemini 3.x HIGH thinking;
+# 16384 prevents ambiguous pages from exhausting max_output_tokens during thinking before emitting JSON.
+DEFAULT_MAX_OUTPUT_TOKENS = 32768
 DEFAULT_TIMEOUT_SECONDS = 120.0
 SUPPORTED_THINKING_LEVELS_38 = frozenset({"HIGH", "MEDIUM", "LOW"})
 
@@ -223,10 +225,12 @@ def build_generation_config(
     json_mode: bool = True,
     thinking_level: Optional[str] = None,
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    response_json_schema: Optional[Dict[str, Any]] = None,
 ) -> Any:
     """
     Build a bounded GenerateContentConfig tailored to the requested model.
-    Enforces ``max_output_tokens > 0`` and validates Gemini 3.x thinking levels.
+    Enforces ``max_output_tokens > 0``, validates Gemini 3.x thinking levels, and
+    attaches ``response_json_schema`` when structured JSON decoding is requested.
     """
     if max_output_tokens <= 0:
         raise ValueError(f"max_output_tokens must be > 0, got {max_output_tokens}")
@@ -234,6 +238,10 @@ def build_generation_config(
     _, types = _import_genai()
     sf_settings = get_safety_settings()
     is_gemini_3 = "3.8" in model_name.lower() or "gemini-3" in model_name.lower()
+
+    extra_schema_kwargs: Dict[str, Any] = {}
+    if json_mode and response_json_schema is not None:
+        extra_schema_kwargs["response_json_schema"] = response_json_schema
 
     if is_gemini_3:
         t_level_str = (thinking_level or os.environ.get("GEMINI_THINKING_LEVEL", DEFAULT_THINKING_LEVEL)).upper()
@@ -252,6 +260,7 @@ def build_generation_config(
             safety_settings=sf_settings,
             max_output_tokens=int(max_output_tokens),
             response_mime_type="application/json" if json_mode else None,
+            **extra_schema_kwargs,
         )
 
     return types.GenerateContentConfig(
@@ -262,6 +271,7 @@ def build_generation_config(
         max_output_tokens=int(max_output_tokens),
         safety_settings=sf_settings,
         response_mime_type="application/json" if json_mode else None,
+        **extra_schema_kwargs,
     )
 
 
@@ -308,6 +318,47 @@ def _extract_usage_counts(obj: Any) -> Tuple[int, int, int, int, int]:
     return prompt, candidates, thoughts, cached, total
 
 
+def _extract_response_text_and_diagnostics(response: Any) -> Tuple[str, Optional[str], Optional[str]]:
+    """
+    Extract non-thought output text along with candidate ``finish_reason`` and
+    prompt ``block_reason`` so thinking summaries never pollute JSON parsing and
+    truncated/blocked responses remain fully diagnosable.
+    """
+    finish_reason: Optional[str] = None
+    block_reason: Optional[str] = None
+
+    prompt_fb = getattr(response, "prompt_feedback", None)
+    if prompt_fb is not None:
+        raw_br = getattr(prompt_fb, "block_reason", None)
+        if raw_br is not None:
+            block_reason = str(getattr(raw_br, "name", raw_br))
+
+    candidates = getattr(response, "candidates", None) or []
+    non_thought_chunks: List[str] = []
+    if candidates:
+        cand = candidates[0]
+        raw_fr = getattr(cand, "finish_reason", None)
+        if raw_fr is not None:
+            finish_reason = str(getattr(raw_fr, "name", raw_fr))
+        content = getattr(cand, "content", None)
+        parts = getattr(content, "parts", None) or []
+        for part in parts:
+            if getattr(part, "thought", False):
+                continue
+            ptxt = getattr(part, "text", None)
+            if isinstance(ptxt, str) and ptxt:
+                non_thought_chunks.append(ptxt)
+
+    if non_thought_chunks:
+        return "".join(non_thought_chunks), finish_reason, block_reason
+
+    try:
+        fallback_text = getattr(response, "text", None) or ""
+    except Exception:
+        fallback_text = ""
+    return str(fallback_text), finish_reason, block_reason
+
+
 def generate_content_with_telemetry(
     contents: List[Any],
     *,
@@ -315,6 +366,7 @@ def generate_content_with_telemetry(
     thinking_level: Optional[str] = None,
     json_mode: bool = True,
     max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    response_json_schema: Optional[Dict[str, Any]] = None,
     pricing: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, Dict[str, Any]]:
     """
@@ -329,12 +381,15 @@ def generate_content_with_telemetry(
     active_pricing = pricing or GEMINI_38_FLASH_PRICING
     is_gemini_3 = "3.8" in current_model.lower() or "gemini-3" in current_model.lower()
 
-    config = build_generation_config(
-        model_name=current_model,
-        json_mode=json_mode,
-        thinking_level=current_thinking,
-        max_output_tokens=max_output_tokens,
-    )
+    cfg_kwargs: Dict[str, Any] = {
+        "model_name": current_model,
+        "json_mode": json_mode,
+        "thinking_level": current_thinking,
+        "max_output_tokens": max_output_tokens,
+    }
+    if response_json_schema is not None:
+        cfg_kwargs["response_json_schema"] = response_json_schema
+    config = build_generation_config(**cfg_kwargs)
     client = get_genai_client()
 
     t0 = time.time()
@@ -345,6 +400,7 @@ def generate_content_with_telemetry(
             config=config,
         )
         duration = time.time() - t0
+        response_text, finish_reason, block_reason = _extract_response_text_and_diagnostics(response)
         prompt_tokens, candidates_tokens, thoughts_tokens, cached_tokens, total_tokens = _extract_usage_counts(response)
         call_cost = calculate_cost_usd(
             prompt_tokens=prompt_tokens,
@@ -361,6 +417,8 @@ def generate_content_with_telemetry(
             "model_identifier": current_model,
             "thinking_level": current_thinking if is_gemini_3 else None,
             "max_output_tokens": int(max_output_tokens),
+            "finish_reason": finish_reason,
+            "block_reason": block_reason,
             "prompt_tokens": prompt_tokens,
             "candidates_tokens": candidates_tokens,
             "thoughts_tokens": thoughts_tokens,
@@ -382,7 +440,7 @@ def generate_content_with_telemetry(
         )
         _session_telemetry["invocations"].append(telemetry)
 
-        return (getattr(response, "text", None) or ""), telemetry
+        return response_text, telemetry
 
     except Exception as exc:
         duration = time.time() - t0

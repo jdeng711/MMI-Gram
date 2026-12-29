@@ -5,7 +5,7 @@ and USGS ShakeMap Integration.
 Lightweight package exports — zero eager cloud SDK or plotting imports.
 """
 
-__version__ = "0.3.1"
+__version__ = "0.3.2"
 __author__ = "Jason Deng"
 
 from .core.models import (
