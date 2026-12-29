@@ -87,19 +87,138 @@ CANONICAL_ASSESSMENT_SCHEMA: Dict[str, Any] = {
 }
 
 
-def parse_json_payload(raw_text: str) -> Dict[str, Any]:
-    """Parse JSON response strictly without fabricating missing keys."""
+NON_RECOVERABLE_FINISH_REASONS = frozenset({
+    "PROHIBITED_CONTENT",
+    "BLOCKLIST",
+    "SPII",
+    "SAFETY",
+    "RECITATION",
+})
+
+
+class ModelOutputParseError(RuntimeError):
+    """
+    Raised when the Gemini API returned a response that could not be parsed into a valid
+    structured JSON assessment (e.g., empty output, MAX_TOKENS truncation, or malformed JSON).
+
+    Subclasses ``RuntimeError`` (not ``ValueError``) so ``BatchRunner`` can apply bounded
+    retries for recoverable model output formatting glitches while preserving exact per-attempt
+    budget accounting and machine-readable diagnostics without ever fabricating MMI values.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        reason_code: str = "INVALID_JSON",
+        finish_reason: Optional[str] = None,
+        block_reason: Optional[str] = None,
+        raw_response_excerpt: Optional[str] = None,
+        token_usage: Optional[Dict[str, Any]] = None,
+        recoverable: bool = True,
+    ):
+        super().__init__(message)
+        self.reason_code = reason_code
+        self.finish_reason = finish_reason
+        self.block_reason = block_reason
+        self.raw_response_excerpt = raw_response_excerpt
+        self.token_usage = dict(token_usage) if isinstance(token_usage, dict) else {}
+        self.recoverable = bool(recoverable)
+
+
+def _strip_markdown_fences(raw_text: str) -> str:
+    stripped = raw_text.strip()
+    if stripped.startswith("```"):
+        stripped = re.sub(r"^```(?:json|JSON)?\s*\n?", "", stripped)
+        stripped = re.sub(r"\n?```\s*$", "", stripped)
+    return stripped.strip()
+
+
+def parse_json_payload(
+    raw_text: str,
+    *,
+    finish_reason: Optional[str] = None,
+    block_reason: Optional[str] = None,
+    token_usage: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Parse structured JSON response strictly without fabricating missing keys.
+    Raises ``ModelOutputParseError`` with explicit reason code and recoverability.
+    """
+    fr_upper = str(finish_reason or "").upper()
+    br_upper = str(block_reason or "").upper()
+    is_blocked = bool(br_upper) or any(tok in fr_upper for tok in NON_RECOVERABLE_FINISH_REASONS)
+    is_truncated = "MAX_TOKENS" in fr_upper
+
     if not raw_text or not raw_text.strip():
-        raise ValueError("Empty model response text; cannot parse structured MMI assessment.")
+        if is_blocked:
+            reason_code = "SAFETY_OR_BLOCKED"
+            recoverable = False
+        elif is_truncated:
+            reason_code = "MAX_TOKENS_TRUNCATED"
+            recoverable = True
+        else:
+            reason_code = "EMPTY_RESPONSE"
+            recoverable = True
+        raise ModelOutputParseError(
+            f"Empty model response text (reason={reason_code}, finish_reason={finish_reason}, block_reason={block_reason}); "
+            "cannot parse structured MMI assessment.",
+            reason_code=reason_code,
+            finish_reason=finish_reason,
+            block_reason=block_reason,
+            raw_response_excerpt="",
+            token_usage=token_usage,
+            recoverable=recoverable,
+        )
+
+    cleaned = _strip_markdown_fences(raw_text)
+    excerpt = cleaned[:300]
+
+    parsed: Any = None
+    parse_err: Optional[Exception] = None
     try:
-        parsed = json.loads(raw_text)
-    except json.JSONDecodeError:
-        match = re.search(r"\{.*\}", raw_text, re.DOTALL)
-        if not match:
-            raise ValueError(f"Model response did not contain valid JSON: {raw_text[:240]}")
-        parsed = json.loads(match.group())
+        parsed = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        parse_err = exc
+        # Fallback: decode the first complete JSON object if the model wrapped it in prose
+        first_brace = cleaned.find("{")
+        if first_brace != -1:
+            try:
+                parsed, _end_idx = json.JSONDecoder().raw_decode(cleaned[first_brace:])
+                parse_err = None
+            except json.JSONDecodeError as exc2:
+                parse_err = exc2
+
+    if parse_err is not None:
+        if is_blocked:
+            reason_code = "SAFETY_OR_BLOCKED"
+            recoverable = False
+        elif is_truncated:
+            reason_code = "MAX_TOKENS_TRUNCATED"
+            recoverable = True
+        else:
+            reason_code = "INVALID_JSON"
+            recoverable = True
+        raise ModelOutputParseError(
+            f"Model response did not contain valid JSON (reason={reason_code}, finish_reason={finish_reason}): {excerpt}",
+            reason_code=reason_code,
+            finish_reason=finish_reason,
+            block_reason=block_reason,
+            raw_response_excerpt=excerpt,
+            token_usage=token_usage,
+            recoverable=recoverable,
+        ) from parse_err
+
     if not isinstance(parsed, dict):
-        raise ValueError(f"Expected JSON object from model, got {type(parsed).__name__}")
+        raise ModelOutputParseError(
+            f"Expected JSON object from model, got {type(parsed).__name__}: {excerpt}",
+            reason_code="NON_OBJECT_JSON",
+            finish_reason=finish_reason,
+            block_reason=block_reason,
+            raw_response_excerpt=excerpt,
+            token_usage=token_usage,
+            recoverable=not is_blocked,
+        )
     return parsed
 
 
@@ -262,6 +381,14 @@ class CanonicalMMIEstimator:
             prompt_version=self.prompt_version,
             execution_mode=execution_mode,
             token_usage=token_usage,
+            inference_config={
+                "estimator_revision": "v0.3.2",
+                "response_mime_type": "application/json",
+                "response_json_schema_enforced": execution_mode == "live",
+                "max_output_tokens": self.max_output_tokens,
+                "finish_reason": token_usage.get("finish_reason") if isinstance(token_usage, dict) else None,
+                "block_reason": token_usage.get("block_reason") if isinstance(token_usage, dict) else None,
+            },
             raw_prompt=prompt,
             raw_response_text=raw_response_text,
         )
@@ -293,13 +420,19 @@ class CanonicalMMIEstimator:
         # 2. Custom invoker (for deterministic mock/unit testing)
         if self.custom_invoker is not None:
             raw_text, telemetry = self.custom_invoker(prompt, prepared)
-            payload = parse_json_payload(raw_text)
+            tel_dict = telemetry if isinstance(telemetry, dict) else {}
+            payload = parse_json_payload(
+                raw_text,
+                finish_reason=tel_dict.get("finish_reason"),
+                block_reason=tel_dict.get("block_reason"),
+                token_usage=tel_dict,
+            )
             return self._payload_to_assessment(
                 payload,
                 prompt=prompt,
                 raw_response_text=raw_text,
                 execution_mode="live" if self.allow_live_api else "offline_replay",
-                token_usage=telemetry,
+                token_usage=tel_dict,
             )
 
         # 3. Live Gemini API (requires explicit allow_live_api=True)
@@ -343,8 +476,14 @@ class CanonicalMMIEstimator:
             thinking_level=self.thinking_level,
             max_output_tokens=self.max_output_tokens,
             json_mode=True,
+            response_json_schema=CANONICAL_ASSESSMENT_SCHEMA,
         )
-        payload = parse_json_payload(raw_text)
+        payload = parse_json_payload(
+            raw_text,
+            finish_reason=telemetry.get("finish_reason"),
+            block_reason=telemetry.get("block_reason"),
+            token_usage=telemetry,
+        )
         return self._payload_to_assessment(
             payload,
             prompt=prompt,

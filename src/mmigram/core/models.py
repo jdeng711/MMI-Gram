@@ -186,6 +186,7 @@ class ModelAssessment:
     prompt_version: str = "canonical_v1"
     execution_mode: str = "offline"  # live | offline_replay | dry_run
     token_usage: Dict[str, Any] = field(default_factory=dict)
+    inference_config: Dict[str, Any] = field(default_factory=dict)
     raw_prompt: Optional[str] = None
     raw_response_text: Optional[str] = None
 

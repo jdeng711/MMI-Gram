@@ -263,7 +263,7 @@ class GoogleMapsGeocodingAdapter:
         endpoint = f"https://maps.googleapis.com/maps/api/geocode/json?{params}"
         req = urllib.request.Request(
             endpoint,
-            headers={"User-Agent": "MMI-Gram/0.3.1 (Harvard EPS 55 Research)"},
+            headers={"User-Agent": "MMI-Gram/0.3.2 (Harvard EPS 55 Research)"},
         )
 
         try:
