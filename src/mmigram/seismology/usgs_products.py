@@ -166,7 +166,7 @@ class USGSProductProvider:
 
         # 4. Live ComCat fetch
         url = f"{self.COMCAT_BASE_URL}?eventid={event_id}&format=geojson"
-        req = urllib.request.Request(url, headers={"User-Agent": "MMI-Gram/0.3.1 (Harvard EPS 55 Research)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "MMI-Gram/0.3.2 (Harvard EPS 55 Research)"})
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
@@ -285,7 +285,7 @@ class USGSProductProvider:
         # Download product file safely
         try:
             event_dir.mkdir(parents=True, exist_ok=True)
-            req = urllib.request.Request(file_url, headers={"User-Agent": "MMI-Gram/0.3.1 (Harvard EPS 55 Research)"})
+            req = urllib.request.Request(file_url, headers={"User-Agent": "MMI-Gram/0.3.2 (Harvard EPS 55 Research)"})
             with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:
                 content_bytes = resp.read()
 

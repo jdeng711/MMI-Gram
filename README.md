@@ -187,7 +187,7 @@ mmigram batch path/to/venezuela_pdfs/ \
   --output-dir data/runs/us6000t7zp/batch_live
 ```
 
-### 6. Construct or Combine a Human Review Queue from Existing Batch Results (Offline, \$0.00)
+### 6. Construct a Review Queue or Recover an `unknown`-Event Batch Offline (\$0.00)
 
 Reconstruct a review queue from one or more existing batch directories (including multiple partial runs, such as two separate Myanmar batches) without making any Gemini API calls. Existing expert decisions are preserved unless underlying observation provenance changes, and unresolved processing failures are recorded visibly as `PROCESSING_FAILED` (never fabricated into MMI estimates):
 
@@ -197,25 +197,36 @@ mmigram review --queue-file data/runs/us7000pn9s/review_queue.json \
   import-batch data/runs/us7000pn9s/batch_live_part1 data/runs/us7000pn9s/batch_live_part2 \
   --event-id us7000pn9s
 
-# Build a review queue from a single Venezuela batch directory (offline)
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json \
-  import-batch data/runs/us6000t7zp/batch_live \
-  --event-id us6000t7zp
+# Recover an existing batch processed without --event-id (e.g., Venezuela us6000t7zp) into a
+# separate derived directory, preserving original files/provenance, recalculating Rrup from
+# cached USGS products, reassessing PDF template duplicates, and flagging missing inference context:
+mmigram associate-event data/runs/us6000t7zp/batch_live \
+  --event-id us6000t7zp \
+  --output-dir data/runs/us6000t7zp/recovered \
+  --assigned-by <your_name> \
+  --notes "Confirmed Venezuela Mw 7.5 StEER report; original batch omitted --event-id" \
+  --source-pdfs path/to/venezuela_pdfs \
+  --review-queue data/runs/us6000t7zp/recovered/review_queue.json
 ```
 
-### 7. Review Observations (Offline, \$0.00)
+### 7. Inspect and Adjudicate Review Queue Items (Offline, \$0.00)
 
 ```bash
-# List all queued observations and any processing failures
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list --status UNREVIEWED
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json list --status PROCESSING_FAILED
+# Inspect all queued observations, unreviewed items, or processing failures
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json list
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json list --status UNREVIEWED
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json list --status PROCESSING_FAILED
 
-# Adjudicate individual observations (PROCESSING_FAILED items cannot be approved or overridden)
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json approve <item_id> --reviewer <name> --notes "verified structural damage"
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json reject <item_id> --reviewer <name> --notes "non-seismic damage"
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json override-mmi <item_id> --reviewer <name> --mmi 7.5 --notes "adjusted for URM vulnerability"
-mmigram review --queue-file data/runs/us6000t7zp/review_queue.json override-coords <item_id> --reviewer <name> --lat 10.6500 --lon -62.5500 --notes "verified field pin"
+# Approve, reject, or override individual observations by item_id
+# (PROCESSING_FAILED items cannot be approved or overridden)
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json \
+  approve <item_id> --reviewer <name> --notes "verified structural damage and event attribution"
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json \
+  reject <item_id> --reviewer <name> --notes "non-seismic or pre-event comparison photograph"
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json \
+  override-mmi <item_id> --reviewer <name> --mmi 7.5 --notes "adjusted for URM vulnerability"
+mmigram review --queue-file data/runs/us6000t7zp/recovered/review_queue.json \
+  override-coords <item_id> --reviewer <name> --lat 10.6500 --lon -62.5500 --notes "verified field pin"
 ```
 
 ### 8. Aggregate and Plot Batch Observations on MMI vs. Rrup (Offline, \$0.00)
@@ -307,7 +318,7 @@ Each finalized `ObservationRecord` JSON contains:
 - [Architecture & Retired Component Recovery](docs/architecture.md)
 - [Scientific Reference, Prompt & Validation Methodology](docs/methodology.md)
 - [Research Experiments & Historical Artifact Index](docs/research/INDEX.md)
-- [Proposed Release Notes (v0.3.2)](docs/release_v0.3.2.md)
+- [Release Notes (v0.3.2)](docs/release_v0.3.2.md)
 - [Release Notes (v0.3.1)](docs/release_v0.3.1.md)
 - [Release Notes & Migration Guide (v0.3.0)](docs/release_v0.3.0.md)
 - [Coding Agent Development Protocol](.agents/skills/mmi-gram-workflow/SKILL.md)

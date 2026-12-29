@@ -35,6 +35,7 @@ EXCLUDED_BASENAMES = frozenset({
     "attenuation_curves.json",
     "info.json",
     "geocoding_cache.json",
+    "recovery_manifest.json",
 })
 
 
@@ -110,7 +111,7 @@ def _is_batch_metadata_filename(name: str) -> bool:
         return True
     if lower.startswith("batch_checkpoint_") and lower.endswith(".json"):
         return True
-    if lower == "batch_execution_inventory.json":
+    if lower == "batch_execution_inventory.json" or lower == "derived_batch_failures.json":
         return True
     if lower.endswith("_dat.json"):
         return True
@@ -302,7 +303,11 @@ def load_observations(
         for jf in json_files:
             if _is_batch_metadata_filename(jf.name):
                 lower = jf.name.lower()
-                if lower == "batch_execution_inventory.json" or lower.startswith("batch_checkpoint_"):
+                if (
+                    lower == "batch_execution_inventory.json"
+                    or lower == "derived_batch_failures.json"
+                    or lower.startswith("batch_checkpoint_")
+                ):
                     metadata_files_for_failures.append(jf)
                 result.excluded_files.append(
                     {"file": str(jf), "reason": "Batch/workflow metadata or non-observation JSON excluded."}
@@ -343,6 +348,10 @@ def load_observations(
                 failed_map = raw_meta.get("failed_pages")
                 if isinstance(failed_map, dict):
                     for entry in failed_map.values():
+                        if is_processing_failure_record(entry):
+                            _register_failure(entry, str(mf))
+                elif isinstance(failed_map, list):
+                    for entry in failed_map:
                         if is_processing_failure_record(entry):
                             _register_failure(entry, str(mf))
                 docs_map = raw_meta.get("documents")

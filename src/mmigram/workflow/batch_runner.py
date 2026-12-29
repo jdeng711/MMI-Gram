@@ -63,6 +63,27 @@ PERMANENT_EXCEPTIONS = (
 )
 
 
+def is_batch_abort_error(exc: BaseException) -> bool:
+    """
+    Identify fatal account/billing/credential errors that will fail every subsequent
+    paid request in a batch (e.g., depleted prepaid balance or invalid API key) so
+    BatchRunner halts immediately rather than issuing doomed requests on remaining pages.
+    """
+    msg = str(exc).lower()
+    abort_markers = (
+        "402 ",
+        "prepayment credits are depleted",
+        "insufficient balance",
+        "credit balance",
+        "billing",
+        "401 ",
+        "unauthenticated",
+        "api_key_invalid",
+        "api key not valid",
+    )
+    return any(m in msg for m in abort_markers)
+
+
 def is_transient_error(exc: Exception) -> bool:
     """
     Return True for transient network/timeout/quota/5xx errors or explicitly recoverable
@@ -605,8 +626,13 @@ class BatchRunner:
         pipeline = None
         if not self.dry_run:
             pipeline = pipeline_factory()
+            if hasattr(pipeline, "duplicate_tracker") and hasattr(
+                pipeline.duplicate_tracker, "calibrate_batch_templates"
+            ):
+                pipeline.duplicate_tracker.calibrate_batch_templates(file_paths)
 
         budget_exhausted = False
+        batch_aborted_reason: Optional[str] = None
 
         for idx, raw_path in enumerate(file_paths, 1):
             path = Path(raw_path)
@@ -762,14 +788,19 @@ class BatchRunner:
                     )
 
                     transient = is_transient_error(exc)
-                    if transient and attempt <= self.config.max_retries:
+                    abort_batch = is_batch_abort_error(exc)
+                    if transient and not abort_batch and attempt <= self.config.max_retries:
                         delay = self.config.backoff_factor ** attempt
                         print(f"[RETRY {attempt}/{self.config.max_retries} in {delay:.1f}s] Transient error: {exc}")
                         self._save_checkpoint()
                         if delay > 0:
                             time.sleep(delay)
                     else:
-                        reason = "permanent error (not retried)" if not transient else f"exhausted {self.config.max_retries} retries"
+                        reason = (
+                            "account/billing/auth abort (stopping batch)"
+                            if abort_batch
+                            else ("permanent error (not retried)" if not transient else f"exhausted {self.config.max_retries} retries")
+                        )
                         print(f"[FAILED: {reason}] Error: {exc}")
                         fail_record = {
                             "record_type": "PROCESSING_FAILURE",
@@ -780,7 +811,7 @@ class BatchRunner:
                             "event_id": self.config.event_id,
                             "error": last_err,
                             "error_type": type(exc).__name__,
-                            "reason_code": getattr(exc, "reason_code", None),
+                            "reason_code": "ACCOUNT_OR_BILLING_ABORT" if abort_batch else getattr(exc, "reason_code", None),
                             "finish_reason": getattr(exc, "finish_reason", None),
                             "block_reason": getattr(exc, "block_reason", None),
                             "raw_response_excerpt": getattr(exc, "raw_response_excerpt", None),
@@ -799,9 +830,16 @@ class BatchRunner:
                         self.failed_pages[item_key] = fail_record
                         results[item_key] = fail_record
                         self._save_checkpoint()
+                        if abort_batch:
+                            batch_aborted_reason = last_err
+                            print(
+                                "\n[BATCH ABORTED] Halting remaining paid requests due to "
+                                "account/billing/prepaid-credit or authentication error. "
+                                "Unprocessed pages were left untouched so you can resume safely later."
+                            )
                         break
 
-            if budget_exhausted:
+            if budget_exhausted or batch_aborted_reason is not None:
                 self._save_checkpoint()
                 break
 

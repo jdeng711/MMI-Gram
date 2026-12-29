@@ -41,6 +41,7 @@ from mmigram.workflow.batch_runner import (
     BatchRunnerConfig,
     _assert_not_protected_archive,
 )
+from mmigram.workflow.event_recovery import associate_batch_event
 from mmigram.workflow.observation_loader import ObservationLoadResult, load_observations
 from mmigram.workflow.pipeline import MMIGramPipeline
 
@@ -581,6 +582,27 @@ def cmd_export_shakemap(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_associate_event(args: argparse.Namespace) -> int:
+    try:
+        manifest = associate_batch_event(
+            inputs=args.inputs,
+            event_id=args.event_id,
+            output_dir=args.output_dir,
+            assigned_by=args.assigned_by,
+            notes=args.notes or "",
+            usgs_cache_dir=args.usgs_cache_dir,
+            rupture_path=args.rupture,
+            source_pdf_dir=args.source_pdfs,
+            review_queue_path=args.review_queue,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    print(json.dumps(manifest, indent=2))
+    return 0
+
+
 def cmd_check_config(args: argparse.Namespace) -> int:
     ref = LocalMMIReference()
     docs = ref.retrieve_full_scale("usgs_10level_v1")
@@ -783,6 +805,38 @@ def build_parser() -> argparse.ArgumentParser:
     p_pl.add_argument("--basename", default="mmi_vs_rrup", help="Output filename stem.")
     p_pl.add_argument("--allow-mixed-events", action="store_true", help="Allow loading observations from multiple event IDs.")
     p_pl.set_defaults(func=cmd_plot_mmi_rrup)
+
+    # associate-event
+    p_ae = sub.add_parser(
+        "associate-event",
+        help="Offline recovery: associate event_id='unknown' batch outputs with a confirmed USGS event ID.",
+    )
+    p_ae.add_argument(
+        "inputs",
+        nargs="+",
+        help="One or more batch output directories or canonical observation JSON files.",
+    )
+    p_ae.add_argument("--event-id", required=True, help="Confirmed USGS earthquake event ID (e.g., us6000t7zp).")
+    p_ae.add_argument(
+        "--output-dir",
+        required=True,
+        help="Separate directory for derived observation records (originals are never overwritten).",
+    )
+    p_ae.add_argument("--assigned-by", required=True, help="Researcher name/ID authorizing the event association.")
+    p_ae.add_argument("--notes", default="", help="Optional provenance note documenting why this event ID applies.")
+    p_ae.add_argument(
+        "--source-pdfs",
+        default=None,
+        help="Optional directory of original source PDFs to reassess template-induced duplicate flags offline.",
+    )
+    p_ae.add_argument(
+        "--review-queue",
+        default=None,
+        help="Optional review queue JSON path to populate/update (invalidates prior approvals on changed event_id).",
+    )
+    p_ae.add_argument("--usgs-cache-dir", default="data/events", help="Local USGS event cache directory.")
+    p_ae.add_argument("--rupture", default=None, help="Optional explicit local rupture.json path.")
+    p_ae.set_defaults(func=cmd_associate_event)
 
     # check-config
     p_ck = sub.add_parser("check-config", help="Verify local MMI reference assets and provider settings.")

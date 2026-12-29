@@ -680,3 +680,329 @@ def test_batch_cli_auto_generates_review_queue_and_prints_next_steps(tmp_path: P
     assert len(q.get_pending()) == 1
     assert len(q.get_processing_failures()) == 1
     assert q.get_processing_failures()[0].data["file_name"] == "page-022.pdf"
+
+
+# ---------------------------------------------------------------------------
+# v0.3.2 Final Offline Corrections: Template-Aware Dedup, 402 Batch Abort,
+# and Explicit Offline Event Association
+# ---------------------------------------------------------------------------
+
+
+def _make_synthetic_photo(seed: int, size: tuple[int, int] = (320, 240)) -> bytes:
+    """Generate a deterministic opaque high-contrast JPEG image with distinct dHash per seed."""
+    import io
+    import numpy as np
+    from PIL import Image
+
+    rng = np.random.default_rng(seed)
+    # Build distinct low-frequency block pattern so dHash differs strongly across seeds
+    blocks = rng.integers(0, 255, size=(8, 8, 3), dtype=np.uint8)
+    arr = np.repeat(np.repeat(blocks, size[1] // 8, axis=0), size[0] // 8, axis=1)
+    buf = io.BytesIO()
+    Image.fromarray(arr, mode="RGB").save(buf, format="JPEG", quality=92)
+    return buf.getvalue()
+
+
+def _make_pdf_with_images(path: Path, image_blobs: List[tuple[bytes, int, int, str]]) -> None:
+    """Write a minimal single-page PDF embedding one or more raw image XObjects."""
+    from pypdf import PdfWriter
+    from pypdf.generic import (
+        ArrayObject,
+        DecodedStreamObject,
+        DictionaryObject,
+        NameObject,
+        NumberObject,
+    )
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=612, height=792)
+    xobjs = DictionaryObject()
+
+    for idx, (blob, w, h, mode) in enumerate(image_blobs):
+        stream = DecodedStreamObject()
+        if mode == "JPEG":
+            stream._data = blob
+            stream[NameObject("/Filter")] = NameObject("/DCTDecode")
+            stream[NameObject("/ColorSpace")] = NameObject("/DeviceRGB")
+            stream[NameObject("/BitsPerComponent")] = NumberObject(8)
+        else:
+            # Raw uncompressed RGB + soft mask (RGBA transparent overlay)
+            import io
+            from PIL import Image
+
+            im = Image.open(io.BytesIO(blob)).convert("RGBA")
+            rgb_bytes = im.convert("RGB").tobytes()
+            alpha_bytes = im.getchannel("A").tobytes()
+            smask = DecodedStreamObject()
+            smask.set_data(alpha_bytes)
+            smask[NameObject("/Type")] = NameObject("/XObject")
+            smask[NameObject("/Subtype")] = NameObject("/Image")
+            smask[NameObject("/Width")] = NumberObject(im.size[0])
+            smask[NameObject("/Height")] = NumberObject(im.size[1])
+            smask[NameObject("/ColorSpace")] = NameObject("/DeviceGray")
+            smask[NameObject("/BitsPerComponent")] = NumberObject(8)
+            smask_ref = writer._add_object(smask)
+
+            stream.set_data(rgb_bytes)
+            stream[NameObject("/ColorSpace")] = NameObject("/DeviceRGB")
+            stream[NameObject("/BitsPerComponent")] = NumberObject(8)
+            stream[NameObject("/SMask")] = smask_ref
+            w, h = im.size
+
+        stream[NameObject("/Type")] = NameObject("/XObject")
+        stream[NameObject("/Subtype")] = NameObject("/Image")
+        stream[NameObject("/Width")] = NumberObject(w)
+        stream[NameObject("/Height")] = NumberObject(h)
+        ref = writer._add_object(stream)
+        xobjs[NameObject(f"/Im{idx}")] = ref
+
+    page[NameObject("/Resources")] = DictionaryObject({NameObject("/XObject"): xobjs})
+    writer.add_metadata({"/Subject": f"Distinct PDF metadata for {path.name}"})
+    with open(path, "wb") as fh:
+        writer.write(fh)
+
+
+def test_dedup_excludes_shared_pdf_templates_but_catches_real_duplicate_photos(tmp_path: Path):
+    """Shared RGBA transparent watermark + opaque template background must NOT trigger false duplicates,
+    while a genuinely repeated field photograph across two slides MUST still be detected."""
+    import io
+    from PIL import Image
+    from mmigram.preprocess.hashing import DuplicateTracker
+
+    # Shared RGBA transparent watermark/logo (60% transparent alpha -> template!)
+    wm = Image.new("RGBA", (300, 300), (20, 60, 120, 0))
+    for y in range(100, 200):
+        for x in range(100, 200):
+            wm.putpixel((x, y), (20, 60, 120, 255))
+    wm_buf = io.BytesIO()
+    wm.save(wm_buf, format="PNG")
+    wm_bytes = wm_buf.getvalue()
+
+    # Shared opaque report background banner repeated across all 6 slides
+    opaque_tpl = _make_synthetic_photo(seed=999, size=(640, 480))
+
+    # 5 distinct reconnaissance photographs; slide 6 reuses slide 2's photograph!
+    photos = [_make_synthetic_photo(seed=s) for s in (11, 22, 33, 44, 55)]
+    slide_photos = [photos[0], photos[1], photos[2], photos[3], photos[4], photos[1]]
+
+    pdfs: List[Path] = []
+    for i, ph in enumerate(slide_photos, 1):
+        p = tmp_path / f"slide-{i:03d}.pdf"
+        _make_pdf_with_images(
+            p,
+            [
+                (wm_bytes, 300, 300, "RGBA"),
+                (opaque_tpl, 640, 480, "JPEG"),
+                (ph, 320, 240, "JPEG"),
+            ],
+        )
+        pdfs.append(p)
+
+    tracker = DuplicateTracker()
+    discovered = tracker.calibrate_batch_templates(pdfs)
+    assert len(discovered) >= 1  # Shared opaque background & watermark calibrated
+
+    results = [tracker.check(p) for p in pdfs]
+    # Slides 1..5 have distinct field photographs -> ALL MUST BE UNIQUE!
+    for idx in range(5):
+        assert results[idx].is_unique is True, f"slide-{idx + 1:03d} falsely flagged: {results[idx]}"
+    # Slide 6 reuses slide 2's reconnaissance photo -> MUST BE FLAGGED NEAR_DUPLICATE of slide-002.pdf!
+    assert results[5].is_unique is False
+    assert results[5].status == "NEAR_DUPLICATE"
+    assert results[5].duplicate_of == "slide-002.pdf"
+
+
+def test_batch_runner_aborts_entire_batch_on_prepaid_credit_depletion(tmp_path: Path):
+    """402 prepaid credit depletion must halt remaining batch pages immediately instead of
+    issuing doomed requests on pages 3 and 4."""
+    pdfs = []
+    for i in range(1, 5):
+        p = tmp_path / f"page-{i:03d}.pdf"
+        p.write_bytes(f"%PDF-1.4 page {i} content".encode("utf-8"))
+        pdfs.append(p)
+
+    out_dir = tmp_path / "batch_402"
+    cfg = BatchRunnerConfig(
+        event_id="us7000pn9s",
+        output_dir=out_dir,
+        checkpoint_path=out_dir / "batch_checkpoint_pilot_live.json",
+        budget_limit_usd=2.00,
+        batch_pace_seconds=0.0,
+        max_retries=3,
+        backoff_factor=0.0,
+    )
+    runner = BatchRunner(config=cfg, dry_run=False)
+    invoked: List[str] = []
+
+    class _DepletedPipeline:
+        def process(self, path: Path, **_kwargs: Any) -> Dict[str, Any]:
+            name = Path(path).name
+            invoked.append(name)
+            if name == "page-001.pdf":
+                return _make_obs(obs_id="obs_1", file_name=name, sha256="1" * 64, event_id="us7000pn9s", mmi=8.0)
+            raise RuntimeError(
+                "402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment credits are depleted.'}}"
+            )
+
+    runner.process_batch(pdfs, _DepletedPipeline)
+    # Page 1 succeeded, page 2 attempted ONCE (no retries), pages 3 and 4 NEVER called!
+    assert invoked == ["page-001.pdf", "page-002.pdf"]
+    assert len(runner.completed_pages) == 1
+    assert len(runner.failed_pages) == 1
+    fail_rec = next(iter(runner.failed_pages.values()))
+    assert fail_rec["file_name"] == "page-002.pdf"
+    assert fail_rec["reason_code"] == "ACCOUNT_OR_BILLING_ABORT"
+    assert fail_rec["attempts"] == 1
+
+
+def test_associate_event_recovers_unknown_batch_preserves_provenance_and_blocks_conflicts(tmp_path: Path):
+    """Explicit offline event association preserves originals untouched, flags missing inference
+    event context, recomputes finite-fault Rrup from cached USGS products, invalidates affected
+    review approvals, and rejects conflicting concrete event IDs."""
+    from mmigram.workflow.event_recovery import MISSING_EVENT_CONTEXT_FLAG, associate_batch_event
+
+    # Stage minimal cached USGS event products for synthetic event us9999test
+    usgs_cache = tmp_path / "usgs_events"
+    ev_dir = usgs_cache / "us9999test" / "usgs"
+    ev_dir.mkdir(parents=True)
+    (ev_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "event_id": "us9999test",
+                "metadata": {
+                    "event_id": "us9999test",
+                    "title": "M 7.5 - Test Earthquake",
+                    "magnitude": 7.5,
+                    "latitude": 10.60,
+                    "longitude": -67.22,
+                    "depth_km": 10.0,
+                    "origin_time_utc": "2026-06-24T22:05:04+00:00",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    (ev_dir / "rupture.json").write_text(
+        json.dumps(
+            {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"rupture type": "rupture extent"},
+                        "geometry": {
+                            "type": "MultiPolygon",
+                            "coordinates": [
+                                [
+                                    [
+                                        [-67.40, 10.55, 2.0],
+                                        [-66.80, 10.55, 2.0],
+                                        [-66.80, 10.65, 15.0],
+                                        [-67.40, 10.65, 15.0],
+                                        [-67.40, 10.55, 2.0],
+                                    ]
+                                ]
+                            ],
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    orig_dir = tmp_path / "orig_unknown_batch"
+    orig_dir.mkdir()
+    obs_unknown = _make_obs(
+        obs_id="obs_vz1",
+        file_name="page-017.pdf",
+        sha256="a" * 64,
+        event_id="unknown",
+        status="ESTIMATED",
+        mmi=8.0,
+        lat=10.50,
+        lon=-67.00,
+        rrup_km=None,
+        export_eligible=True,
+    )
+    orig_file = orig_dir / "page-017_result.json"
+    orig_bytes = json.dumps(obs_unknown, indent=2)
+    orig_file.write_text(orig_bytes, encoding="utf-8")
+
+    # Pre-existing review queue where obs_vz1 was previously approved under event_id='unknown'
+    rq_path = tmp_path / "review_queue.json"
+    rq = HumanReviewQueue(rq_path)
+    rq.check_and_enqueue("obs_vz1", obs_unknown, force=True)
+    rq.approve("obs_vz1", reviewer_id="prior_reviewer", notes="old approval")
+    assert rq.get_item("obs_vz1").status == "APPROVED"
+
+    # Refuses overwriting input directory
+    with pytest.raises(ValueError, match="Refusing to overwrite"):
+        associate_batch_event(
+            orig_dir,
+            event_id="us9999test",
+            output_dir=orig_dir,
+            assigned_by="clara",
+            usgs_cache_dir=usgs_cache,
+        )
+
+    # Run explicit offline recovery into separate derived directory via CLI
+    derived_dir = tmp_path / "recovered_us9999test"
+    rc = cli_main(
+        [
+            "associate-event",
+            str(orig_dir),
+            "--event-id",
+            "us9999test",
+            "--output-dir",
+            str(derived_dir),
+            "--assigned-by",
+            "clara",
+            "--notes",
+            "Verified StEER Venezuela report",
+            "--usgs-cache-dir",
+            str(usgs_cache),
+            "--review-queue",
+            str(rq_path),
+        ]
+    )
+    assert rc == 0
+
+    # Original file MUST remain byte-for-byte unchanged
+    assert orig_file.read_text(encoding="utf-8") == orig_bytes
+
+    # Derived observation carries explicit provenance, recomputed Rrup, and requires review!
+    derived_files = sorted(derived_dir.glob("*_result.json"))
+    assert len(derived_files) == 1
+    rec = json.loads(derived_files[0].read_text(encoding="utf-8"))
+    assert rec["event_id"] == "us9999test"
+    assert rec["provenance"]["original_event_id"] == "unknown"
+    assert rec["provenance"]["inference_had_event_context"] is False
+    assert rec["provenance"]["event_association"]["assigned_by"] == "clara"
+    assert MISSING_EVENT_CONTEXT_FLAG in rec["flags"]
+    assert rec["status"] == "REVIEW_REQUIRED"
+    assert rec["export_eligible"] is False
+    assert rec["distances"]["rrup_km"] is not None
+    assert rec["distances"]["rrup_km"] > 0.0
+
+    # Prior APPROVED decision MUST be invalidated by event_id change!
+    rq_after = HumanReviewQueue(rq_path)
+    item_after = rq_after.get_item("obs_vz1")
+    assert item_after.status == "UNREVIEWED"
+    assert len(item_after.decision_history) >= 1
+
+    # Conflicting concrete event_id MUST be rejected!
+    conflict_dir = tmp_path / "myanmar_batch"
+    conflict_dir.mkdir()
+    (conflict_dir / "p1_result.json").write_text(
+        json.dumps(_make_obs(obs_id="obs_my1", file_name="p1.pdf", sha256="b" * 64, event_id="us7000pn9s")),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="Conflicting event_id"):
+        associate_batch_event(
+            conflict_dir,
+            event_id="us9999test",
+            output_dir=tmp_path / "conflict_out",
+            assigned_by="clara",
+            usgs_cache_dir=usgs_cache,
+        )

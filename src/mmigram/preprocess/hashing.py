@@ -1,17 +1,21 @@
 """
 Deterministic exact (SHA-256) and content-image perceptual (dHash) duplicate detection.
 
-Excludes known organizational template assets (e.g., StEER header logos) so distinct
-field reconnaissance pages sharing a report header are not falsely linked.
+Excludes shared organizational logos, transparent report watermarks/backgrounds,
+small UI icons/badges, and batch-wide repeated PDF template XObjects so distinct
+field reconnaissance pages sharing a report template are not falsely linked while
+legitimate duplicate reconnaissance photographs are preserved.
 """
 
 from __future__ import annotations
 
 import hashlib
 import io
+import math
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 from PIL import Image
 
@@ -51,16 +55,47 @@ def hamming_distance(h1: str, h2: str) -> int:
     return bin(int(h1, 16) ^ int(h2, 16)).count("1")
 
 
+def is_template_or_icon_image(
+    img: Image.Image,
+    *,
+    min_dim_px: int = 100,
+    min_area_px: int = 20_000,
+    alpha_transparent_fraction_threshold: float = 0.20,
+) -> bool:
+    """
+    Identify non-photographic PDF overlay/template assets:
+      1. Small UI icons, badges, or arrows (min dimension < 100 px or area < 20,000 px^2).
+      2. Transparent/semi-transparent logos, watermarks, and slide template overlays
+         where >= 20% of alpha-channel pixels have alpha < 250. Real field photographs
+         are opaque (RGB or RGBA with ~0% transparent pixels).
+    """
+    w, h = img.size
+    if min(w, h) < min_dim_px or (w * h) < min_area_px:
+        return True
+
+    bands = img.getbands()
+    if "A" in bands:
+        alpha = img.getchannel("A")
+        hist = alpha.histogram()
+        total = sum(hist)
+        if total > 0:
+            transparent_frac = sum(hist[:250]) / float(total)
+            if transparent_frac >= alpha_transparent_fraction_threshold:
+                return True
+    return False
+
+
 class DuplicateTracker:
-    """Tracks exact SHA-256 and logo-excluded content-image dHash matches within a session."""
+    """Tracks exact SHA-256 and template-excluded content-image dHash matches within a session."""
 
     DEFAULT_TEMPLATE_STREAM_SHAS = frozenset({
-        "57a1121c84a29d83",  # StEER header logo Im0 (300x229)
-        "3ab7e1ed45c1ffeb",  # StEER / VAST template badge Im1 (237x237)
+        "57a1121c84a29d83",  # StEER 2025 header logo Im0 (300x229)
+        "3ab7e1ed45c1ffeb",  # StEER 2025 / VAST template badge Im1 (237x237)
     })
     DEFAULT_TEMPLATE_DHASHES = frozenset({
-        "8196476545676780",
-        "8e1737231f49238e",
+        "8196476545676780",  # StEER 2025 logo
+        "8e1737231f49238e",  # StEER 2025 VAST badge
+        "c3c3c3c1c3c180a0",  # StEER 2026 slide template watermark (1722x1731 RGBA)
     })
 
     def __init__(
@@ -82,12 +117,70 @@ class DuplicateTracker:
         )
         self.seen_exact_hashes: Dict[str, str] = {}
         self.seen_perceptual_hashes: List[Tuple[str, str]] = []
-        self._dhash_cache: Dict[str, str] = {}
+        # img_sha16 -> (dhash, pixel_area, is_template_or_icon)
+        self._dhash_cache: Dict[str, Tuple[str, int, bool]] = {}
+        self.calibrated_batch_template_shas: Set[str] = set()
 
     def reset(self) -> None:
         self.seen_exact_hashes.clear()
         self.seen_perceptual_hashes.clear()
         self._dhash_cache.clear()
+        self.calibrated_batch_template_shas.clear()
+
+    def calibrate_batch_templates(
+        self,
+        file_paths: Sequence[Union[str, Path]],
+        *,
+        min_pdf_count: int = 5,
+        min_page_fraction: float = 0.25,
+    ) -> Set[str]:
+        """
+        Scan a batch of PDFs offline to detect shared embedded template/background/logo
+        image XObjects (including opaque JPEG slide backgrounds) that appear identically
+        across >= max(min_pdf_count, ceil(min_page_fraction * N)) distinct PDFs.
+
+        Legitimate duplicate reconnaissance photographs typically appear on 2-3 slides
+        and are never suppressed by this threshold.
+        """
+        pdf_paths = [Path(p) for p in file_paths if Path(p).suffix.lower() == ".pdf" and Path(p).exists()]
+        if len(pdf_paths) < min_pdf_count:
+            return set()
+
+        try:
+            import pypdf
+        except ImportError:
+            return set()
+
+        threshold = max(min_pdf_count, math.ceil(len(pdf_paths) * min_page_fraction))
+        stream_doc_counts: Counter = Counter()
+
+        for p in pdf_paths:
+            seen_in_pdf: Set[str] = set()
+            try:
+                reader = pypdf.PdfReader(str(p))
+                for page in reader.pages:
+                    xobj = page.get("/Resources", {}).get("/XObject", {})
+                    if hasattr(xobj, "get_object"):
+                        xobj = xobj.get_object()
+                    for _name, ref in xobj.items():
+                        try:
+                            obj = ref.get_object()
+                            if obj.get("/Subtype") != "/Image":
+                                continue
+                            raw_sha16 = hashlib.sha256(obj._data).hexdigest()[:16]
+                            seen_in_pdf.add(raw_sha16)
+                        except Exception:
+                            pass
+            except Exception:
+                continue
+            for sha16 in seen_in_pdf:
+                stream_doc_counts[sha16] += 1
+
+        discovered = {sha16 for sha16, cnt in stream_doc_counts.items() if cnt >= threshold}
+        if discovered:
+            self.excluded_template_shas.update(discovered)
+            self.calibrated_batch_template_shas.update(discovered)
+        return discovered
 
     def check(self, file_path: Union[str, Path], sha256_hash: Optional[str] = None) -> DuplicateResult:
         p = Path(file_path).resolve()
@@ -195,16 +288,19 @@ class DuplicateTracker:
                             continue
                         try:
                             img_sha16 = hashlib.sha256(im.data).hexdigest()[:16]
+                            if img_sha16 in self.excluded_template_shas:
+                                continue
                             if img_sha16 in self._dhash_cache:
-                                dh = self._dhash_cache[img_sha16]
-                                area = 1
+                                dh, area, is_tpl = self._dhash_cache[img_sha16]
                             else:
                                 with Image.open(io.BytesIO(im.data)) as pil_im:
-                                    dh = compute_dhash(pil_im)
+                                    is_tpl = is_template_or_icon_image(pil_im)
                                     area = pil_im.size[0] * pil_im.size[1]
-                                self._dhash_cache[img_sha16] = dh
-                            if dh not in self.excluded_template_dhashes:
-                                out.append((dh, area))
+                                    dh = compute_dhash(pil_im) if not is_tpl else ""
+                                self._dhash_cache[img_sha16] = (dh, area, is_tpl)
+                            if is_tpl or not dh or dh in self.excluded_template_dhashes:
+                                continue
+                            out.append((dh, area))
                         except Exception:
                             pass
             except Exception:
